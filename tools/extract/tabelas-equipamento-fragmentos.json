@@ -1,0 +1,47 @@
+[
+ {
+  "item": "Foco Arcano",
+  "table": "Foco Arcano",
+  "text": "Foco Cajado (também um Bastão) Cetro Cristal Orbe Varinha"
+ },
+ {
+  "item": "Foco Arcano",
+  "table": "Foco Arcano",
+  "text": "Peso 2 kg 1 kg 0,5 kg 1,5 kg 0,5 kg"
+ },
+ {
+  "item": "Foco Arcano",
+  "table": "Foco Arcano",
+  "text": "Custo 5 PO 10 PO 10 PO 20 PO 10 PO"
+ },
+ {
+  "item": "Foco Druídico",
+  "table": "Foco Druídico",
+  "text": "Foco Cajado de madeira (também um Bastão) Ramo de visco Varinha de teixo"
+ },
+ {
+  "item": "Munição",
+  "table": "Munição",
+  "text": "Tipo Agulhas Balas, Arma de Fogo Balas, Funda Flechas Virotes"
+ },
+ {
+  "item": "Munição",
+  "table": "Munição",
+  "text": "Armz. Algibeira Algibeira Algibeira"
+ },
+ {
+  "item": "Munição",
+  "table": "Munição",
+  "text": "Peso 0,5 kg 1 kg 750 g 0,5 kg 750 g"
+ },
+ {
+  "item": "Munição",
+  "table": "Munição",
+  "text": "Custo 1 PO 3 PO 4 PC 1 PO 1 PO"
+ },
+ {
+  "item": "Símbolo Sagrado",
+  "table": "Símbolo Sagrado",
+  "text": "Símbolo Amuleto (usado ou segurado) Emblema (exibido em tecido ou em um Escudo) Relicário (segurado)"
+ }
+]

@@ -1,0 +1,166 @@
+[
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Descrições dos Atributos",
+  "text": "Medidas de Pontuação..."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Valores de Atributo",
+  "text": "Valor Significado 1 Este é o valor mais baixo que um valor pode normalmente alcançar. Se um efeito reduz um valor a 0, esse efeito explica o que ocorre. 2-9 Este representa uma capacidade fraca."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Valores de Atributo",
+  "text": "10-11 Este representa a média humana. 12-19 Este representa uma capacidade forte."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Valores de Atributo",
+  "text": "20 Este é o valor mais alto que um aventureiro pode atingir, a menos que uma característica diga o contrário."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Valores de Atributo",
+  "text": "21-29 Este representa uma capacidade extraordinária. 30 Este é o valor mais alto que um valor pode atingir."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Modificadores de Atributo",
+  "text": "Mod."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Modificadores de Atributo",
+  "text": "Valor 16-17 18-19 20-21 22-23 24-25 26-27 28-29"
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Exemplos de Teste de Atributo",
+  "text": "Realize um Teste Para..."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Exemplos de Teste de Atributo",
+  "text": "Levantar, empurrar, puxar ou quebrar algo Constituição Forçar seu corpo além dos limites normais"
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Classes de Dificuldade Padrão",
+  "text": "Dificuldade da Tarefa CD Dificuldade da Tarefa CD"
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Exemplos de Salvaguardas",
+  "text": "Realize uma SG para..."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Ações",
+  "text": "Preparar Procurar Usar Magia Usar Objeto Resumo Ajudar no teste de atributo ou na jogada de ataque de outra criatura ou prestar primeiros socorros. Realizar um teste de Inteligência (Arcanismo, História, Investigação, Natureza ou Religião). Atacar com uma arma ou um Ataque Desarmado. Pelo resto do turno, dê a si mesmo um movimento adicional igual ao seu Deslocamento. Seu movimento não provoca Ataques de Oportunidade pelo resto do turno. Realizar um teste de Destreza (Furtividade). Até o início do seu próximo turno, jogadas de ataque contra você têm Desvantagem, e você realiza salvaguardas de Destreza com Vantagem. Você perde este benefício se tiver a condição Incapacitado ou se seu Deslocamento for 0. Realizar um teste de Carisma (Atuação, Enganação, Intimidação ou Persuasão) ou Sabedoria (Lidar com Animais) para alterar a atitude de uma criatura. Preparar-se para executar uma ação em resposta a um gatilho que você define. Realizar um teste de Sabedoria (Intuição, Medicina, Percepção ou Sobrevivência). Conjurar uma magia, usar um item mágico ou usar uma característica mágica. Utilizar um objeto não mágico."
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Tamanho e Espaço da Criatura",
+  "text": "Tamanho Espaço (Metro) Espaço (Quadrados)"
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Tamanho e Espaço da Criatura",
+  "text": "Minúsculo 0,75 por 0,75 m 4 por quadrado"
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Cobertura",
+  "text": "Concedido por… Outra criatura ou um objeto que cobre pelo menos metade do alvo Um objeto que cobre pelo menos três quartos do alvo Um objeto que cobre todo o alvo"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Idiomas Raros",
+  "text": "*Primordial inclui os dialetos Aquan, Auran, Ignan e Terran. As criaturas que conhecem um destes dialetos podem se comunicar com aquelas que conhecem um dialeto diferente."
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Custos de Pontos para Valores de Atributo",
+  "text": "Custos de Pontos para Valores de Atributo"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Conjunto Padrão por Classe",
+  "text": "For. Des. Con. Int. Sab. Car."
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Evolução do Personagem",
+  "text": "Bôn. de Proficiência +2 +2 +2 +2 +3 +3 +3 +3 +4 +4 +4 +4 +5 +5 +5 +5 +6 +6 +6 +6"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Equipamento Inicial em Níveis Mais Altos",
+  "text": "Equipamento Inicial em Níveis Mais Altos 500 PO mais 1d10 × 25 PO mais equipamento 5.000 PO mais 1d10 × 250 PO mais equipamento 20.000 PO mais 1d10 × 250 PO mais equipamento Itens Mágicos 1 Comum 1 Comum, 1 Incomum 2 Comum, 4 Incomum, 3 Raro, 1 Muito Raro"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Bugigangas",
+  "start": "",
+  "end": "Os heróis Passanel, Molliver, Mercion e Valente protegem o portal para outro plano contra invasores diabólicos."
+ },
+ {
+  "chapter": "conjurando-magias",
+  "table": "Escolas de Magia",
+  "text": "Canaliza energia para criar efeitos que são Transmutação Transforma criaturas ou objetos"
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "table": "Perícias",
+  "start": "As perícias são apresentadas na tabela Perícias, que mostra os exemplos de uso para cada proficiência em",
+  "end": "perícia, assim como o teste de atributo ao qual a perícia se aplica com mais frequência."
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Evolução do Personagem",
+  "text": "Pontos de Exp."
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Valores de Atributo e Antecedentes",
+  "cut": "Constituição Inteligência Sabedoria Carisma Artesão, Artista, Fazendeiro, Guarda, Marinheiro, Nobre, Soldado Andarilho, Artesão, Artista, Charlatão, Criminoso, Escriba, Guia, Marinheiro, Soldado Charlatão, Criminoso, Eremita, Fazendeiro, Guia, Mercador, Sábio, Soldado Acólito, Artesão, Criminoso, Escriba, Guarda, Mercador, Nobre, Sábio Acólito, Andarilho, Eremita, Escriba, Fazendeiro, Guarda, Guia, Marinheiro, Sábio Acólito, Andarilho, Artista, Charlatão, Eremita, Mercador, Nobre"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Idiomas Comuns",
+  "cut": "1d12 Idioma — Comum 1 Língua de Sinais Comum 2 Dracônico 3–4 Anão 5–6 Élfico 7 Gigante 8 Gnômico 9 Goblin Origem Sigil Sigil Dragões Anões Elfos Gigantes Gnomos Goblinoides Pequeninos Orcs"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": [
+   "Força",
+   "Destreza",
+   "Constituição",
+   "Inteligência",
+   "Sabedoria",
+   "Carisma"
+  ],
+  "text": "1d4 For. Alta 1 Musculoso 2 Robusto 3 Protetor 4 Direto 1d4 Des. Alta 1 Ágil 2 Dinâmico 3 Inquieto 4 Equilibrado 1d4 Con. Alta 1 Energético 2 Vigoroso 3 Saudável 4 Estável 1d4 Int. Alta 1 Decidido 2 Lógico 3 Informado 4 Curioso 1d4 Sab. Alta 1 Sereno 2 Atento 3 Observador 4 Vigilante 1d4 Car. Alto 1 Encantador 2 Imponente 3 Engraçado 4 Inspirador 1d4 For. Baixa 1 Fraco 2 Magro 3 Autoconsciente 4 Indireto 1d4 Des. Baixa 1 Atrapalhado 2 Desajeitado 3 Hesitante 4 Instável 1d4 Con. Baixa 1 Débil 2 Sensível 3 Letárgico 4 Frágil 1d4 Int. Baixa 1 Inapto 2 Ilógico 3 Desinformado 4 Fútil 1d4 Sab. Baixa 1 Impulsivo 2 Distraído 3 Alheio 4 Ingênuo 1d4 Car. Baixo 1 Pedante 2 Carrancudo 3 Reservado 4 Indelicado"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Pontos de Vida no Nível 1 por Classe",
+  "cut": "Guardião, Guerreiro ou Paladino 10 + mod. de Constituição Bardo, Bruxo, Clérigo, Druida, 8 + mod. de Constituição"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Pontos de Vida Fixos por Classe",
+  "cut": "Guardião, Guerreiro, Paladino 6 + mod. de Constituição Bardo, Bruxo, Clérigo, Druida, 5 + mod. de Constituição"
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "table": "Conjurador Multiclasse: Espaços de Magia por Círculo de Magia",
+  "cut": "Conjurador Multiclasse: Espaços de Magia"
+ },
+ {
+  "chapter": "conjurando-magias",
+  "table": "Magias Preparadas por Classe",
+  "cut": "Classe Altere Quando Você… Bardo Avança um nível Bruxo Avança um nível Clérigo Termina um Descanso Longo Druida Termina um Descanso Longo Feiticeiro Avança um nível Guardião Termina um Descanso Longo Mago Termina um Descanso Longo Paladino Termina um Descanso Longo"
+ }
+]

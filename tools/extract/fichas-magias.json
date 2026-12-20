@@ -1,0 +1,749 @@
+[
+  {
+    "spell": "Animar Objetos",
+    "page": 242,
+    "name": "Objetos Animados",
+    "type": "Construto Grande ou Menor, Sem Alinhamento",
+    "ca": "15",
+    "pv": "10 (Médio ou menor), 20 (Grande), 40 (Enorme)",
+    "speed": "9 m",
+    "abilities": [
+      ["For", 16, "+3", "+3"],
+      ["Des", 10, "+0", "+0"],
+      ["Con", 10, "+0", "+0"],
+      ["Int", 3, "–4", "–4"],
+      ["Sab", 3, "–4", "–4"],
+      ["Car", 1, "–5", "–5"]
+    ],
+    "lines": [
+      ["Imunidades", "Psíquico, Venenoso; Amedrontado, Enfeitiçado, Envenenado, Exaustão, Paralisado"],
+      ["Sentidos", "Visão às Cegas 9 m, Percepção Passiva 6"],
+      ["Idiomas", "Compreende os idiomas que você conhece"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Pancada",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: Energético igual a 1d4 + 3 (Médio ou menor), 2d6 + 3 + seu modificador de atributo de conjuração (Grande) ou 2d12 + 3 + seu modificador de atributo de conjuração (Enorme)."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Animar Objetos",
+        "first": "Objetos Animados",
+        "last": "Pancada."
+      }
+    ]
+  },
+  {
+    "spell": "Convocar Celestial",
+    "page": 260,
+    "name": "Espírito Celestial",
+    "type": "Celestial Grande, Neutro",
+    "ca": "11 + o círculo da magia + 2 (apenas Defensor)",
+    "pv": "40 + 10 para cada círculo de magia acima de 5",
+    "speed": "9 m, Voo 12 m",
+    "abilities": [
+      ["For", 16, "+3", "+3"],
+      ["Des", 14, "+2", "+2"],
+      ["Con", 16, "+3", "+3"],
+      ["Int", 10, "+0", "+0"],
+      ["Sab", 14, "+2", "+2"],
+      ["Car", 16, "+3", "+3"]
+    ],
+    "lines": [
+      ["Resistências", "Radiante"],
+      ["Imunidades", "Amedrontado, Enfeitiçado"],
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 12"],
+      ["Idiomas", "Celestial, compreende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Arco Radiante (Apenas Vingador)",
+            "text": "Jogada de Ataque à Distância: Bônus é igual ao seu modificador de ataque mágico, alcance 180 m. Dano: 2d6 + 2 + o círculo da magia pontos de dano Radiante."
+          },
+          {
+            "name": "Maça Radiante (Apenas Defensor)",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d10 + 3 + o círculo da magia pontos de dano Radiante, e o espírito pode escolher a si mesmo ou outra criatura à vista dele a até 3 metros do alvo. A criatura escolhida obtém 1d10 Pontos de Vida Temporários."
+          },
+          {
+            "name": "Toque Curativo (1/Dia)",
+            "text": "O espírito toca outra criatura. O alvo recupera Pontos de Vida iguais a 2d8 + o círculo da magia."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Convocar Celestial",
+        "first": "Espírito Celestial",
+        "last": "Toque Curativo"
+      }
+    ]
+  },
+  {
+    "spell": "Convocar Elemental",
+    "page": 261,
+    "name": "Espírito Elemental",
+    "type": "Elemental Médio, Neutro",
+    "ca": "11 + o círculo da magia",
+    "pv": "50 + 10 para cada círculo de magia acima de 4",
+    "speed": "12 m; Escavação 12 m (apenas Terra); Natação 12 m (apenas Água); Voo 12 m (pairar; apenas Ar)",
+    "abilities": [
+      ["For", 18, "+4", "+4"],
+      ["Des", 15, "+2", "+2"],
+      ["Con", 17, "+3", "+3"],
+      ["Int", 4, "–3", "–3"],
+      ["Sab", 10, "+0", "+0"],
+      ["Car", 16, "+3", "+3"]
+    ],
+    "lines": [
+      ["Resistências", "Ácido (apenas Água), Cortante e Perfurante (apenas Terra), Elétrico e Trovejante (apenas Ar)"],
+      ["Imunidades", "Ígneo (somente Fogo), Venenoso; Envenenado, Exaustão, Paralisado, Petrificado"],
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 10"],
+      ["Idiomas", "Primordial, compreende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Estado Amorfo (Apenas Água, Ar e Fogo)",
+            "text": "O espírito pode se mover por um espaço tão estreito quanto 2,5 centímetros de largura sem contá-lo como Terreno Difícil."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques de Pancada igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Pancada",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d10 + 4 + o círculo da magia pontos de dano Contundente (apenas Terra), Elétrico (apenas Ar), Gélido (apenas Água) ou Ígneo (apenas Fogo)."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Convocar Elemental",
+        "first": "Espírito Elemental",
+        "last": "Pancada."
+      }
+    ]
+  },
+  {
+    "spell": "Convocar Feérico",
+    "page": 262,
+    "name": "Espírito Feérico",
+    "type": "Feérico Pequeno, Neutro",
+    "ca": "12 + o círculo da magia",
+    "pv": "30 + 10 para cada círculo de magia acima de 3",
+    "speed": "9 m, Voo 9 m",
+    "abilities": [
+      ["For", 13, "+1", "+1"],
+      ["Des", 16, "+3", "+3"],
+      ["Con", 14, "+2", "+2"],
+      ["Int", 14, "+2", "+2"],
+      ["Sab", 11, "+0", "+0"],
+      ["Car", 16, "+3", "+3"]
+    ],
+    "lines": [
+      ["Imunidades", "Enfeitiçado"],
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 10"],
+      ["Idiomas", "Silvestre, compreende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques com Lâmina Feérica igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Lâmina Feérica",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 2d6 + 3 + o círculo da magia pontos de dano Energético."
+          }
+        ]
+      },
+      {
+        "title": "Ações Bônus",
+        "entries": [
+          {
+            "name": "Passo Feérico",
+            "text": "O espírito se teleporta magicamente até 9 metros para um espaço desocupado à vista dele. Em seguida, ocorre um dos seguintes efeitos, com base no humor escolhido para o espírito:"
+          },
+          {
+            "name": "Alegre",
+            "text": "Salvaguarda de Sabedoria: CD é igual a CD para evitar sua magia, uma criatura à vista do espírito e a até 3 metros dele. Falha: O alvo fica Enfeitiçado por você e pelo espírito por 1 minuto ou até que o alvo sofra qualquer dano.",
+            "sub": true
+          },
+          {
+            "name": "Enfurecido",
+            "text": "O espírito tem Vantagem na próxima jogada de ataque que realizar antes do final deste turno.",
+            "sub": true
+          },
+          {
+            "name": "Malandro",
+            "text": "O espírito preenche um Cubo de 3 metros de lado a até 1,5 metro dele com Escuridão mágica, que dura até o final do próximo turno dele.",
+            "sub": true
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Convocar Feérico",
+        "first": "Espírito Feérico",
+        "last": "Malandro."
+      }
+    ]
+  },
+  {
+    "spell": "Convocar Montaria",
+    "page": 263,
+    "name": "Montaria Sobrenatural",
+    "type": "Celestial Grande, Feérico ou Ínfero (À Sua Escolha), Neutro",
+    "ca": "10 + 1 por círculo de magia",
+    "pv": "5 + 10 por círculo de magia (a montaria tem um número de Dados de Vida [d10s] igual ao círculo da magia)",
+    "speed": "18 m, Voo 18 m (requer magia de 4º círculo ou superior)",
+    "abilities": [
+      ["For", 18, "+4", "+4"],
+      ["Des", 12, "+1", "+1"],
+      ["Con", 14, "+2", "+2"],
+      ["Int", 6, "–2", "–2"],
+      ["Sab", 12, "+1", "+1"],
+      ["Car", 8, "–1", "–1"]
+    ],
+    "lines": [
+      ["Sentidos", "Percepção Passiva 11"],
+      ["Idiomas", "Telepatia 1,5 km (funciona apenas com você)"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Vínculo Vital",
+            "text": "Ao recuperar Pontos de Vida de uma magia 1º círculo ou superior, a montaria recupera o mesmo número de Pontos de Vida se você estiver a até 1,5 metro dela."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Pancada Sobrenatural",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d8 mais o círculo da magia de pontos de dano Radiante (Celestial), Psíquico (Feérico) ou Necrótico (Ínfero)."
+          }
+        ]
+      },
+      {
+        "title": "Ações Bônus",
+        "entries": [
+          {
+            "name": "Derrubar Brilho (Apenas Ínfero; Recarrega após um Descanso Longo)",
+            "text": "Salvaguarda de Sabedoria: CD é igual a CD para evitar sua magia, uma criatura a até 18 metros à vista da montaria. Falha: O alvo tem a condição Amedrontado até o final do seu próximo turno."
+          },
+          {
+            "name": "Passo Feérico (Apenas Feérico; Recarrega após um Descanso Longo)",
+            "text": "A montaria se teleporta, junto com seu cavaleiro, para um espaço desocupado à sua escolha a até 18 metros de distância de onde está."
+          },
+          {
+            "name": "Toque Curativo (Apenas Celestial; Recarrega após um Descanso Longo)",
+            "text": "Uma criatura a até 1,5 metro da montaria recupera um número de Pontos de Vida igual a 2d8 mais o círculo da magia."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Convocar Montaria",
+        "first": "Montaria Sobrenatural",
+        "last": "Toque Curativo"
+      }
+    ]
+  },
+  {
+    "spell": "Inseto Gigante",
+    "page": 290,
+    "name": "Inseto Gigante",
+    "type": "Fera Grande, Sem Alinhamento",
+    "ca": "11 + o círculo da magia",
+    "pv": "30 + 10 para cada círculo de magia acima do 4",
+    "speed": "12 m, Escalada 12 m, Voo 12 m (apenas Vespa)",
+    "abilities": [
+      ["For", 17, "+3", "+3"],
+      ["Des", 13, "+1", "+1"],
+      ["Con", 15, "+2", "+2"],
+      ["Int", 4, "–3", "–3"],
+      ["Sab", 3, "–3", "–3"],
+      ["Car", 14, "+2", "+2"]
+    ],
+    "lines": [
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 12"],
+      ["Idiomas", "Compreende os idiomas que você conhece"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Escalada de Aranha",
+            "text": "O inseto pode escalar superfícies difíceis, inclusive ao longo de tetos, sem precisar realizar um teste de atributo."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O inseto realiza um número de ataques igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Punição Venenosa",
+            "text": "Jogada de Ataque Corpo a Corpo. Bônus é igual ao seu modificador de ataque mágico, alcance 3 m. Dano: 1d6 + 3 mais o círculo da magia em pontos de dano Perfurante mais 1d4 pontos de dano Venenoso."
+          },
+          {
+            "name": "Raio de Teia (Apenas Aranha)",
+            "text": "Jogada de Ataque à Distância. Bônus é igual ao seu modificador de ataque mágico, alcance 18 m. Dano: 1d10 + 3 mais o círculo da magia em pontos de dano Contundente, e o Deslocamento do alvo é reduzido a 0 até o início do próximo turno do inseto."
+          }
+        ]
+      },
+      {
+        "title": "Ações Bônus",
+        "entries": [
+          {
+            "name": "Cuspe Venenoso (Apenas Centopeia)",
+            "text": "Salvaguarda de Constituição. Sua CD para evitar magia, uma criatura à vista do inseto a até 3 metros. Falha: O alvo tem a condição Envenenado até o início do próximo turno do inseto."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Inseto Gigante",
+        "first": "Inseto Gigante",
+        "last": "Cuspe Venenoso"
+      }
+    ]
+  },
+  {
+    "spell": "Invocar Aberração",
+    "page": 291,
+    "name": "Espírito Aberrante",
+    "type": "Aberração Média, Neutra",
+    "ca": "11 + o círculo da magia",
+    "pv": "40 + 10 para cada círculo de magia acima de 4",
+    "speed": "9 m; Voo 9 m (pairar; apenas Pseudo-observador)",
+    "abilities": [
+      ["For", 16, "+3", "+3"],
+      ["Des", 10, "+0", "+0"],
+      ["Con", 15, "+2", "+2"],
+      ["Int", 16, "+3", "+3"],
+      ["Sab", 10, "+0", "+0"],
+      ["Car", 6, "–2", "–2"]
+    ],
+    "lines": [
+      ["Imunidades", "Psíquico"],
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 10"],
+      ["Idiomas", "Dialeto Obscuro, entende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Aura Sussurrante (Apenas Devorador de Mentes)",
+            "text": "No início de cada turno do espírito, ele emite energia psiônica se não tem a condição Incapacitado. Salvaguarda de Sabedoria: CD é igual a CD para evitar sua magia, cada criatura (exceto você) a até 1,5 metro do espírito. Falha: 2d6 pontos de dano Psíquico."
+          },
+          {
+            "name": "Regeneração (Apenas Slaad)",
+            "text": "O espírito recupera 5 Pontos de Vida no início do turno dele se tiver pelo menos 1 Ponto de Vida."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Garras (Apenas Slaad)",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d10 + 3 mais o círculo da magia em pontos de dano Cortante, e o alvo não pode recuperar Pontos de Vida até o início do próximo turno do espírito."
+          },
+          {
+            "name": "Pancada Psíquica (Apenas Devorador de Mentes)",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d8 + 3 mais o círculo da magia em pontos de dano Psíquico."
+          },
+          {
+            "name": "Raio Ocular (Somente Pseudo-observador)",
+            "text": "Jogada de Ataque à Distância: Bônus é igual ao seu modificador de ataque mágico, alcance 45 m. Dano: 1d8 + 3 mais o círculo da magia em pontos de dano Psíquico."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Invocar Aberração",
+        "first": "Espírito Aberrante",
+        "last": "For 16"
+      },
+      {
+        "spell": "Invocar Animais",
+        "first": "Int 16 +3 +3 Sab 10 +0 +0 Car 6 –2 –2",
+        "last": "Raio Ocular"
+      }
+    ]
+  },
+  {
+    "spell": "Invocar Constructo",
+    "page": 292,
+    "name": "Espírito do Constructo",
+    "type": "Constructo Médio, Neutro",
+    "ca": "13 + o círculo da magia",
+    "pv": "40 + 15 para cada círculo de magia acima de 4",
+    "speed": "9 m",
+    "abilities": [
+      ["For", 18, "+4", "+4"],
+      ["Des", 10, "+0", "+0"],
+      ["Con", 18, "+4", "+4"],
+      ["Int", 14, "+2", "+2"],
+      ["Sab", 11, "+0", "+0"],
+      ["Car", 5, "–3", "–3"]
+    ],
+    "lines": [
+      ["Resistências", "Venenoso"],
+      ["Imunidades", "Amedrontado, Enfeitiçado, Envenenado, Exaustão, Paralisado"],
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 10"],
+      ["Idiomas", "Compreende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Corpo Aquecido (Apenas Metal)",
+            "text": "Uma criatura que atinge o espírito com um ataque corpo a corpo ou que inicia seu turno imobilizando o espírito sofre 1d10 pontos de dano Ígneo."
+          },
+          {
+            "name": "Letargia Empedernida (Apenas Pedra)",
+            "text": "Quando uma criatura começa o turno dela a até 3 metros do espírito, o espírito pode atacá-la com energia mágica se o espírito puder vê-la. Salvaguarda de Sabedoria: CD é igual a CD para evitar sua magia. Falha: Até o início do próximo turno do espírito, o alvo não pode realizar Ataques de Oportunidade e seu Deslocamento é reduzido pela metade."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques de Pancada igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Pancada",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d8 + 4 + o círculo da magia pontos de dano Contundente."
+          }
+        ]
+      },
+      {
+        "title": "Reações",
+        "entries": [
+          {
+            "name": "Reação Violenta (Apenas Argila)",
+            "text": "Gatilho: O espírito sofre dano de uma criatura. Reação: O espírito realiza um ataque de Pancada contra essa criatura, se possível, ou o espírito se move até metade do seu Deslocamento em direção a essa criatura sem provocar Ataques de Oportunidade."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Invocar Constructo",
+        "first": "Espírito do Constructo",
+        "last": "Reação Violenta"
+      }
+    ]
+  },
+  {
+    "spell": "Invocar Dragão",
+    "page": 293,
+    "name": "Espírito Dracônico",
+    "type": "Dragão Grande, Neutro",
+    "ca": "14 + o círculo da magia",
+    "pv": "50 + 10 para cada círculo de magia acima de 5",
+    "speed": "9 m, Natação 9 m; Voo 18 m",
+    "abilities": [
+      ["For", 19, "+4", "+4"],
+      ["Des", 14, "+2", "+2"],
+      ["Con", 17, "+3", "+3"],
+      ["Int", 10, "+0", "+0"],
+      ["Sab", 14, "+2", "+2"],
+      ["Car", 14, "+2", "+2"]
+    ],
+    "lines": [
+      ["Resistências", "Ácido, Elétrico, Gélido, Ígneo, Venenoso"],
+      ["Imunidades", "Amedrontado, Enfeitiçado, Envenenado"],
+      ["Sentidos", "Visão às Cegas 9 m, Visão no Escuro 18 m, Percepção Passiva 12"],
+      ["Idiomas", "Dracônico, compreende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Resistências Compartilhadas",
+            "text": "Ao invocar o espírito, escolha uma das resistências dele. Você tem Resistência ao tipo de dano escolhido até que a magia termine."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques de Dilacerar igual à metade do círculo da magia (arredondado para baixo) e usa o Ataque de Sopro."
+          },
+          {
+            "name": "Ataque de Sopro",
+            "text": "Salvaguarda de Destreza: CD é igual a CD para evitar sua magia, cada criatura em um Cone de 9 metros. Falha: 2d6 pontos de dano de um tipo ao qual o espírito tem Resistência (à sua escolha quando você conjura a magia). Sucesso: Metade do dano."
+          },
+          {
+            "name": "Dilacerar",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 3 m. Dano: 1d6 + 4 + o círculo da magia pontos de dano Perfurante."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Invocar Elementais Menores",
+        "first": "Espírito Dracônico",
+        "last": "Dilacerar."
+      }
+    ]
+  },
+  {
+    "spell": "Invocar Fera",
+    "page": 295,
+    "name": "Espírito Bestial",
+    "type": "Fera Pequena, Neutra",
+    "ca": "11 + o círculo da magia",
+    "pv": "20 (apenas Ar) ou 30 (apenas Água e Terra) + 5 para cada círculo de magia acima de 2",
+    "speed": "9 m; Escalada 9 m (Apenas Terra); Natação 9 m (Apenas água); Voo 18 m (Apenas Ar)",
+    "abilities": [
+      ["For", 13, "+1", "+1"],
+      ["Des", 16, "+3", "+3"],
+      ["Con", 15, "+2", "+2"],
+      ["Int", 10, "+0", "+0"],
+      ["Sab", 10, "+0", "+0"],
+      ["Car", 16, "+3", "+3"]
+    ],
+    "lines": [
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 12"],
+      ["Idiomas", "Compreende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Respirar na Água (Apenas Água)",
+            "text": "O espírito só pode respirar debaixo d’água."
+          },
+          {
+            "name": "Sobrevoo (Apenas Ar)",
+            "text": "O espírito não provoca Ataques de Oportunidade quando voa para fora do alcance de um inimigo."
+          },
+          {
+            "name": "Táticas de Grupo (Apenas Água e Terra)",
+            "text": "O espírito tem Vantagem em uma jogada de ataque contra uma criatura se pelo menos um dos aliados do espírito estiver a até 1,5 metro da criatura e o aliado não tem a condição Incapacitado."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques de Dilacerar igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Dilacerar",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d8 + 4 mais o círculo da magia em pontos de dano Perfurante."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Invocar Ínfero",
+        "first": "Espírito Bestial",
+        "last": "Dilacerar."
+      }
+    ]
+  },
+  {
+    "spell": "Invocar Ínfero",
+    "page": 295,
+    "name": "Espírito Ínfero",
+    "type": "Ínfero Grande, Neutro",
+    "ca": "12 + o círculo da magia",
+    "pv": "50 (apenas Demônio) ou 40 (apenas Diabo) ou 60 (apenas Yugoloth) + 15 para cada círculo de magia acima de 6",
+    "speed": "12 m; Escalada 12 m (apenas Demônio); Voo 18 m (apenas Diabo)",
+    "abilities": [
+      ["For", 13, "+1", "+1"],
+      ["Des", 16, "+3", "+3"],
+      ["Con", 16, "+2", "+2"],
+      ["Int", 10, "+0", "+0"],
+      ["Sab", 10, "+0", "+0"],
+      ["Car", 16, "+3", "+3"]
+    ],
+    "lines": [
+      ["Resistências", "Ígneo"],
+      ["Imunidades", "Venenoso; Envenenado"],
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 10"],
+      ["Idiomas", "Abissal, Infernal, Telepatia 18 m"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Espasmos da Morte (Apenas Demônio)",
+            "text": "Quando o espírito é reduzido a 0 Pontos de Vida ou a magia terminar, o espírito explode. Salvaguarda de Destreza: CD é igual a CD para evitar sua magia, cada criatura em uma Emanação de 3 metros originada a partir do espírito. Falha: 2d10 mais o círculo da magia em pontos de dano Ígneo. Sucesso: Metade do dano."
+          },
+          {
+            "name": "Resistência à Magia",
+            "text": "O espírito tem Vantagem em salvaguardas contra magias e outros efeitos mágicos."
+          },
+          {
+            "name": "Visão Diabólica (Apenas Diabo)",
+            "text": "Escuridão Mágica não impede a Visão no Escuro do espírito."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Arremesso de Chamas (Apenas Diabo)",
+            "text": "Jogada de Ataque à Distância: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m ou alcance 45 m. Dano: 2d6 + 3 mais o círculo da magia em pontos de dano pontos de dano Ígneo."
+          },
+          {
+            "name": "Garras (Apenas Yugoloth)",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d8 + 3 mais o círculo da magia em pontos de dano Cortante. Imediatamente após o ataque acertar ou errar, o espírito pode se teleportar até 9 metros para um espaço desocupado à vista dele."
+          },
+          {
+            "name": "Mordida (Apenas Demônio)",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d12 + 3 mais o círculo da magia em pontos de dano Necrótico."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Invocar Ínfero",
+        "first": "Espírito Ínfero",
+        "last": "Mordida"
+      }
+    ]
+  },
+  {
+    "spell": "Invocar Morto-Vivo",
+    "page": 296,
+    "name": "Espírito Morto-Vivo",
+    "type": "Morto-vivo Médio, Neutro",
+    "ca": "11 + o círculo da magia",
+    "pv": "30 (apenas Fantasmagórico e Pútrido) ou 20 (apenas Esquelético) + 10 para cada círculo de magia acima de 3",
+    "speed": "9 m; Voo 12 m (pairar; apenas Fantasmagórico)",
+    "abilities": [
+      ["For", 12, "+1", "+1"],
+      ["Des", 16, "+3", "+3"],
+      ["Con", 15, "+2", "+2"],
+      ["Int", 4, "–3", "–3"],
+      ["Sab", 10, "+0", "+0"],
+      ["Car", 9, "–1", "–1"]
+    ],
+    "lines": [
+      ["Imunidades", "Necrótico, Venenoso; Amedrontado, Envenenado, Exaustão, Paralisado"],
+      ["Sentidos", "Visão no Escuro 18 m, Percepção Passiva 10"],
+      ["Idiomas", "Compreende os idiomas que você fala"],
+      ["ND", "Nenhum (XP 0; BP é igual ao seu Bônus de Proficiência)"]
+    ],
+    "sections": [
+      {
+        "title": "Traços",
+        "entries": [
+          {
+            "name": "Aura Purulenta (Apenas Pútrido)",
+            "text": "Salvaguarda de Constituição: CD é igual a CD para evitar sua magia, qualquer criatura (exceto você) que inicie o turno dentro de uma Emanação de 1,5 metro originada a partir do espírito. Falha: A criatura tem a condição Envenenado até o início de seu próximo turno."
+          },
+          {
+            "name": "Passagem Incorpórea (Apenas Fantasmagórico)",
+            "text": "O espírito pode se mover através de outras criaturas e objetos como se fossem Terreno Difícil. Se ele terminar o turno dentro de um objeto, ele é desviado para o espaço desocupado mais próximo e sofre 1d10 pontos de dano Energético por cada 1,5 metro percorrido."
+          }
+        ]
+      },
+      {
+        "title": "Ações",
+        "entries": [
+          {
+            "name": "Ataques Múltiplos",
+            "text": "O espírito realiza um número de ataques igual à metade do círculo da magia (arredondado para baixo)."
+          },
+          {
+            "name": "Garra Podre (Apenas Pútrido)",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d6 + 3 mais o círculo da magia em pontos de dano Cortante. Se o alvo tem a condição Envenenado, ele tem a condição Paralisado até o final do próximo turno dele."
+          },
+          {
+            "name": "Raio da Cova (Somente Esquelético)",
+            "text": "Jogada de Ataque à Distância: Bônus é igual ao seu modificador de ataque mágico, alcance 45 m. Dano: 2d4 + 3 mais o círculo da magia em pontos de dano Necrótico."
+          },
+          {
+            "name": "Toque Mortal (Apenas Fantasmagórico)",
+            "text": "Jogada de Ataque Corpo a Corpo: Bônus é igual ao seu modificador de ataque mágico, alcance 1,5 m. Dano: 1d8 + 3 mais o círculo da magia em pontos de dano Necrótico, e o alvo tem a condição Amedrontado até o final do próximo turno dele."
+          }
+        ]
+      }
+    ],
+    "fromText": [
+      {
+        "spell": "Invocar Morto-Vivo",
+        "first": "Espírito Morto-Vivo",
+        "last": "Toque Mortal"
+      }
+    ]
+  }
+]

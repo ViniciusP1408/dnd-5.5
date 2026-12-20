@@ -1,0 +1,2333 @@
+[
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 10,
+  "after": "conforme ilustrado na tabela Descrições dos Atributos",
+  "title": "Descrições dos Atributos",
+  "head": [
+   "Atributo",
+   "Medidas de Pontuação..."
+  ],
+  "rows": [
+   [
+    "Força",
+    "Potência física"
+   ],
+   [
+    "Destreza",
+    "Agilidade, reflexos e equilíbrio"
+   ],
+   [
+    "Constituição",
+    "Saúde e resistência"
+   ],
+   [
+    "Inteligência",
+    "Raciocínio e memória"
+   ],
+   [
+    "Sabedoria",
+    "Perceptividade e fortaleza mental"
+   ],
+   [
+    "Carisma",
+    "Confiança, equilíbrio e charme"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 10,
+  "after": "A tabela Valores de Atributo resume o significado",
+  "title": "Valores de Atributo",
+  "head": [
+   "Valor",
+   "Significado"
+  ],
+  "rows": [
+   [
+    "1",
+    "Este é o valor mais baixo que um valor pode normalmente alcançar. Se um efeito reduz um valor a 0, esse efeito explica o que ocorre."
+   ],
+   [
+    "2-9",
+    "Este representa uma capacidade fraca."
+   ],
+   [
+    "10-11",
+    "Este representa a média humana."
+   ],
+   [
+    "12-19",
+    "Este representa uma capacidade forte."
+   ],
+   [
+    "20",
+    "Este é o valor mais alto que um aventureiro pode atingir, a menos que uma característica diga o contrário."
+   ],
+   [
+    "21-29",
+    "Este representa uma capacidade extraordinária."
+   ],
+   [
+    "30",
+    "Este é o valor mais alto que um valor pode atingir."
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 10,
+  "after": "conforme demonstrado na tabela Modificadores de Atributo",
+  "title": "Modificadores de Atributo",
+  "head": [
+   "Valor",
+   "Mod."
+  ],
+  "rows": [
+   [
+    "1",
+    "-5"
+   ],
+   [
+    "2-3",
+    "-4"
+   ],
+   [
+    "4-5",
+    "-3"
+   ],
+   [
+    "6-7",
+    "-2"
+   ],
+   [
+    "8-9",
+    "-1"
+   ],
+   [
+    "10-11",
+    "+0"
+   ],
+   [
+    "12-13",
+    "+1"
+   ],
+   [
+    "14-15",
+    "+2"
+   ],
+   [
+    "16-17",
+    "+3"
+   ],
+   [
+    "18-19",
+    "+4"
+   ],
+   [
+    "20-21",
+    "+5"
+   ],
+   [
+    "22-23",
+    "+6"
+   ],
+   [
+    "24-25",
+    "+7"
+   ],
+   [
+    "26-27",
+    "+8"
+   ],
+   [
+    "28-29",
+    "+9"
+   ],
+   [
+    "30",
+    "+10"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 11,
+  "after": "Veja a tabela Exemplos de Teste de Atributo",
+  "title": "Exemplos de Teste de Atributo",
+  "head": [
+   "Atributo",
+   "Realize um Teste Para..."
+  ],
+  "rows": [
+   [
+    "Força",
+    "Levantar, empurrar, puxar ou quebrar algo"
+   ],
+   [
+    "Destreza",
+    "Mover-se de maneira ágil, rápida ou silenciosa"
+   ],
+   [
+    "Constituição",
+    "Forçar seu corpo além dos limites normais"
+   ],
+   [
+    "Inteligência",
+    "Raciocinar ou lembrar"
+   ],
+   [
+    "Sabedoria",
+    "Notar coisas no ambiente ou no comportamento das criaturas"
+   ],
+   [
+    "Carisma",
+    "Influenciar, entreter ou enganar"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 11,
+  "after": "A tabela Classes de Dificuldade Padrão apresenta",
+  "title": "Classes de Dificuldade Padrão",
+  "head": [
+   "Dificuldade da Tarefa",
+   "CD"
+  ],
+  "rows": [
+   [
+    "Muito fácil",
+    "5"
+   ],
+   [
+    "Fácil",
+    "10"
+   ],
+   [
+    "Média",
+    "15"
+   ],
+   [
+    "Difícil",
+    "20"
+   ],
+   [
+    "Muito difícil",
+    "25"
+   ],
+   [
+    "Quase impossível",
+    "30"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 12,
+  "after": "conforme mostrado na tabela Exemplos de Salvaguardas",
+  "title": "Exemplos de Salvaguardas",
+  "head": [
+   "Atributo",
+   "Realize uma SG para..."
+  ],
+  "rows": [
+   [
+    "Força",
+    "Resistir fisicamente à força direta"
+   ],
+   [
+    "Destreza",
+    "Esquivar-se do perigo"
+   ],
+   [
+    "Constituição",
+    "Suportar um risco tóxico"
+   ],
+   [
+    "Inteligência",
+    "Reconhecer uma ilusão como falsa"
+   ],
+   [
+    "Sabedoria",
+    "Resistir a um ataque mental"
+   ],
+   [
+    "Carisma",
+    "Afirmar sua identidade"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 12,
+  "after": "A tabela Atributos de Jogada de Ataque mostra",
+  "title": "Atributos de Jogada de Ataque",
+  "head": [
+   "Atributo",
+   "Tipo de Ataque"
+  ],
+  "rows": [
+   [
+    "Força",
+    "Ataque corpo a corpo com uma arma ou um Ataque Desarmado (veja o glossário de regras)"
+   ],
+   [
+    "Destreza",
+    "Ataque à distância com uma arma"
+   ],
+   [
+    "Varia",
+    "Ataque mágico (o atributo utilizado é determinado pela característica de conjuração do conjurador, conforme explicado no capítulo 7)"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 13,
+  "after": "A tabela Bônus de Proficiência mostra",
+  "title": "Bônus de Proficiência",
+  "head": [
+   "Nível ou ND",
+   "Bônus"
+  ],
+  "rows": [
+   [
+    "Até 4",
+    "+2"
+   ],
+   [
+    "5-8",
+    "+3"
+   ],
+   [
+    "9-12",
+    "+4"
+   ],
+   [
+    "13-16",
+    "+5"
+   ],
+   [
+    "17-20",
+    "+6"
+   ],
+   [
+    "21-24",
+    "+7"
+   ],
+   [
+    "25-28",
+    "+8"
+   ],
+   [
+    "29-30",
+    "+9"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 14,
+  "after": "tabela Perícias",
+  "title": "Perícias",
+  "head": [
+   "Perícia",
+   "Atributo",
+   "Exemplos de Usos"
+  ],
+  "rows": [
+   [
+    "Acrobacia",
+    "Destreza",
+    "Manter-se em pé em uma situação complicada ou realizar uma acrobacia."
+   ],
+   [
+    "Arcanismo",
+    "Inteligência",
+    "Recordar conhecimentos sobre magias, itens mágicos e planos de existência."
+   ],
+   [
+    "Atletismo",
+    "Força",
+    "Pular mais longe do que o normal, manter-se à tona em águas agitadas ou quebrar algo."
+   ],
+   [
+    "Atuação",
+    "Carisma",
+    "Atuar, contar uma história, tocar música ou dançar."
+   ],
+   [
+    "Enganação",
+    "Carisma",
+    "Contar uma mentira convincente ou usar um disfarce de forma convincente."
+   ],
+   [
+    "Furtividade",
+    "Destreza",
+    "Evitar ser notado movendo-se silenciosamente e se escondendo atrás de objetos."
+   ],
+   [
+    "História",
+    "Inteligência",
+    "Relembrar fatos sobre eventos históricos, pessoas, nações e culturas."
+   ],
+   [
+    "Intimidação",
+    "Carisma",
+    "Atemorizar ou ameaçar alguém para que faça o que você quer."
+   ],
+   [
+    "Intuição",
+    "Sabedoria",
+    "Perceber o humor e as intenções de uma pessoa."
+   ],
+   [
+    "Investigação",
+    "Inteligência",
+    "Encontrar informações obscuras em livros ou deduzir como algo funciona."
+   ],
+   [
+    "Lidar com Animais",
+    "Sabedoria",
+    "Acalmar ou treinar um animal, ou fazer com que ele se comporte de uma determinada maneira."
+   ],
+   [
+    "Medicina",
+    "Sabedoria",
+    "Diagnosticar uma doença ou determinar o que matou uma pessoa que morreu recentemente."
+   ],
+   [
+    "Natureza",
+    "Inteligência",
+    "Relembrar fatos sobre o terreno, as plantas, os animais e o clima."
+   ],
+   [
+    "Percepção",
+    "Sabedoria",
+    "Usando uma combinação de sentidos, notar algo que é fácil de passar despercebido."
+   ],
+   [
+    "Persuasão",
+    "Carisma",
+    "Convencer alguém de algo de forma honesta e graciosa."
+   ],
+   [
+    "Prestidigitação",
+    "Destreza",
+    "Furtar um bolso, ocultar um objeto portátil ou fazer truque com as mãos."
+   ],
+   [
+    "Religião",
+    "Inteligência",
+    "Relembrar fatos sobre deuses, rituais religiosos e símbolos sagrados."
+   ],
+   [
+    "Sobrevivência",
+    "Sabedoria",
+    "Seguir rastros, procurar alimentos, encontrar uma trilha ou evitar perigos naturais."
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 15,
+  "after": "A tabela Ações apresenta",
+  "title": "Ações",
+  "head": [
+   "Ação",
+   "Resumo"
+  ],
+  "rows": [
+   [
+    "Ajudar",
+    "Ajudar no teste de atributo ou na jogada de ataque de outra criatura ou prestar primeiros socorros."
+   ],
+   [
+    "Analisar",
+    "Realizar um teste de Inteligência (Arcanismo, História, Investigação, Natureza ou Religião)."
+   ],
+   [
+    "Atacar",
+    "Atacar com uma arma ou um Ataque Desarmado."
+   ],
+   [
+    "Correr",
+    "Pelo resto do turno, dê a si mesmo um movimento adicional igual ao seu Deslocamento."
+   ],
+   [
+    "Desengajar",
+    "Seu movimento não provoca Ataques de Oportunidade pelo resto do turno."
+   ],
+   [
+    "Esconder",
+    "Realizar um teste de Destreza (Furtividade)."
+   ],
+   [
+    "Esquivar",
+    "Até o início do seu próximo turno, jogadas de ataque contra você têm Desvantagem, e você realiza salvaguardas de Destreza com Vantagem. Você perde este benefício se tiver a condição Incapacitado ou se seu Deslocamento for 0."
+   ],
+   [
+    "Influenciar",
+    "Realizar um teste de Carisma (Atuação, Enganação, Intimidação ou Persuasão) ou Sabedoria (Lidar com Animais) para alterar a atitude de uma criatura."
+   ],
+   [
+    "Preparar",
+    "Preparar-se para executar uma ação em resposta a um gatilho que você define."
+   ],
+   [
+    "Procurar",
+    "Realizar um teste de Sabedoria (Intuição, Medicina, Percepção ou Sobrevivência)."
+   ],
+   [
+    "Usar Magia",
+    "Conjurar uma magia, usar um item mágico ou usar uma característica mágica."
+   ],
+   [
+    "Usar Objeto",
+    "Utilizar um objeto não mágico."
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 20,
+  "after": "tabela Ritmo de Viagem",
+  "title": "Ritmo de Viagem",
+  "head": [
+   "Ritmo",
+   "Distância por Minuto",
+   "Por Hora",
+   "Por Dia"
+  ],
+  "rows": [
+   [
+    "Rápido",
+    "120 metros",
+    "6 km",
+    "45 km"
+   ],
+   [
+    "Normal",
+    "90 metros",
+    "4,5 km",
+    "36 km"
+   ],
+   [
+    "Lento",
+    "60 metros",
+    "3 km",
+    "27 km"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 25,
+  "after": "tabela Tamanho e Espaço",
+  "title": "Tamanho e Espaço da Criatura",
+  "head": [
+   "Tamanho",
+   "Espaço (Metro)",
+   "Espaço (Quadrados)"
+  ],
+  "rows": [
+   [
+    "Minúsculo",
+    "0,75 por 0,75 m",
+    "4 por quadrado"
+   ],
+   [
+    "Pequeno",
+    "1,5 por 1,5 m",
+    "1 por quadrado"
+   ],
+   [
+    "Médio",
+    "1,5 por 1,5 m",
+    "1 por quadrado"
+   ],
+   [
+    "Grande",
+    "3 por 3 m",
+    "4 quadrados (2 por 2)"
+   ],
+   [
+    "Enorme",
+    "4,5 por 4,5 m",
+    "9 quadrados (3 por 3)"
+   ],
+   [
+    "Colossal",
+    "6 por 6 m",
+    "16 quadrados (4 por 4)"
+   ]
+  ]
+ },
+ {
+  "chapter": "jogando-o-jogo",
+  "page": 26,
+  "section": "Cobertura",
+  "title": "Cobertura",
+  "head": [
+   "Grau",
+   "Benefício para o Alvo",
+   "Concedido por..."
+  ],
+  "rows": [
+   [
+    "Parcial",
+    "+2 de bônus na CA e em Salvaguardas de Destreza",
+    "Outra criatura ou um objeto que cobre pelo menos metade do alvo"
+   ],
+   [
+    "Três Quartos",
+    "+5 de bônus na CA e em Salvaguardas de Destreza",
+    "Um objeto que cobre pelo menos três quartos do alvo"
+   ],
+   [
+    "Total",
+    "Não pode ser alvejado diretamente",
+    "Um objeto que cobre todo o alvo"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 33,
+  "after": "A tabela Visão Geral das Classes fornece",
+  "title": "Visão Geral das Classes",
+  "head": [
+   "Classe",
+   "Interesse",
+   "Atributo Primário",
+   "Complexidade"
+  ],
+  "rows": [
+   [
+    "Bárbaro",
+    "Batalha",
+    "Força",
+    "Média"
+   ],
+   [
+    "Bardo",
+    "Atuação",
+    "Carisma",
+    "Alta"
+   ],
+   [
+    "Bruxo",
+    "Conhecimento obscuro",
+    "Carisma",
+    "Alta"
+   ],
+   [
+    "Clérigo",
+    "Deuses",
+    "Sabedoria",
+    "Média"
+   ],
+   [
+    "Druida",
+    "Natureza",
+    "Sabedoria",
+    "Alta"
+   ],
+   [
+    "Feiticeiro",
+    "Poder",
+    "Carisma",
+    "Alta"
+   ],
+   [
+    "Guardião",
+    "Sobrevivência",
+    "Destreza e Sabedoria",
+    "Média"
+   ],
+   [
+    "Guerreiro",
+    "Armas",
+    "Força ou Destreza",
+    "Baixa"
+   ],
+   [
+    "Ladino",
+    "Furtividade",
+    "Destreza",
+    "Baixa"
+   ],
+   [
+    "Mago",
+    "Livros de magia",
+    "Inteligência",
+    "Média"
+   ],
+   [
+    "Monge",
+    "Combate desarmado",
+    "Destreza e Sabedoria",
+    "Alta"
+   ],
+   [
+    "Paladino",
+    "Proteção",
+    "Força e Carisma",
+    "Média"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 36,
+  "after": "a tabela Valores de Atributo e Antecedentes mostra",
+  "title": "Valores de Atributo e Antecedentes",
+  "head": [
+   "Atributo",
+   "Antecedentes"
+  ],
+  "rows": [
+   [
+    "Força",
+    "Artesão, Artista, Fazendeiro, Guarda, Marinheiro, Nobre, Soldado"
+   ],
+   [
+    "Destreza",
+    "Andarilho, Artesão, Artista, Charlatão, Criminoso, Escriba, Guia, Marinheiro, Soldado"
+   ],
+   [
+    "Constituição",
+    "Charlatão, Criminoso, Eremita, Fazendeiro, Guia, Mercador, Sábio, Soldado"
+   ],
+   [
+    "Inteligência",
+    "Acólito, Artesão, Criminoso, Escriba, Guarda, Mercador, Nobre, Sábio"
+   ],
+   [
+    "Sabedoria",
+    "Acólito, Andarilho, Eremita, Escriba, Fazendeiro, Guarda, Guia, Marinheiro, Sábio"
+   ],
+   [
+    "Carisma",
+    "Acólito, Andarilho, Artista, Charlatão, Eremita, Mercador, Nobre"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 37,
+  "after": "A tabela Idiomas Comuns lista",
+  "title": "Idiomas Comuns",
+  "head": [
+   "1d12",
+   "Idioma",
+   "Origem"
+  ],
+  "rows": [
+   [
+    "—",
+    "Comum",
+    "Sigil"
+   ],
+   [
+    "1",
+    "Língua de Sinais Comum",
+    "Sigil"
+   ],
+   [
+    "2",
+    "Dracônico",
+    "Dragões"
+   ],
+   [
+    "3–4",
+    "Anão",
+    "Anões"
+   ],
+   [
+    "5–6",
+    "Élfico",
+    "Elfos"
+   ],
+   [
+    "7",
+    "Gigante",
+    "Gigantes"
+   ],
+   [
+    "8",
+    "Gnômico",
+    "Gnomos"
+   ],
+   [
+    "9",
+    "Goblin",
+    "Goblinoides"
+   ],
+   [
+    "10–11",
+    "Pequenino",
+    "Pequeninos"
+   ],
+   [
+    "12",
+    "Orc",
+    "Orcs"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 37,
+  "after": "A tabela Idiomas Raros lista",
+  "title": "Idiomas Raros",
+  "head": [
+   "Idioma",
+   "Origem"
+  ],
+  "rows": [
+   [
+    "Abissal",
+    "Demônios do Abismo"
+   ],
+   [
+    "Celestial",
+    "Celestiais"
+   ],
+   [
+    "Dialeto Obscuro",
+    "Aberrações"
+   ],
+   [
+    "Druídico",
+    "Círculos druídicos"
+   ],
+   [
+    "Gíria dos Ladrões",
+    "Várias guildas criminosas"
+   ],
+   [
+    "Infernal",
+    "Diabos dos Nove Infernos"
+   ],
+   [
+    "Primordial*",
+    "Elementais"
+   ],
+   [
+    "Silvestre",
+    "A Faéria"
+   ],
+   [
+    "Subcomum",
+    "A Umbraeterna"
+   ]
+  ],
+  "note": "*Primordial inclui os dialetos Aquan, Auran, Ignan e Terran. As criaturas que conhecem um destes dialetos podem se comunicar com aquelas que conhecem um dialeto diferente."
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 38,
+  "after": "apresentado na tabela Custos de Pontos para Valores",
+  "title": "Custos de Pontos para Valores de Atributo",
+  "head": [
+   "Valor",
+   "Custo"
+  ],
+  "rows": [
+   [
+    "8",
+    "0"
+   ],
+   [
+    "9",
+    "1"
+   ],
+   [
+    "10",
+    "2"
+   ],
+   [
+    "11",
+    "3"
+   ],
+   [
+    "12",
+    "4"
+   ],
+   [
+    "13",
+    "5"
+   ],
+   [
+    "14",
+    "7"
+   ],
+   [
+    "15",
+    "9"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 38,
+  "after": "consulte a tabela Conjunto Padrão por Classe",
+  "title": "Conjunto Padrão por Classe",
+  "head": [
+   "Classe",
+   "For.",
+   "Des.",
+   "Con.",
+   "Int.",
+   "Sab.",
+   "Car."
+  ],
+  "rows": [
+   [
+    "Bárbaro",
+    "15",
+    "13",
+    "14",
+    "10",
+    "12",
+    "8"
+   ],
+   [
+    "Bardo",
+    "8",
+    "14",
+    "12",
+    "13",
+    "10",
+    "15"
+   ],
+   [
+    "Bruxo",
+    "8",
+    "14",
+    "13",
+    "12",
+    "10",
+    "15"
+   ],
+   [
+    "Clérigo",
+    "14",
+    "8",
+    "13",
+    "10",
+    "15",
+    "12"
+   ],
+   [
+    "Druida",
+    "8",
+    "12",
+    "14",
+    "13",
+    "15",
+    "10"
+   ],
+   [
+    "Feiticeiro",
+    "10",
+    "13",
+    "14",
+    "8",
+    "12",
+    "15"
+   ],
+   [
+    "Guardião",
+    "12",
+    "15",
+    "13",
+    "8",
+    "14",
+    "10"
+   ],
+   [
+    "Guerreiro",
+    "15",
+    "14",
+    "13",
+    "8",
+    "10",
+    "12"
+   ],
+   [
+    "Ladino",
+    "12",
+    "15",
+    "13",
+    "14",
+    "10",
+    "8"
+   ],
+   [
+    "Mago",
+    "8",
+    "12",
+    "13",
+    "15",
+    "14",
+    "10"
+   ],
+   [
+    "Monge",
+    "12",
+    "15",
+    "13",
+    "10",
+    "14",
+    "8"
+   ],
+   [
+    "Paladino",
+    "15",
+    "10",
+    "13",
+    "8",
+    "12",
+    "14"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 38,
+  "after": "usando a tabela Valores e Modificadores de Atributo",
+  "title": "Valores e Modificadores de Atributo",
+  "head": [
+   "Valor",
+   "Modificador"
+  ],
+  "rows": [
+   [
+    "3",
+    "-4"
+   ],
+   [
+    "4-5",
+    "-3"
+   ],
+   [
+    "6-7",
+    "-2"
+   ],
+   [
+    "8-9",
+    "-1"
+   ],
+   [
+    "10-11",
+    "+0"
+   ],
+   [
+    "12-13",
+    "+1"
+   ],
+   [
+    "14-15",
+    "+2"
+   ],
+   [
+    "16-17",
+    "+3"
+   ],
+   [
+    "18-19",
+    "+4"
+   ],
+   [
+    "20",
+    "+5"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 39,
+  "after": "As tabelas a seguir oferecem sugestões",
+  "title": "Força",
+  "head": [
+   "1d4",
+   "For. Alta",
+   "For. Baixa"
+  ],
+  "rows": [
+   [
+    "1",
+    "Musculoso",
+    "Fraco"
+   ],
+   [
+    "2",
+    "Robusto",
+    "Magro"
+   ],
+   [
+    "3",
+    "Protetor",
+    "Autoconsciente"
+   ],
+   [
+    "4",
+    "Direto",
+    "Indireto"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 39,
+  "after": "As tabelas a seguir oferecem sugestões",
+  "title": "Destreza",
+  "head": [
+   "1d4",
+   "Des. Alta",
+   "Des. Baixa"
+  ],
+  "rows": [
+   [
+    "1",
+    "Ágil",
+    "Atrapalhado"
+   ],
+   [
+    "2",
+    "Dinâmico",
+    "Desajeitado"
+   ],
+   [
+    "3",
+    "Inquieto",
+    "Hesitante"
+   ],
+   [
+    "4",
+    "Equilibrado",
+    "Instável"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 39,
+  "after": "As tabelas a seguir oferecem sugestões",
+  "title": "Constituição",
+  "head": [
+   "1d4",
+   "Con. Alta",
+   "Con. Baixa"
+  ],
+  "rows": [
+   [
+    "1",
+    "Energético",
+    "Débil"
+   ],
+   [
+    "2",
+    "Vigoroso",
+    "Sensível"
+   ],
+   [
+    "3",
+    "Saudável",
+    "Letárgico"
+   ],
+   [
+    "4",
+    "Estável",
+    "Frágil"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 39,
+  "after": "As tabelas a seguir oferecem sugestões",
+  "title": "Inteligência",
+  "head": [
+   "1d4",
+   "Int. Alta",
+   "Int. Baixa"
+  ],
+  "rows": [
+   [
+    "1",
+    "Decidido",
+    "Inapto"
+   ],
+   [
+    "2",
+    "Lógico",
+    "Ilógico"
+   ],
+   [
+    "3",
+    "Informado",
+    "Desinformado"
+   ],
+   [
+    "4",
+    "Curioso",
+    "Fútil"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 39,
+  "after": "As tabelas a seguir oferecem sugestões",
+  "title": "Sabedoria",
+  "head": [
+   "1d4",
+   "Sab. Alta",
+   "Sab. Baixa"
+  ],
+  "rows": [
+   [
+    "1",
+    "Sereno",
+    "Impulsivo"
+   ],
+   [
+    "2",
+    "Atento",
+    "Distraído"
+   ],
+   [
+    "3",
+    "Observador",
+    "Alheio"
+   ],
+   [
+    "4",
+    "Vigilante",
+    "Ingênuo"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 39,
+  "after": "As tabelas a seguir oferecem sugestões",
+  "title": "Carisma",
+  "head": [
+   "1d4",
+   "Car. Alto",
+   "Car. Baixo"
+  ],
+  "rows": [
+   [
+    "1",
+    "Encantador",
+    "Pedante"
+   ],
+   [
+    "2",
+    "Imponente",
+    "Carrancudo"
+   ],
+   [
+    "3",
+    "Engraçado",
+    "Reservado"
+   ],
+   [
+    "4",
+    "Inspirador",
+    "Indelicado"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 40,
+  "section": "Alinhamento e Personalidade",
+  "title": "Traços de Personalidade por Alinhamento",
+  "head": [
+   "Alinhamento",
+   "1d4",
+   "Traço Associado"
+  ],
+  "rows": [
+   [
+    "Bom",
+    "1",
+    "Compassivo"
+   ],
+   [
+    "",
+    "2",
+    "Prestativo"
+   ],
+   [
+    "",
+    "3",
+    "Honesto"
+   ],
+   [
+    "",
+    "4",
+    "Gentil"
+   ],
+   [
+    "Caótico",
+    "1",
+    "Orgulhoso"
+   ],
+   [
+    "",
+    "2",
+    "Impulsivo"
+   ],
+   [
+    "",
+    "3",
+    "Rebelde"
+   ],
+   [
+    "",
+    "4",
+    "Egocêntrico"
+   ],
+   [
+    "Mau",
+    "1",
+    "Desonesto"
+   ],
+   [
+    "",
+    "2",
+    "Vingativo"
+   ],
+   [
+    "",
+    "3",
+    "Cruel"
+   ],
+   [
+    "",
+    "4",
+    "Ganancioso"
+   ],
+   [
+    "Neutro",
+    "1",
+    "Egoísta"
+   ],
+   [
+    "",
+    "2",
+    "Desinteressado"
+   ],
+   [
+    "",
+    "3",
+    "Lacônico"
+   ],
+   [
+    "",
+    "4",
+    "Pragmático"
+   ],
+   [
+    "Ordeiro",
+    "1",
+    "Cooperativo"
+   ],
+   [
+    "",
+    "2",
+    "Leal"
+   ],
+   [
+    "",
+    "3",
+    "Julgador"
+   ],
+   [
+    "",
+    "4",
+    "Metódico"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 40,
+  "after": "conforme mostrado na tabela Pontos de Vida",
+  "title": "Pontos de Vida no Nível 1 por Classe",
+  "head": [
+   "Classe",
+   "Pontos de Vida Máximos"
+  ],
+  "rows": [
+   [
+    "Bárbaro",
+    "12 + mod. de Constituição"
+   ],
+   [
+    "Guardião, Guerreiro ou Paladino",
+    "10 + mod. de Constituição"
+   ],
+   [
+    "Bardo, Bruxo, Clérigo, Druida, Ladino ou Monge",
+    "8 + mod. de Constituição"
+   ],
+   [
+    "Feiticeiro ou Mago",
+    "6 + mod. de Constituição"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 41,
+  "after": "A tabela Evolução do Personagem detalha",
+  "title": "Evolução do Personagem",
+  "head": [
+   "Nível",
+   "Pontos de Exp.",
+   "Bôn. de Proficiência"
+  ],
+  "rows": [
+   [
+    "1",
+    "0",
+    "+2"
+   ],
+   [
+    "2",
+    "300",
+    "+2"
+   ],
+   [
+    "3",
+    "900",
+    "+2"
+   ],
+   [
+    "4",
+    "2.700",
+    "+2"
+   ],
+   [
+    "5",
+    "6.500",
+    "+3"
+   ],
+   [
+    "6",
+    "14.000",
+    "+3"
+   ],
+   [
+    "7",
+    "23.000",
+    "+3"
+   ],
+   [
+    "8",
+    "34.000",
+    "+3"
+   ],
+   [
+    "9",
+    "48.000",
+    "+4"
+   ],
+   [
+    "10",
+    "64.000",
+    "+4"
+   ],
+   [
+    "11",
+    "85.000",
+    "+4"
+   ],
+   [
+    "12",
+    "100.000",
+    "+4"
+   ],
+   [
+    "13",
+    "120.000",
+    "+5"
+   ],
+   [
+    "14",
+    "140.000",
+    "+5"
+   ],
+   [
+    "15",
+    "165.000",
+    "+5"
+   ],
+   [
+    "16",
+    "195.000",
+    "+5"
+   ],
+   [
+    "17",
+    "225.000",
+    "+6"
+   ],
+   [
+    "18",
+    "265.000",
+    "+6"
+   ],
+   [
+    "19",
+    "305.000",
+    "+6"
+   ],
+   [
+    "20",
+    "355.000",
+    "+6"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 42,
+  "after": "tabela Pontos de Vida Fixos",
+  "title": "Pontos de Vida Fixos por Classe",
+  "head": [
+   "Classe",
+   "Pontos de Vida por Nível"
+  ],
+  "rows": [
+   [
+    "Bárbaro",
+    "7 + mod. de Constituição"
+   ],
+   [
+    "Guardião, Guerreiro, Paladino",
+    "6 + mod. de Constituição"
+   ],
+   [
+    "Bardo, Bruxo, Clérigo, Druida, Ladino ou Monge",
+    "5 + mod. de Constituição"
+   ],
+   [
+    "Feiticeiro ou Mago",
+    "4 + mod. de Constituição"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 43,
+  "after": "A tabela Equipamento Inicial em Níveis Mais Altos",
+  "title": "Equipamento Inicial em Níveis Mais Altos",
+  "head": [
+   "Nível Inicial",
+   "Equipamento e Dinheiro",
+   "Itens Mágicos"
+  ],
+  "rows": [
+   [
+    "2-4",
+    "Equipamento Inicial Normal",
+    "1 Comum"
+   ],
+   [
+    "5-10",
+    "500 PO mais 1d10 × 25 PO mais equipamento inicial normal",
+    "1 Comum, 1 Incomum"
+   ],
+   [
+    "11-16",
+    "5.000 PO mais 1d10 × 250 PO mais equipamento inicial normal",
+    "2 Comum, 3 Incomum, 1 Raro"
+   ],
+   [
+    "17-20",
+    "20.000 PO mais 1d10 × 250 PO mais equipamento inicial normal",
+    "2 Comum, 4 Incomum, 3 Raro, 1 Muito Raro"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 45,
+  "after": "da tabela Conjurador Multiclasse",
+  "title": "Conjurador Multiclasse: Espaços de Magia por Círculo de Magia",
+  "head": [
+   "Nível",
+   "1",
+   "2",
+   "3",
+   "4",
+   "5",
+   "6",
+   "7",
+   "8",
+   "9"
+  ],
+  "rows": [
+   [
+    "1",
+    "2",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "2",
+    "3",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "3",
+    "4",
+    "2",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "4",
+    "4",
+    "3",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "5",
+    "4",
+    "3",
+    "2",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "6",
+    "4",
+    "3",
+    "3",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "7",
+    "4",
+    "3",
+    "3",
+    "1",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "8",
+    "4",
+    "3",
+    "3",
+    "2",
+    "—",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "9",
+    "4",
+    "3",
+    "3",
+    "3",
+    "1",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "10",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "—",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "11",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "12",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "—",
+    "—",
+    "—"
+   ],
+   [
+    "13",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "1",
+    "—",
+    "—"
+   ],
+   [
+    "14",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "1",
+    "—",
+    "—"
+   ],
+   [
+    "15",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "1",
+    "1",
+    "—"
+   ],
+   [
+    "16",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "1",
+    "1",
+    "—"
+   ],
+   [
+    "17",
+    "4",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "1",
+    "1",
+    "1"
+   ],
+   [
+    "18",
+    "4",
+    "3",
+    "3",
+    "3",
+    "3",
+    "1",
+    "1",
+    "1",
+    "1"
+   ],
+   [
+    "19",
+    "4",
+    "3",
+    "3",
+    "3",
+    "3",
+    "2",
+    "1",
+    "1",
+    "1"
+   ],
+   [
+    "20",
+    "4",
+    "3",
+    "3",
+    "3",
+    "3",
+    "2",
+    "2",
+    "1",
+    "1"
+   ]
+  ]
+ },
+ {
+  "chapter": "criacao-de-personagens",
+  "page": 46,
+  "section": "Bugigangas",
+  "title": "Bugigangas",
+  "head": [
+   "1d100",
+   "Bugigangas"
+  ],
+  "rows": [
+   [
+    "01",
+    "Uma mão de goblin mumificada"
+   ],
+   [
+    "02",
+    "Um cristal que brilha levemente ao luar"
+   ],
+   [
+    "03",
+    "Uma moeda de ouro cunhada em uma terra desconhecida"
+   ],
+   [
+    "04",
+    "Um diário escrito em um idioma que você não conhece"
+   ],
+   [
+    "05",
+    "Um anel de latão que nunca mancha"
+   ],
+   [
+    "06",
+    "Uma antiga peça de xadrez feita de vidro"
+   ],
+   [
+    "07",
+    "Um par de dados feitos de ossos de articulação, cada um com o símbolo de um crânio na face que normalmente mostraria seis pontos"
+   ],
+   [
+    "08",
+    "Um pequeno ídolo que representa uma criatura aterradora e lhe causa sonhos inquietantes quando você dorme perto dele"
+   ],
+   [
+    "09",
+    "Uma mecha de cabelo de alguém"
+   ],
+   [
+    "10",
+    "A escritura de um terreno em um reino desconhecido por você"
+   ],
+   [
+    "11",
+    "Um bloco pesando 30 gramas produzido de material desconhecido"
+   ],
+   [
+    "12",
+    "Uma pequena boneca de tecido espetada com agulhas"
+   ],
+   [
+    "13",
+    "Um dente de uma fera desconhecida"
+   ],
+   [
+    "14",
+    "Uma escama enorme, talvez de um dragão"
+   ],
+   [
+    "15",
+    "Uma pena verde brilhante"
+   ],
+   [
+    "16",
+    "Uma antiga carta de adivinhação com imagens semelhantes a você"
+   ],
+   [
+    "17",
+    "Um orbe de vidro cheio de fumaça se movimentando"
+   ],
+   [
+    "18",
+    "Um ovo com uma casca vermelha e brilhante, pesando 500 gramas"
+   ],
+   [
+    "19",
+    "Um tubo que sopra bolhas"
+   ],
+   [
+    "20",
+    "Um frasco de vidro contendo um pouco de carne flutuando no fluido de decapagem"
+   ],
+   [
+    "21",
+    "Uma caixa de música feita por gnomos que toca uma música que você lembra vagamente da sua infância"
+   ],
+   [
+    "22",
+    "Uma estatueta de madeira de um pequenino orgulhoso"
+   ],
+   [
+    "23",
+    "Um orbe de bronze com runas estranhas gravadas"
+   ],
+   [
+    "24",
+    "Um disco de pedra multicolorido"
+   ],
+   [
+    "25",
+    "Um ícone de um corvo prateado"
+   ],
+   [
+    "26",
+    "Uma bolsa contendo quarenta e sete dentes, um dos quais está podre"
+   ],
+   [
+    "27",
+    "Uma lasca de obsidiana que, quando tocada, provoca sensação de calor"
+   ],
+   [
+    "28",
+    "Uma garra de dragão amarrada em um cordão de couro"
+   ],
+   [
+    "29",
+    "Um par de meias velhas"
+   ],
+   [
+    "30",
+    "Um livro em branco cujas páginas se recusam ter tinta, giz, grafite ou qualquer outra marcação gravada"
+   ],
+   [
+    "31",
+    "Um emblema de prata de uma estrela de cinco pontas"
+   ],
+   [
+    "32",
+    "Uma faca que pertencia a um parente"
+   ],
+   [
+    "33",
+    "Um frasco de vidro cheio de pedaços de unhas"
+   ],
+   [
+    "34",
+    "Um dispositivo de metal retangular com dois minúsculos copos de metal em uma extremidade que lança faíscas quando molhado"
+   ],
+   [
+    "35",
+    "Uma luva branca, com adornos, projetada para um ser humano"
+   ],
+   [
+    "36",
+    "Um colete com cem bolsos minúsculos"
+   ],
+   [
+    "37",
+    "Uma pedra sem peso"
+   ],
+   [
+    "38",
+    "Um rascunho desenhado de um goblin"
+   ],
+   [
+    "39",
+    "Um frasco de vidro vazio que cheira a perfume"
+   ],
+   [
+    "40",
+    "Uma pedra preciosa que se parece com um pedaço de carvão quando examinada por alguém que não seja você"
+   ],
+   [
+    "41",
+    "Um pedaço de pano de uma bandeira velha"
+   ],
+   [
+    "42",
+    "Uma insígnia de patente de um legionário perdido"
+   ],
+   [
+    "43",
+    "Um sino de prata sem badalo"
+   ],
+   [
+    "44",
+    "Um canário mecânico dentro de uma lâmpada"
+   ],
+   [
+    "45",
+    "Um baú em miniatura esculpido para parecer que tem vários pés na parte inferior"
+   ],
+   [
+    "46",
+    "Um sprite morto dentro de uma garrafa de vidro transparente"
+   ],
+   [
+    "47",
+    "Uma lata de metal que não tem abertura, mas soa como se estivesse cheia de líquido, areia, aranhas ou vidro quebrado (à sua escolha)"
+   ],
+   [
+    "48",
+    "Um orbe de vidro cheio de água, no qual um peixinho dourado mecânico fica nadando"
+   ],
+   [
+    "49",
+    "Uma colher de prata com um M gravado na pega"
+   ],
+   [
+    "50",
+    "Um apito feito de madeira dourada"
+   ],
+   [
+    "51",
+    "Um escaravelho morto do tamanho da sua mão"
+   ],
+   [
+    "52",
+    "Dois soldados de brinquedo, um sem cabeça"
+   ],
+   [
+    "53",
+    "Uma pequena caixa cheia de botões de diferentes tamanhos"
+   ],
+   [
+    "54",
+    "Uma vela que não pode ser acesa"
+   ],
+   [
+    "55",
+    "Uma gaiola em miniatura sem porta"
+   ],
+   [
+    "56",
+    "Uma chave antiga"
+   ],
+   [
+    "57",
+    "Um mapa de tesouro indecifrável"
+   ],
+   [
+    "58",
+    "Uma empunhadura de uma espada quebrada"
+   ],
+   [
+    "59",
+    "Uma pata de coelho"
+   ],
+   [
+    "60",
+    "Um olho de vidro"
+   ],
+   [
+    "61",
+    "Uma breve aparição de uma pessoa de aparência desagradável"
+   ],
+   [
+    "62",
+    "Um crânio de prata do tamanho de uma moeda"
+   ],
+   [
+    "63",
+    "Uma máscara de alabastro"
+   ],
+   [
+    "64",
+    "Um cone de incenso-preto, pegajoso, que fede"
+   ],
+   [
+    "65",
+    "Um gorro de dormir que te dá sonhos agradáveis quando você o usa"
+   ],
+   [
+    "66",
+    "Um único estrepe produzido de osso"
+   ],
+   [
+    "67",
+    "Uma armação dourada de um monóculo sem a lente"
+   ],
+   [
+    "68",
+    "Um cubo de 2,5 centímetros, cada lado com uma cor diferente"
+   ],
+   [
+    "69",
+    "Uma maçaneta de cristal"
+   ],
+   [
+    "70",
+    "Um pacote cheio de pó rosa"
+   ],
+   [
+    "71",
+    "Um fragmento de uma bela canção, escrita como notas musicais em dois pedaços de pergaminho"
+   ],
+   [
+    "72",
+    "Um brinco prateado em formato de lágrima produzido de uma lágrima verdadeira"
+   ],
+   [
+    "73",
+    "Uma casca de ovo pintada com cenas de desgraça em detalhes perturbadores"
+   ],
+   [
+    "74",
+    "Um leque que, quando desdobrado, mostra um gato dormindo"
+   ],
+   [
+    "75",
+    "Um conjunto de tubos produzidos com osso"
+   ],
+   [
+    "76",
+    "Um trevo-de-quatro-folhas pressionado dentro de um livro sobre boas maneiras e etiqueta"
+   ],
+   [
+    "77",
+    "Uma folha de pergaminho sobre a qual é desenhada uma engenhoca mecânica"
+   ],
+   [
+    "78",
+    "Uma bainha ornamentada que não cabe em nenhuma lâmina que você tenha encontrado"
+   ],
+   [
+    "79",
+    "Um convite para uma festa onde aconteceu um assassinato"
+   ],
+   [
+    "80",
+    "Um pentagrama de bronze com uma gravura da cabeça de um rato em seu centro"
+   ],
+   [
+    "81",
+    "Um lenço roxo bordado com o nome de um arquimago"
+   ],
+   [
+    "82",
+    "Metade de uma planta baixa de um templo, um castelo ou outra estrutura"
+   ],
+   [
+    "83",
+    "Um pedaço de pano dobrado que, quando desdobrado, se transforma em um chapéu elegante"
+   ],
+   [
+    "84",
+    "Um recibo de depósito em um banco em uma cidade distante"
+   ],
+   [
+    "85",
+    "Um diário com sete páginas faltando"
+   ],
+   [
+    "86",
+    "Uma caixa prateada de tabaco vazia com a inscrição \"sonhos\" na tampa"
+   ],
+   [
+    "87",
+    "Um símbolo sagrado de ferro dedicado a um deus desconhecido"
+   ],
+   [
+    "88",
+    "Um livro sobre a ascensão e queda de um herói lendário, com o último capítulo faltando"
+   ],
+   [
+    "89",
+    "Um frasco com sangue de dragão"
+   ],
+   [
+    "90",
+    "Uma flecha antiga de estilo élfico"
+   ],
+   [
+    "91",
+    "Uma agulha que nunca entorta"
+   ],
+   [
+    "92",
+    "Um broche ornamentado de estilo anão"
+   ],
+   [
+    "93",
+    "Uma garrafa de vinho vazia com um rótulo bonito que diz: \"Vinícola O Mago dos Vinhos e Vinhais, Engasga-gato do Dragão Vermelho, 331422-W\""
+   ],
+   [
+    "94",
+    "Um mosaico com uma superfície em vidro multicolorido"
+   ],
+   [
+    "95",
+    "Um rato petrificado"
+   ],
+   [
+    "96",
+    "Uma bandeira pirata negra, adornada com uma caveira de dragão e ossos cruzados"
+   ],
+   [
+    "97",
+    "Um minúsculo caranguejo ou aranha mecânicos que se move quando não está sendo observado"
+   ],
+   [
+    "98",
+    "Um frasco de vidro contendo banha com uma etiqueta que diz: \"Graxa de Grifo\""
+   ],
+   [
+    "99",
+    "Uma caixa de madeira com um fundo de cerâmica que contém uma minhoca viva com uma cabeça em cada extremidade do corpo"
+   ],
+   [
+    "00",
+    "Uma urna de metal contendo as cinzas de um herói"
+   ]
+  ]
+ },
+ {
+  "chapter": "conjurando-magias",
+  "page": 235,
+  "after": "Magias Preparadas por Classe",
+  "title": "Magias Preparadas por Classe",
+  "head": [
+   "Classe",
+   "Altere Quando Você...",
+   "Nº de Magias"
+  ],
+  "rows": [
+   [
+    "Bardo",
+    "Avança um nível",
+    "Uma"
+   ],
+   [
+    "Bruxo",
+    "Avança um nível",
+    "Uma"
+   ],
+   [
+    "Clérigo",
+    "Termina um Descanso Longo",
+    "Qualquer uma"
+   ],
+   [
+    "Druida",
+    "Termina um Descanso Longo",
+    "Qualquer uma"
+   ],
+   [
+    "Feiticeiro",
+    "Avança um nível",
+    "Uma"
+   ],
+   [
+    "Guardião",
+    "Termina um Descanso Longo",
+    "Uma"
+   ],
+   [
+    "Mago",
+    "Termina um Descanso Longo",
+    "Qualquer uma"
+   ],
+   [
+    "Paladino",
+    "Termina um Descanso Longo",
+    "Uma"
+   ]
+  ]
+ },
+ {
+  "chapter": "conjurando-magias",
+  "page": 236,
+  "after": "tabela Escolas de Magia",
+  "title": "Escolas de Magia",
+  "head": [
+   "Escola",
+   "Efeitos Comuns"
+  ],
+  "rows": [
+   [
+    "Abjuração",
+    "Previne ou neutraliza efeitos nocivos"
+   ],
+   [
+    "Adivinhação",
+    "Revela informações"
+   ],
+   [
+    "Encantamento",
+    "Influencia mentes"
+   ],
+   [
+    "Evocação",
+    "Canaliza energia para criar efeitos que são muitas vezes destrutivos"
+   ],
+   [
+    "Ilusão",
+    "Engana os sentidos ou a mente"
+   ],
+   [
+    "Invocação",
+    "Transporta criaturas ou objetos"
+   ],
+   [
+    "Necromancia",
+    "Manipula a vida e a morte"
+   ],
+   [
+    "Transmutação",
+    "Transforma criaturas ou objetos"
+   ]
+  ]
+ }
+]

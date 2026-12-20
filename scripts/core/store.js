@@ -1,0 +1,82 @@
+/* Camada de dados dos personagens.
+   Hoje: localStorage. A interface (list/get/save/remove/importJSON/exportJSON) é assíncrona
+   para que um adaptador Supabase possa substituir este sem mudar as páginas. */
+(function (root) {
+  'use strict';
+
+  const KEY = 'dnd55.characters.v1';
+
+  function memoryStorage() {
+    const m = new Map();
+    return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) };
+  }
+
+  function createLocalAdapter(storage) {
+    const st = storage || (typeof localStorage !== 'undefined' ? localStorage : memoryStorage());
+    const readAll = () => {
+      try {
+        const parsed = JSON.parse(st.getItem(KEY) || '[]');
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    };
+    const writeAll = (list) => st.setItem(KEY, JSON.stringify(list));
+    return {
+      kind: 'local',
+      async list() {
+        return readAll().sort((a, b) => String(b.updatedAt).localeCompare(String(a.updatedAt)));
+      },
+      async get(id) {
+        return readAll().find((c) => c.id === id) || null;
+      },
+      async save(character) {
+        const list = readAll();
+        const c = { ...character, updatedAt: new Date().toISOString() };
+        const i = list.findIndex((x) => x.id === c.id);
+        if (i >= 0) list[i] = c;
+        else list.push(c);
+        writeAll(list);
+        return c;
+      },
+      async remove(id) {
+        writeAll(readAll().filter((c) => c.id !== id));
+      },
+    };
+  }
+
+  function createStore(adapter) {
+    const CH = () => root.DND_CHARACTER;
+    const a = adapter || createLocalAdapter();
+    return {
+      adapter: a,
+      list: () => a.list().then((l) => l.map((c) => CH().normalize(c))),
+      get: (id) => a.get(id).then((c) => (c ? CH().normalize(c) : null)),
+      save: (c) => a.save(CH().normalize(c)),
+      remove: (id) => a.remove(id),
+      /** Exporta um ou vários personagens como texto JSON. */
+      exportJSON(chars) {
+        return JSON.stringify({ format: 'dnd55-characters', version: 1, exportedAt: new Date().toISOString(), characters: [].concat(chars) }, null, 2);
+      },
+      /** Importa JSON exportado (ou um personagem solto). IDs repetidos ganham novo id. */
+      async importJSON(text) {
+        const data = JSON.parse(text);
+        const list = Array.isArray(data) ? data : data && Array.isArray(data.characters) ? data.characters : data && data.id ? [data] : null;
+        if (!list) throw new Error('Arquivo não reconhecido: esperado um export de personagens.');
+        const existing = new Set((await a.list()).map((c) => c.id));
+        const saved = [];
+        for (const raw of list) {
+          const c = CH().normalize(raw);
+          if (existing.has(c.id)) c.id = CH().uid();
+          saved.push(await a.save(c));
+        }
+        return saved;
+      },
+    };
+  }
+
+  const api = { KEY, createLocalAdapter, createStore, memoryStorage };
+  root.DND_STORE = api;
+  root.dndStore = createStore();
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,671 @@
+/* Modelo de personagem e cálculo dos valores derivados da ficha. */
+(function (root) {
+  'use strict';
+
+  const SCHEMA_VERSION = 1;
+
+  function deps() {
+    const g = root;
+    return {
+      core: g.DND_CORE,
+      classCore: g.DND_CLASS_CORE,
+      speciesCore: g.DND_SPECIES_CORE,
+      classes: g.DND_CLASSES || [],
+      species: g.DND_SPECIES || [],
+      backgrounds: g.DND_BACKGROUNDS || [],
+      feats: g.DND_FEATS || [],
+      spells: g.DND_SPELLS || [],
+      equipment: g.DND_EQUIPMENT || { armor: [], weapons: [] },
+    };
+  }
+
+  function uid() {
+    return 'pj-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 8);
+  }
+
+  /** Personagem vazio com todos os campos esperados. */
+  function blank() {
+    const now = new Date().toISOString();
+    return {
+      id: uid(),
+      schema: SCHEMA_VERSION,
+      createdAt: now,
+      updatedAt: now,
+      name: '',
+      player: '',
+      level: 1,
+      classId: null,
+      subclassId: null,
+      classChoices: {}, // { 'ordem-divina': 'protetor', 'estilo-de-luta': 'arquearia' }
+      backgroundId: null,
+      speciesId: null,
+      speciesChoices: {}, // { tamanho, linhagem, sentidos, heranca, legado, ancestralidade }
+      abilityMethod: 'padrao', // padrao | compra | manual
+      baseScores: { for: 8, des: 8, con: 8, int: 8, sab: 8, car: 8 },
+      backgroundBonus: {}, // { car: 2, sab: 1 }
+      asi: {}, // legado: aumentos digitados manualmente { for: 2 }
+      levelChoices: {}, // { '4': { featId: 'aumento-no-valor-de-atributo', asi: { for: 2 } } }
+      weaponMasteries: [], // ids de armas
+      invocations: [],
+      metamagic: [],
+      maneuvers: [],
+      spellbook: [], // grimório do Mago
+      items: [], // inventário estruturado (DND_INVENTORY)
+      itemsInit: false, // equipamento inicial já convertido em itens
+      hpRolls: {}, // { '2': 7 } — PV rolados ao subir de nível (ausente = média)
+      customFeatures: [], // habilidades concedidas fora da progressão { uid, name, source, text, max, used, recharge: 'curto'|'longo'|'' }
+      extraSpells: [], // magias de outras fontes { uid, id, source, ability, mode: 'usos'|'espaco'|'livre', max, used, recharge }
+      classSkills: [],
+      extraSkills: [], // Humano (Hábil), Habilidoso etc.
+      expertise: [],
+      languages: [],
+      originFeats: [], // talento do antecedente + extra (Humano)
+      featChoices: {}, // { 'iniciado-em-magia': { list: 'Mago' } }
+      cantrips: [],
+      spells: [],
+      equipmentChoice: { class: 'A', background: 'A' },
+      armorId: null,
+      shield: false,
+      alignment: 'N',
+      details: { appearance: '', personality: '', ideals: '', bonds: '', flaws: '', backstory: '', notes: '', age: '', height: '', weight: '', eyes: '', hair: '', skin: '' },
+      inventory: '',
+      coins: { pc: 0, pp: 0, pe: 0, po: 0, pl: 0 },
+      state: { hp: null, tempHp: 0, hitDiceUsed: 0, slotsUsed: {}, pactUsed: 0, deathSaves: { ok: 0, fail: 0 }, inspiration: false, exhaustion: 0, conditions: [], resources: {}, concentration: null, raging: false, rollLog: [] },
+    };
+  }
+
+  const EXTRA_PROF_KEYS = ['armor', 'weapons', 'tools', 'languages', 'skills', 'expertise', 'saves'];
+
+  /** Garante campos ausentes (migração de arquivos antigos/importados). */
+  function normalize(raw) {
+    const base = blank();
+    const c = Object.assign(base, raw || {});
+    for (const k of ['baseScores', 'details', 'coins', 'state', 'equipmentChoice']) c[k] = Object.assign(blank()[k], (raw || {})[k] || {});
+    c.state.deathSaves = Object.assign({ ok: 0, fail: 0 }, c.state.deathSaves || {});
+    if (!c.levelChoices || typeof c.levelChoices !== 'object') c.levelChoices = {};
+    if (!c.hpRolls || typeof c.hpRolls !== 'object') c.hpRolls = {};
+    if (!c.state.resources || typeof c.state.resources !== 'object') c.state.resources = {};
+    if (!Array.isArray(c.state.rollLog)) c.state.rollLog = [];
+    if (!Array.isArray(c.state.conditions)) c.state.conditions = [];
+    for (const k of ['classSkills', 'extraSkills', 'expertise', 'languages', 'originFeats', 'cantrips', 'spells', 'weaponMasteries', 'invocations', 'metamagic', 'maneuvers', 'spellbook', 'items', 'customFeatures', 'extraSpells', 'customAttacks', 'customSpells']) if (!Array.isArray(c[k])) c[k] = [];
+    if (!c.spellEdits || typeof c.spellEdits !== 'object' || Array.isArray(c.spellEdits)) c.spellEdits = {};
+    // proficiências aprendidas depois (treino, NPC, item): somam-se às da classe, espécie e antecedente
+    const xp = c.extraProfs && typeof c.extraProfs === 'object' && !Array.isArray(c.extraProfs) ? c.extraProfs : {};
+    c.extraProfs = {};
+    for (const k of EXTRA_PROF_KEYS) c.extraProfs[k] = Array.isArray(xp[k]) ? [...new Set(xp[k].filter((v) => typeof v === 'string' && v.trim()).map((v) => v.trim()))] : [];
+    // imagem do personagem: só data URL de imagem (nunca outro esquema de link)
+    if (typeof c.portrait !== 'string' || !/^data:image\/(?:jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$/.test(c.portrait)) c.portrait = '';
+    c.level = Math.max(1, Math.min(20, Number(c.level) || 1));
+    c.schema = SCHEMA_VERSION;
+    return c;
+  }
+
+  const byId = (list, id) => list.find((x) => x.id === id) || null;
+
+  /** Níveis em que a classe concede Aumento no Valor de Atributo (ou talento) e a Dádiva Épica (19). */
+  function levelSlots(c) {
+    const { classCore } = deps();
+    const cc = classCore[c.classId];
+    if (!cc) return [];
+    const lv = [...new Set([...(cc.asi || []), 19])].sort((a, b) => a - b);
+    return lv.filter((l) => l <= c.level).map((l) => ({ level: l, epic: l === 19 }));
+  }
+
+  const ABILITY_BY_NAME = { Força: 'for', Destreza: 'des', Constituição: 'con', Inteligência: 'int', Sabedoria: 'sab', Carisma: 'car' };
+
+  /** Como o talento aumenta atributos: { kind: 'asi' } (+2 ou +1/+1) ou { kind: 'one', abilities, max }. */
+  function featAsiOptions(feat) {
+    if (!feat) return null;
+    if (feat.id === 'aumento-no-valor-de-atributo') return { kind: 'asi', abilities: Object.values(ABILITY_BY_NAME), max: 20 };
+    const all = feat.benefits.map((b) => b.text).join(' ');
+    const max = /máximo de 30|máximo 30/.test(all) ? 30 : 20;
+    if (feat.id === 'resiliente') return { kind: 'one', abilities: Object.values(ABILITY_BY_NAME), max, nonSaveProf: true };
+    if (/Aumente um valor de atributo à sua escolha em 1/.test(all)) return { kind: 'one', abilities: Object.values(ABILITY_BY_NAME), max };
+    const m = all.match(/Aumente seu valor de ([^.]+?) em 1/);
+    if (!m) return null;
+    const abilities = m[1].split(/,\s*|\s+ou\s+/).map((n) => ABILITY_BY_NAME[n.trim()]).filter(Boolean);
+    return abilities.length ? { kind: 'one', abilities, max } : null;
+  }
+
+  /** Valores sem os aumentos por nível (base + antecedente + manual legado). */
+  function baseWithOrigin(c) {
+    const { core } = deps();
+    const out = {};
+    for (const a of core.ABILITIES) out[a.id] = Math.min(20, (Number(c.baseScores[a.id]) || 0) + (Number(c.backgroundBonus[a.id]) || 0)) + (Number(c.asi[a.id]) || 0);
+    return out;
+  }
+
+  /*
+   * Características de nível 20 que aumentam atributos (Livro do Jogador 2024):
+   * Bárbaro, Campeão Primitivo: "Seus valores de Força e Constituição aumentam em 4, até um máximo de 25."
+   * Monge, Corpo e Mente: "Seus valores de Destreza e Sabedoria aumentam em 4, até no máximo 25."
+   */
+  const CAPSTONES = {
+    barbaro: { feature: 'Campeão Primitivo', abilities: ['for', 'con'], amount: 4, max: 25 },
+    monge: { feature: 'Corpo e Mente', abilities: ['des', 'sab'], amount: 4, max: 25 },
+  };
+  function capstone(c) {
+    return c.level >= 20 ? CAPSTONES[c.classId] || null : null;
+  }
+
+  function finalScores(c) {
+    const { feats } = deps();
+    const out = baseWithOrigin(c);
+    for (const slot of levelSlots(c)) {
+      const ch = c.levelChoices[slot.level];
+      if (!ch || !ch.asi) continue;
+      const opt = featAsiOptions(byId(feats, ch.featId));
+      const max = opt ? opt.max : 20;
+      for (const [k, v] of Object.entries(ch.asi)) if (k in out) out[k] = Math.max(out[k], Math.min(max, out[k] + (Number(v) || 0)));
+    }
+    // nível 20 vem depois das escolhas dos níveis 4 a 19 (inclusive a Dádiva Épica)
+    const cap = capstone(c);
+    if (cap) for (const k of cap.abilities) out[k] = Math.max(out[k], Math.min(cap.max, out[k] + cap.amount));
+    return out;
+  }
+
+  /** Verifica pré-requisitos de um talento para este personagem (nível do espaço de escolha). */
+  function featPrereq(feat, c, atLevel) {
+    const { classCore } = deps();
+    const pre = feat.prerequisite || '';
+    const reasons = [];
+    const lv = pre.match(/Nível (\d+)/);
+    if (lv && (atLevel || c.level) < Number(lv[1])) reasons.push('nível ' + lv[1]);
+    const ab = pre.match(/((?:Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma)(?:(?:,\s*| ou )(?:Força|Destreza|Constituição|Inteligência|Sabedoria|Carisma))*) 13 ou superior/);
+    if (ab) {
+      const sc = baseWithOrigin(c);
+      const ids = ab[1].split(/,\s*| ou /).map((n) => ABILITY_BY_NAME[n.trim()]);
+      if (!ids.some((id) => sc[id] >= 13)) reasons.push(ab[1] + ' 13');
+    }
+    const cc = classCore[c.classId];
+    if (/Conjuração|Magia de Pacto/.test(pre) && !(cc && (cc.spellcasting || (cc.subclassSpellcasting && cc.subclassSpellcasting[c.subclassId])))) reasons.push('conjuração');
+    const armorNeed = { 'Armadura Leve': 'leve', 'Armadura Média': 'media', 'Armadura Pesada': 'pesada', Escudo: 'escudo' };
+    for (const [label, id] of Object.entries(armorNeed)) {
+      if (new RegExp('Treinamento com ' + label).test(pre) && !(cc && (cc.armor.includes(id) || chosenOptions(c).armor.includes(id)))) reasons.push('treino com ' + label.toLowerCase());
+    }
+    if (/Estilo de Luta/.test(pre) && !(cc && cc.choices && cc.choices.some((x) => x.feat === 'estilo-de-luta'))) reasons.push('Estilo de Luta');
+    return { ok: !reasons.length, reasons };
+  }
+
+  function chosenOptions(c) {
+    // efeitos das escolhas de classe (Ordem Divina, Ordem Primal)
+    const { classCore } = deps();
+    const cc = classCore[c.classId];
+    const effects = { armor: [], weapons: [], cantrips: 0 };
+    if (!cc || !cc.choices) return effects;
+    for (const ch of cc.choices) {
+      if (!ch.options || ch.level > c.level) continue;
+      const opt = ch.options.find((o) => o.id === c.classChoices[ch.id]);
+      if (opt && opt.effects) {
+        effects.armor.push(...(opt.effects.armor || []));
+        effects.weapons.push(...(opt.effects.weapons || []));
+        effects.cantrips += opt.effects.cantrips || 0;
+      }
+    }
+    return effects;
+  }
+
+  function speciesOption(c, choiceId) {
+    const { speciesCore } = deps();
+    const sc = speciesCore[c.speciesId];
+    if (!sc || !sc.choices) return null;
+    const ch = sc.choices.find((x) => x.id === choiceId);
+    return ch ? ch.options.find((o) => o.id === c.speciesChoices[choiceId]) || null : null;
+  }
+
+  /** Cada talento adquirido, com repetição (talentos "Repetível" podem vir mais de uma vez). */
+  function featPicks(c) {
+    const { backgrounds } = deps();
+    const bg = byId(backgrounds, c.backgroundId);
+    const ids = [bg ? featIdFromName(bg.feat) : null, c.originFeats[1] || null, c.classChoices['estilo-de-luta'] || null];
+    for (const slot of levelSlots(c)) {
+      const ch = c.levelChoices[slot.level];
+      if (ch && ch.featId) ids.push(ch.featId);
+    }
+    return ids.filter(Boolean);
+  }
+
+  /** Talentos: o do antecedente (sempre derivado dele), o extra do Humano e o Estilo de Luta. */
+  function allFeatIds(c) {
+    const { backgrounds } = deps();
+    const bg = byId(backgrounds, c.backgroundId);
+    const ids = [bg ? featIdFromName(bg.feat) : null, c.originFeats[1] || null, c.classChoices['estilo-de-luta'] || null];
+    for (const slot of levelSlots(c)) {
+      const ch = c.levelChoices[slot.level];
+      if (ch && ch.featId) ids.push(ch.featId);
+    }
+    return [...new Set(ids.filter(Boolean))];
+  }
+
+  function featIdFromName(name) {
+    const { feats } = deps();
+    if (!name) return null;
+    const base = name.replace(/\s*\(.*\)$/, '').trim().toLowerCase();
+    const f = feats.find((x) => x.name.toLowerCase() === base);
+    return f ? f.id : null;
+  }
+
+  function skillProficiencies(c) {
+    const { backgrounds, core } = deps();
+    const bg = byId(backgrounds, c.backgroundId);
+    const set = new Set();
+    const nameToId = Object.fromEntries(core.SKILLS.map((s) => [s.name, s.id]));
+    if (bg) bg.skills.forEach((s) => nameToId[s] && set.add(nameToId[s]));
+    c.classSkills.forEach((s) => set.add(s));
+    c.extraSkills.forEach((s) => set.add(s));
+    ((c.extraProfs && c.extraProfs.skills) || []).forEach((s) => set.add(s));
+    const sense = speciesOption(c, 'sentidos');
+    if (sense && sense.skill) set.add(sense.skill);
+    return set;
+  }
+
+  /** Conjuração da classe ou da subclasse (Cavaleiro Místico, Trapaceiro Arcano a partir do nível 3). */
+  function spellcastingDef(c) {
+    const { classCore } = deps();
+    const cc = classCore[c.classId];
+    if (!cc) return null;
+    if (cc.spellcasting) return cc.spellcasting;
+    const sub = cc.subclassSpellcasting && cc.subclassSpellcasting[c.subclassId];
+    return sub && c.level >= 3 ? sub : null;
+  }
+
+  function spellSlots(c) {
+    const { core } = deps();
+    const sc = spellcastingDef(c);
+    if (!sc) return { slots: [], pact: null };
+    const i = c.level - 1;
+    if (sc.type === 'full') return { slots: core.FULL_SLOTS[i].slice(), pact: null };
+    if (sc.type === 'half') return { slots: core.HALF_SLOTS[i].slice(), pact: null };
+    if (sc.type === 'third') return { slots: core.THIRD_SLOTS[i].slice(), pact: null };
+    if (sc.type === 'pact') return { slots: [], pact: { count: core.PACT_SLOTS[i][0], level: core.PACT_SLOTS[i][1] } };
+    return { slots: [], pact: null };
+  }
+
+  /** Proficiência com uma arma do catálogo, dado o treinamento derivado. */
+  function weaponProficient(training, w) {
+    if (training.includes(w.category)) return true;
+    if (w.id && training.includes('arma:' + w.id)) return true;
+    if (w.category === 'marcial' && training.includes('marcial-acuidade-leve')) return w.properties.some((p) => /^Acuidade|^Leve/.test(p));
+    if (w.category === 'marcial' && training.includes('marcial-leve')) return w.properties.some((p) => /^Leve/.test(p));
+    return false;
+  }
+
+  /** Quantidades e listas das opções de classe que o jogador escolhe. */
+  function classOptions(c) {
+    const { classCore, classes, equipment } = deps();
+    const cc = classCore[c.classId];
+    const cls = byId(classes, c.classId);
+    const i = c.level - 1;
+    const out = { invocations: null, metamagic: null, maneuvers: null, masteries: null };
+    if (!cc || !cls) return out;
+    const group = (list, name) => ((list || []).find((g) => g.group.startsWith(name)) || { items: [] }).items;
+    if (cc.invocations) out.invocations = { count: cc.invocations[i], items: group(cls.options, 'Invocações') };
+    if (cc.metamagic && cc.metamagic[i]) out.metamagic = { count: cc.metamagic[i], items: group(cls.options, 'Metamagia') };
+    const man = cc.maneuvers && cc.maneuvers[c.subclassId];
+    if (man && man.known[i]) {
+      const sub = cls.subclasses.find((x) => x.id === c.subclassId);
+      out.maneuvers = { count: man.known[i], dice: man.dice[i], die: man.die[i], items: group(sub && sub.options, 'Manobra') };
+    }
+    if (cc.masteries && cc.masteries[i]) {
+      const training = [...new Set([...cc.weapons, ...chosenOptions(c).weapons])];
+      const items = equipment.weapons.filter((w) => weaponProficient(training, w) && (!cc.masteryMeleeOnly || w.range === 'corpo'));
+      out.masteries = { count: cc.masteries[i], items };
+    }
+    return out;
+  }
+
+  /** Lista de características de classe/subclasse até o nível atual. */
+  function features(c) {
+    const { classes } = deps();
+    const cls = byId(classes, c.classId);
+    if (!cls) return [];
+    const out = cls.features.filter((f) => f.level <= c.level).map((f) => ({ ...f, source: cls.name }));
+    const sub = cls.subclasses.find((s) => s.id === c.subclassId);
+    if (sub && c.level >= 3) out.push(...sub.features.filter((f) => f.level <= c.level).map((f) => ({ ...f, source: sub.name })));
+    return out.sort((a, b) => a.level - b.level);
+  }
+
+  function armorClass(c, scores) {
+    const { classCore, equipment, core } = deps();
+    const mod = (id) => core.modifier(scores[id]);
+    const armor = byId(equipment.armor, c.armorId);
+    const shield = c.shield ? 2 : 0;
+    let ac;
+    let label;
+    if (armor && armor.category !== 'escudo') {
+      const dex = armor.addDex ? (armor.maxDex != null && armor.maxDex > 0 ? Math.min(armor.maxDex, mod('des')) : mod('des')) : 0;
+      ac = armor.ac + dex;
+      label = armor.name;
+    } else {
+      const cc = classCore[c.classId];
+      const un = cc && cc.unarmored;
+      if (un && !(c.classId === 'monge' && c.shield)) {
+        ac = 10 + mod(un[0]) + mod(un[1]);
+        label = 'Defesa sem Armadura';
+      } else {
+        ac = 10 + mod('des');
+        label = 'Sem armadura';
+      }
+    }
+    if (allFeatIds(c).includes('defensivo') && armor && armor.category !== 'escudo') ac += 1;
+    return { value: ac + shield, label: label + (shield ? ' + Escudo' : '') };
+  }
+
+  function armorTrainingHas(cc, effects, cat) {
+    if (!cc) return false;
+    return cc.armor.includes(cat) || effects.armor.includes(cat);
+  }
+
+  function expertiseCount(c) {
+    if (c.classId === 'ladino') return c.level >= 6 ? 4 : 2;
+    if (c.classId === 'bardo') return c.level >= 9 ? 4 : c.level >= 2 ? 2 : 0;
+    if (c.classId === 'guardiao') return c.level >= 9 ? 3 : c.level >= 2 ? 1 : 0;
+    return 0;
+  }
+  function extraSkillCount(c) {
+    const { speciesCore } = deps();
+    const s = speciesCore[c.speciesId];
+    return (s && s.extraSkill ? s.extraSkill : 0) + featPicks(c).filter((f) => f === 'habilidoso').length * 3;
+  }
+
+  /**
+   * Recursos de classe com usos: { id, label, max, short: 'all'|n|0 (recuperação em Descanso Curto), die? }.
+   * Descanso Longo recupera tudo.
+   */
+  function resources(c, cc, mods, pb) {
+    const L = c.level;
+    const P = (k) => (cc && cc.progression[k] ? cc.progression[k][L - 1] : null);
+    const out = [];
+    const add = (id, label, max, short, extra) => max && out.push({ id, label, max: Number(max), short, ...(extra || {}) });
+    switch (c.classId) {
+      case 'barbaro':
+        add('furia', 'Fúria', P('Fúrias'), 1, { note: 'Dano da Fúria ' + P('Dano da Fúria') });
+        break;
+      case 'bardo':
+        add('inspiracao-bardica', 'Inspiração de Bardo', Math.max(1, mods.car), L >= 5 ? 'all' : 0, { die: P('Dado de Inspiração') });
+        break;
+      case 'clerigo':
+      case 'paladino':
+        if (L >= (c.classId === 'clerigo' ? 2 : 3)) add('canalizar', 'Canalizar Divindade', P('Canalizar Divindade'), 1);
+        if (c.classId === 'paladino') {
+          add('maos-consagradas', 'Mãos Consagradas (PV)', 5 * L, 0);
+        }
+        break;
+      case 'druida':
+        if (L >= 2) add('forma-selvagem', 'Forma Selvagem', P('Forma Selvagem'), 1);
+        break;
+      case 'feiticeiro':
+        if (L >= 2) add('pontos-feiticaria', 'Pontos de Feitiçaria', P('Pontos de Feitiçaria'), 0);
+        add('feiticaria-inata', 'Feitiçaria Inata', 2, 0);
+        break;
+      case 'guardiao':
+        add('inimigo-favorito', 'Inimigo Favorito (Marca do Caçador grátis)', P('Inimigo Favorito'), 0);
+        break;
+      case 'guerreiro':
+        add('recuperar-folego', 'Recuperar Fôlego', P('Recuperar Fôlego'), 1, { die: 'd10' });
+        if (L >= 2) add('surto-de-acao', 'Surto de Ação', L >= 17 ? 2 : 1, 'all');
+        if (L >= 9) add('indomavel', 'Indomável', L >= 17 ? 3 : L >= 13 ? 2 : 1, 0);
+        break;
+      case 'monge':
+        if (L >= 2) add('foco', 'Pontos de Foco', P('Pontos de Foco'), 'all');
+        break;
+      case 'mago':
+        add('recuperacao-arcana', 'Recuperação Arcana', 1, 0);
+        break;
+      case 'bruxo':
+        if (L >= 2) add('astucia-magica', 'Astúcia Mágica', 1, 0);
+        break;
+      case 'ladino':
+        if (L >= 20) add('golpe-de-sorte', 'Golpe de Sorte', 1, 'all');
+        break;
+    }
+    const man = cc && cc.maneuvers && cc.maneuvers[c.subclassId];
+    if (man && man.dice[L - 1]) add('superioridade', 'Dados de Superioridade', man.dice[L - 1], 'all', { die: man.die[L - 1] });
+    return out.map((r) => ({ ...r, used: Math.min(r.max, Number(c.state.resources[r.id]) || 0) }));
+  }
+
+  /** Calcula tudo o que a ficha mostra. */
+  function derive(raw) {
+    const c = normalize(raw);
+    const inv = root.DND_INVENTORY;
+    if (inv && (c.items.length || (!c.itemsInit && c.classId && !c.armorId && !c.shield))) {
+      const e = inv.equipped(c.items.length ? c : { items: inv.startingEquipment(c).items });
+      c.armorId = e.armorId;
+      c.shield = e.shield;
+    }
+    const d = deps();
+    const { core } = d;
+    const cls = byId(d.classes, c.classId);
+    const cc = d.classCore[c.classId] || null;
+    const bg = byId(d.backgrounds, c.backgroundId);
+    const sp = byId(d.species, c.speciesId);
+    const spc = d.speciesCore[c.speciesId] || {};
+    const scores = finalScores(c);
+    const mods = Object.fromEntries(Object.entries(scores).map(([k, v]) => [k, core.modifier(v)]));
+    const pb = core.proficiencyBonus(c.level);
+    const featIds = allFeatIds(c);
+
+    const resilient = levelSlots(c)
+      .map((sl) => c.levelChoices[sl.level])
+      .filter((ch) => ch && ch.featId === 'resiliente' && ch.asi)
+      .flatMap((ch) => Object.keys(ch.asi));
+    const saves = core.ABILITIES.map((a) => {
+      const prof = !!(cc && cc.saves.includes(a.id)) || resilient.includes(a.id) || c.extraProfs.saves.includes(a.id);
+      return { id: a.id, name: a.name, prof, value: mods[a.id] + (prof ? pb : 0) };
+    });
+
+    const profSkills = skillProficiencies(c);
+    const skills = core.SKILLS.map((s) => {
+      const prof = profSkills.has(s.id);
+      const exp = prof && (c.expertise.includes(s.id) || c.extraProfs.expertise.includes(s.id));
+      let bonus = mods[s.ability] + (exp ? pb * 2 : prof ? pb : 0);
+      // Pau pra Toda Obra (Bardo nível 2): metade do BP em perícias sem proficiência
+      if (!prof && c.classId === 'bardo' && c.level >= 2) bonus += Math.floor(pb / 2);
+      return { ...s, prof, expertise: exp, value: bonus };
+    });
+    const passivePerception = 10 + skills.find((s) => s.id === 'percepcao').value;
+
+    // Pontos de Vida: máximo no 1º nível, média fixa depois.
+    const hd = cc ? cc.hitDie : 8;
+    const avg = Math.floor(hd / 2) + 1;
+    let hpMax = hd + mods.con;
+    for (let l = 2; l <= c.level; l++) {
+      const r = Number(c.hpRolls[l]);
+      hpMax += Math.max(1, (r >= 1 && r <= hd ? r : avg) + mods.con);
+    }
+    if (spc.hpPerLevel) hpMax += spc.hpPerLevel * c.level;
+    if (featIds.includes('vigoroso')) hpMax += 2 * c.level;
+    hpMax = Math.max(c.level, hpMax);
+
+    const effects = chosenOptions(c);
+    const armorTraining = [...new Set([...(cc ? cc.armor : []), ...effects.armor, ...c.extraProfs.armor])];
+    const weaponTraining = [...new Set([...(cc ? cc.weapons : []), ...effects.weapons, ...c.extraProfs.weapons])];
+
+    let speed = spc.speed || 9;
+    const lineage = speciesOption(c, 'linhagem');
+    if (lineage && lineage.speed) speed = lineage.speed;
+    if (c.classId === 'monge' && c.level >= 2 && !c.armorId && !c.shield) {
+      const extra = [0, 3, 3, 3, 3, 4.5, 4.5, 4.5, 4.5, 6, 6, 6, 6, 7.5, 7.5, 7.5, 7.5, 9, 9, 9][c.level - 1];
+      speed += extra;
+    }
+    if (c.classId === 'barbaro' && c.level >= 5) {
+      const armor = byId(d.equipment.armor, c.armorId);
+      if (!armor || armor.category !== 'pesada') speed += 3;
+    }
+    const wornArmor = byId(d.equipment.armor, c.armorId);
+    const armorIssues = [];
+    if (wornArmor && wornArmor.strength && scores.for < wornArmor.strength) {
+      speed -= 3;
+      armorIssues.push(`Força ${wornArmor.strength} exigida pela ${wornArmor.name}: −3 m de Deslocamento.`);
+    }
+    const untrained = (wornArmor && !armorTraining.includes(wornArmor.category)) || (c.shield && !armorTraining.includes('escudo'));
+    if (untrained) armorIssues.push('Sem treinamento na armadura/escudo: Desvantagem em testes de Força/Destreza e não pode conjurar magias.');
+    const stealthDisadvantage = !!(wornArmor && wornArmor.stealthDisadvantage);
+    const load = inv ? inv.load(c, scores.for, c.speciesChoices.tamanho === 'pequeno' ? 'Pequeno' : 'Médio') : null;
+    let darkvision = spc.darkvision || 0;
+    if (lineage && lineage.darkvision) darkvision = lineage.darkvision;
+
+    let initiative = mods.des + (featIds.includes('alerta') ? pb : 0);
+    // Dádiva do Ataque Irresistível, Golpe Devastador: 20 no d20 de um ataque soma o valor do atributo aumentado por ela
+    let devastating = null;
+    for (const slot of levelSlots(c)) {
+      const ch = c.levelChoices[slot.level];
+      if (ch && ch.featId === 'dadiva-do-ataque-irresistivel') {
+        const ab = Object.keys(ch.asi || {})[0];
+        if (ab) devastating = { ability: ab, bonus: scores[ab] };
+      }
+    }
+
+    // Conjuração
+    let spellcasting = null;
+    const scDef = spellcastingDef(c);
+    if (scDef) {
+      const s = scDef;
+      const ab = s.ability;
+      const { slots, pact } = spellSlots(c);
+      spellcasting = {
+        type: s.type,
+        ability: ab,
+        abilityName: core.ABILITIES.find((a) => a.id === ab).name,
+        list: s.list,
+        saveDC: 8 + pb + mods[ab],
+        attack: pb + mods[ab],
+        cantrips: s.cantrips ? s.cantrips[c.level - 1] + effects.cantrips : 0,
+        prepared: s.prepared[c.level - 1],
+        spellbook: s.spellbook ? s.spellbook[c.level - 1] : null,
+        fixedCantrips: s.fixedCantrips || [],
+        maxSpellLevel: pact ? pact.level : slots.length,
+        slots,
+        pact,
+      };
+    }
+
+    const speciesCantrips = [...(spc.cantrips || [])];
+    for (const ch of spc.choices || []) {
+      const o = speciesOption(c, ch.id);
+      if (o && o.cantrips) speciesCantrips.push(...o.cantrips);
+    }
+
+    const progression = cc
+      ? Object.fromEntries(Object.entries(cc.progression).map(([k, arr]) => [k, arr[c.level - 1]]).filter(([, v]) => v != null))
+      : {};
+
+    const toolProfs = [...new Set([...(cc ? cc.tools : []), ...(bg ? [bg.tool] : []), ...c.extraProfs.tools])];
+
+    return {
+      character: c,
+      cls,
+      classCore: cc,
+      subclass: cls ? cls.subclasses.find((s) => s.id === c.subclassId) || null : null,
+      background: bg,
+      species: sp,
+      speciesCore: spc,
+      scores,
+      mods,
+      pb,
+      saves,
+      skills,
+      passivePerception,
+      hpMax,
+      hitDie: hd,
+      ac: armorClass(c, scores),
+      initiative,
+      speed,
+      darkvision,
+      size: (c.speciesChoices.tamanho || (spc.sizes || ['medio'])[0]) === 'pequeno' ? 'Pequeno' : 'Médio',
+      armorTraining,
+      weaponTraining,
+      toolProfs,
+      spellcasting,
+      speciesCantrips,
+      features: features(c),
+      feats: featIds.map((id) => byId(d.feats, id)).filter(Boolean),
+      devastating,
+      capstone: capstone(c),
+      progression,
+      masteries: cc && cc.masteries ? cc.masteries[c.level - 1] : 0,
+      options: classOptions(c),
+      weaponMasteries: c.weaponMasteries.map((id) => byId(d.equipment.weapons, id)).filter(Boolean),
+      levelSlots: levelSlots(c),
+      armorIssues,
+      untrainedArmor: untrained,
+      stealthDisadvantage,
+      load,
+      resources: resources(c, cc, mods, pb),
+      expertiseCount: expertiseCount(c),
+      extraSkillCount: extraSkillCount(c),
+      xp: core.XP_BY_LEVEL[c.level - 1],
+    };
+  }
+
+  /** Validação por etapa do criador; devolve lista de pendências. */
+  function validate(raw) {
+    const c = normalize(raw);
+    const d = deps();
+    const issues = [];
+    const cc = d.classCore[c.classId];
+    if (!c.classId) issues.push({ step: 'classe', msg: 'Escolha uma classe.' });
+    if (c.classId && c.level >= 3 && !c.subclassId) issues.push({ step: 'classe', msg: 'Escolha uma subclasse (nível 3+).' });
+    if (cc && cc.choices) {
+      for (const ch of cc.choices) if (ch.level <= c.level && !c.classChoices[ch.id]) issues.push({ step: 'classe', msg: `Escolha: ${ch.label}.` });
+    }
+    if (!c.backgroundId) issues.push({ step: 'origem', msg: 'Escolha um antecedente.' });
+    if (!c.speciesId) issues.push({ step: 'origem', msg: 'Escolha uma espécie.' });
+    const spc = d.speciesCore[c.speciesId];
+    if (spc && spc.choices) for (const ch of spc.choices) if (!c.speciesChoices[ch.id]) issues.push({ step: 'origem', msg: `Escolha: ${ch.label}.` });
+    if (spc && spc.extraOriginFeat && !c.originFeats[1]) issues.push({ step: 'origem', msg: 'Humano: escolha o talento de Origem extra (Versátil).' });
+    if (c.languages.length < 2) issues.push({ step: 'origem', msg: 'Escolha dois idiomas além do Comum.' });
+    const bonus = Object.values(c.backgroundBonus).map(Number).filter(Boolean).sort();
+    const okBonus = (bonus.length === 2 && bonus[0] === 1 && bonus[1] === 2) || (bonus.length === 3 && bonus.every((b) => b === 1));
+    if (!okBonus) issues.push({ step: 'atributos', msg: 'Distribua os bônus do antecedente (+2/+1 ou +1/+1/+1).' });
+    if (c.abilityMethod === 'compra' && d.core.pointBuyCost(c.baseScores) > d.core.POINT_BUY.budget) issues.push({ step: 'atributos', msg: 'Compra de pontos acima de 27.' });
+    if (c.abilityMethod === 'padrao') {
+      const vals = Object.values(c.baseScores).map(Number).sort((a, b) => b - a);
+      if (vals.join() !== d.core.STANDARD_ARRAY.join()) issues.push({ step: 'atributos', msg: 'Use cada valor do Conjunto Padrão uma vez.' });
+    }
+    if (cc) {
+      const need = cc.skills.choose;
+      if (c.classSkills.length !== need) issues.push({ step: 'pericias', msg: `Escolha ${need} perícias de classe.` });
+    }
+    const xs = extraSkillCount(c);
+    if (xs && c.extraSkills.length < xs) issues.push({ step: 'pericias', msg: `Escolha ${xs} perícia(s) extra(s) (Hábil/Habilidoso).` });
+    // Opções: aumentos/talentos por nível e opções de classe
+    for (const slot of levelSlots(c)) {
+      const ch = c.levelChoices[slot.level];
+      const label = slot.epic ? 'Dádiva Épica (nível 19)' : 'Aumento no Valor de Atributo (nível ' + slot.level + ')';
+      if (!ch || !ch.featId) {
+        issues.push({ step: 'opcoes', msg: 'Escolha: ' + label + '.' });
+        continue;
+      }
+      const opt = featAsiOptions(byId(d.feats, ch.featId));
+      const total = Object.values(ch.asi || {}).reduce((a, b) => a + Number(b || 0), 0);
+      if (opt && opt.kind === 'asi' && total !== 2) issues.push({ step: 'opcoes', msg: label + ': distribua +2 nos atributos.' });
+      if (opt && opt.kind === 'one' && total !== 1) issues.push({ step: 'opcoes', msg: label + ': escolha o atributo que aumenta em 1.' });
+    }
+    const o = classOptions(c);
+    const need = (key, label) => {
+      const valid = o[key] ? c[key === 'masteries' ? 'weaponMasteries' : key].filter((id) => o[key].items.some((it) => it.id === id)) : [];
+      if (o[key] && valid.length !== o[key].count) issues.push({ step: 'opcoes', msg: `Escolha ${o[key].count} ${label}.` });
+    };
+    need('masteries', 'armas para Maestria em Arma');
+    need('invocations', 'Invocações Místicas');
+    need('metamagic', 'opções de Metamagia');
+    need('maneuvers', 'manobras');
+    // Magias
+    const sc = spellcastingDef(c);
+    if (sc) {
+      const dd = derive(c).spellcasting;
+      if (dd.cantrips && c.cantrips.length !== dd.cantrips) issues.push({ step: 'magias', msg: `Escolha ${dd.cantrips} truques.` });
+      if (dd.spellbook != null && c.spellbook.length !== dd.spellbook) issues.push({ step: 'magias', msg: `Grimório: escreva ${dd.spellbook} magias.` });
+      if (c.spells.length !== dd.prepared) issues.push({ step: 'magias', msg: `Prepare ${dd.prepared} magias.` });
+    }
+    const exN = expertiseCount(c);
+    if (exN && c.expertise.length < exN) issues.push({ step: 'pericias', msg: `Escolha ${exN} perícias para Especialização.` });
+    if (!c.name.trim()) issues.push({ step: 'detalhes', msg: 'Dê um nome ao personagem.' });
+    return issues;
+  }
+
+  const api = { CAPSTONES, SCHEMA_VERSION, expertiseCount, extraSkillCount, allFeatIds, featPicks, levelSlots, featAsiOptions, featPrereq, classOptions, spellcastingDef, weaponProficient, blank, normalize, derive, validate, finalScores, featIdFromName, spellSlots, features, uid };
+  root.DND_CHARACTER = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);

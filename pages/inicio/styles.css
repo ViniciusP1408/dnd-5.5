@@ -1,0 +1,124 @@
+.hero {
+  text-align: center;
+  padding: clamp(2rem, 6vw, 4rem) clamp(1rem, 4vw, 3rem);
+  margin-bottom: 1.5rem;
+  background: radial-gradient(ellipse at center, var(--panel) 40%, var(--panel-2));
+}
+.hero__kicker {
+  font-family: var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  color: var(--gold);
+}
+.hero h1 {
+  font-size: clamp(2rem, 5vw, 3.4rem);
+  text-shadow: 0 2px 0 var(--gold-soft);
+}
+.hero__lead {
+  max-width: 640px;
+  margin: 0 auto 1.5rem;
+  font-size: 1.1rem;
+  color: var(--ink-soft);
+}
+.hero .btn-row {
+  justify-content: center;
+}
+.home-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: var(--gap);
+  margin-bottom: 1.5rem;
+}
+
+/* ===== Capa do Livro do Jogador no topo e miniaturas nos cartões (20/12) ===== */
+.hero {
+  overflow: hidden;
+  isolation: isolate;
+  color: #f3f4f6;
+  border-color: #3a3326;
+  background: #120f0c;
+}
+.hero__art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background:
+    linear-gradient(180deg, rgba(12, 10, 8, 0.55) 0%, rgba(12, 10, 8, 0.78) 55%, rgba(12, 10, 8, 0.92) 100%),
+    url('../../images/capa.jpg') center 18% / cover no-repeat;
+  pointer-events: none;
+}
+.hero h1 {
+  color: #fff;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6);
+}
+.hero__lead {
+  color: #e2e4e9;
+}
+.hero__kicker {
+  color: #f0c36f;
+}
+.hero .btn:not(.btn--primary) {
+  background: rgba(20, 18, 15, 0.6);
+  color: #f3f4f6;
+  border-color: rgba(255, 255, 255, 0.28);
+}
+.hero .btn:not(.btn--primary):hover {
+  border-color: #f0c36f;
+  color: #f0c36f;
+}
+.card--home {
+  position: relative;
+  overflow: hidden;
+  padding-right: 6.2rem;
+  min-height: 7.2rem;
+}
+.card--home .card__title {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+.card__thumb {
+  /* proporção da arte (o recorte usa mask 100% 100%, como nas figuras do compêndio) */
+  position: absolute;
+  right: 0.2rem;
+  bottom: 0;
+  width: auto;
+  height: 6.8rem;
+  max-width: 5.6rem;
+  mask-mode: luminance;
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  opacity: 0.85;
+  pointer-events: none;
+  transition: opacity 0.2s, transform 0.2s;
+}
+.card--home:hover .card__thumb {
+  opacity: 1;
+}
+[data-vfx='completo'] .card--home:hover .card__thumb {
+  transform: translateY(-3px);
+}
+.card--char {
+  display: grid;
+  grid-template-columns: 3rem 1fr;
+  column-gap: 0.75rem;
+  align-items: center;
+}
+.card--char .card__pic {
+  grid-row: span 2;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 2px solid var(--line-strong);
+}
+.card__pic--initials {
+  display: grid;
+  place-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 700;
+}

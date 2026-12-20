@@ -1,0 +1,320 @@
+.global-search {
+  position: relative;
+  width: min(420px, 100%);
+}
+.global-search__results {
+  position: absolute;
+  z-index: 40;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  max-height: 60vh;
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 0.3rem;
+}
+.global-search__results a {
+  display: flex;
+  flex-direction: column;
+  padding: 0.4rem 0.6rem;
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--ink);
+}
+.global-search__results a:hover,
+.global-search__results a:focus {
+  background: var(--panel-2);
+}
+.global-search__results small {
+  color: var(--muted);
+}
+.global-search__results p {
+  margin: 0.5rem;
+}
+
+.subtabs {
+  display: flex;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  margin-bottom: 1rem;
+}
+.subtabs a {
+  font-size: 0.85rem;
+  padding: 0.3rem 0.7rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  text-decoration: none;
+  color: var(--ink-soft);
+  background: var(--panel);
+}
+.subtabs a.is-active {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.split {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  gap: var(--gap);
+  align-items: start;
+}
+.split__list {
+  position: sticky;
+  top: 76px;
+  max-height: calc(100vh - 96px);
+  overflow: auto;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  padding: 0.4rem;
+}
+.split__detail {
+  min-width: 0;
+}
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .split__list {
+    position: static;
+    max-height: 260px;
+  }
+}
+.list-nav {
+  display: flex;
+  flex-direction: column;
+}
+.list-nav a,
+.spell-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.5rem;
+  align-items: baseline;
+  padding: 0.32rem 0.55rem;
+  border-radius: 4px;
+  text-decoration: none;
+  color: var(--ink);
+  font-size: 0.93rem;
+}
+.list-nav a small,
+.spell-row small {
+  color: var(--muted);
+  font-size: 0.72rem;
+  white-space: nowrap;
+}
+.list-nav a:hover,
+.spell-row:hover {
+  background: var(--panel-2);
+}
+.list-nav a.is-active,
+.spell-row.is-active {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.list-nav a.is-active small,
+.spell-row.is-active small {
+  color: inherit;
+}
+.list-nav__header {
+  font-family: var(--font-display);
+  font-size: 0.72rem;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  color: var(--gold);
+  padding: 0.6rem 0.55rem 0.2rem;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 0.2rem;
+}
+.list-filter {
+  padding: 0.3rem;
+}
+.spell-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+.filters input[type='search'] {
+  flex: 1 1 220px;
+  width: auto;
+}
+.filters select {
+  width: auto;
+  flex: 0 1 auto;
+}
+
+.table-wrap {
+  overflow-x: auto;
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.prog td,
+.prog th {
+  white-space: nowrap;
+  font-size: 0.85rem;
+  text-align: center;
+}
+.prog td.col-feats {
+  white-space: normal;
+  text-align: left;
+  min-width: 220px;
+}
+table.traits th {
+  width: 34%;
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: 0.85rem;
+}
+table.traits {
+  margin-bottom: 1rem;
+  border: 1px solid var(--line);
+}
+table.mini {
+  font-size: 0.9rem;
+  margin-bottom: 1rem;
+}
+.chips--col {
+  flex-direction: column;
+  align-items: flex-start;
+}
+.chip--accent {
+  text-decoration: none;
+}
+.acc--sub > summary {
+  font-size: 1.05rem;
+}
+.spell-inline a {
+  white-space: nowrap;
+}
+.spell-sub {
+  margin-top: -0.4rem;
+}
+.def {
+  margin-bottom: 0.9rem;
+}
+.def h4 {
+  margin-bottom: 0.2rem;
+  color: var(--accent);
+}
+.gl-entry h3 {
+  margin-top: 1.2rem;
+}
+.flash {
+  animation: flash 1.6s ease-out;
+}
+@keyframes flash {
+  0% {
+    background: var(--gold-soft);
+  }
+  100% {
+    background: transparent;
+  }
+}
+.cond h3 {
+  margin-bottom: 0.4rem;
+}
+
+/* ===== Apêndice A: mapa dos planos (ilustração do livro, pág. 345) e tabelas das regras ===== */
+.plane-map {
+  margin: 0.5rem auto 1.5rem;
+  max-width: 560px;
+}
+.plane-map__art {
+  position: relative;
+  display: block;
+  container-type: inline-size;
+  /* a imagem da máscara vem no style do elemento (url relativa à página) */
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  mask-mode: luminance;
+  text-decoration: none;
+}
+.plane-map__art img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.plane-map__label {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+  color: #fff;
+  font-family: var(--font-display);
+  line-height: 1;
+  text-shadow: 0 0 3px #1b1030, 0 0 2px #1b1030, 0 1px 2px #000;
+  pointer-events: none;
+}
+/* tamanhos do livro (pt) relativos à largura da imagem (569,76 pt) */
+.plane-map__label--big { font-size: 3.1cqw; font-weight: 700; letter-spacing: 0.02em; }
+.plane-map__label--mid { font-size: 2cqw; font-weight: 600; }
+.plane-map__label--tiny { font-size: 1.4cqw; font-weight: 600; }
+.plane-map figcaption {
+  margin-top: 0.4rem;
+  text-align: center;
+  font-size: 0.85rem;
+  color: var(--ink-soft);
+}
+
+/* Ilustrações das classes (Entrega 18) */
+.book-fig--portrait {
+  float: right;
+  width: min(42%, 280px);
+  margin: 0 0 0.8rem 1.1rem;
+}
+.book-fig--portrait .book-fig__art {
+  flex: none;
+}
+.book-fig--portrait img {
+  max-height: 520px;
+}
+.acc--sub .book-fig--portrait {
+  width: min(38%, 200px);
+}
+.acc__body--fig::after {
+  content: '';
+  display: block;
+  clear: both;
+}
+/* as características ao lado da arte ocupam só a coluna livre, sem passar por baixo dela */
+.acc__body--fig > .acc {
+  display: flow-root;
+}
+.book-fig--hero img {
+  max-height: 460px;
+}
+.scenes {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem 1rem;
+}
+.scenes .book-fig {
+  flex: 0 1 300px;
+}
+@media (max-width: 560px) {
+  .book-fig--portrait,
+  .acc--sub .book-fig--portrait {
+    float: none;
+    width: auto;
+    margin: 0 0 0.8rem;
+  }
+  .book-fig--portrait img {
+    max-height: 420px;
+  }
+}
+.acc__body--fig .acc__level {
+  white-space: nowrap;
+}

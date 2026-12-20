@@ -1,0 +1,268 @@
+[
+ {
+  "spell": "Controlar o Clima",
+  "table": "Precipitação",
+  "text": "Precipitação"
+ },
+ {
+  "spell": "Controlar o Clima",
+  "table": "Precipitação",
+  "text": "Estágio Condição 1 Limpo 2 Nuvens leves 3 Nublado ou com neblina 4 Chuva, granizo ou neve 5 Chuva torrencial, tempestade de granizo ou nevasca"
+ },
+ {
+  "spell": "Controlar o Clima",
+  "table": "Temperatura",
+  "text": "Temperatura"
+ },
+ {
+  "spell": "Controlar o Clima",
+  "table": "Temperatura",
+  "text": "Estágio Condição 1 Calor insuportável 2 Quente 3 Ameno 4 Fresco 5 Frio 6 Frio extremo"
+ },
+ {
+  "spell": "Controlar o Clima",
+  "table": "Vento",
+  "text": "Vento"
+ },
+ {
+  "spell": "Controlar o Clima",
+  "table": "Vento",
+  "text": "Estágio 1 2 3 4 5"
+ },
+ {
+  "spell": "Controlar o Clima",
+  "table": "Vento",
+  "text": "Condição Calmo Vento moderado Vento forte Vendaval Tempestade"
+ },
+ {
+  "spell": "Augúrio",
+  "table": "Presságios",
+  "text": "Presságios"
+ },
+ {
+  "spell": "Augúrio",
+  "table": "Presságios",
+  "text": "Presságios Prosperidade Infortúnio Prosperidade e Infortúnio Nada"
+ },
+ {
+  "spell": "Augúrio",
+  "table": "Presságios",
+  "text": "Para Resultados Que Serão… Bons Maus Bons e ruins Nem bons, nem ruins"
+ },
+ {
+  "spell": "Reencarnar",
+  "table": "Reencarnar",
+  "text": "1d10 1 2 3 4 5"
+ },
+ {
+  "spell": "Reencarnar",
+  "table": "Reencarnar",
+  "text": "Espécies Aasimar Draconato Anão Elfo Gnomo"
+ },
+ {
+  "spell": "Reencarnar",
+  "table": "Reencarnar",
+  "text": "1d10 6 7 8 9 10"
+ },
+ {
+  "spell": "Reencarnar",
+  "table": "Reencarnar",
+  "text": "Espécies Golias Pequenino Humano Orc Tiferino"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "Resultado do Teleporte"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "Familiaridade Círculo permanente Objeto associado Muito familiar Visto casualmente Visto uma vez ou descrito Destino falso"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "Azar — — 01–05 01–33 01–43"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "01–50"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "Área Similar"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "— — 06–13 34–43 44–53"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "51–100"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "Fora do Alvo"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "— — 14–24 44–53 54–73"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "No Alvo 01–100 01–100 25–100 54–100 74–100"
+ },
+ {
+  "spell": "Teleporte",
+  "table": "Resultado do Teleporte",
+  "text": "—",
+  "count": 2
+ },
+ {
+  "spell": "Criação",
+  "table": "Materiais",
+  "text": "Materiais"
+ },
+ {
+  "spell": "Criação",
+  "table": "Materiais",
+  "text": "Materiais Matéria vegetal Rocha ou cristal Metais preciosos Pedras preciosas Adamantina ou mitral"
+ },
+ {
+  "spell": "Criação",
+  "table": "Materiais",
+  "text": "Duração 24 horas 12 horas 1 hora 10 minutos 1 minuto"
+ },
+ {
+  "spell": "Confusão",
+  "table": "Confusão",
+  "text": "1d10 1"
+ },
+ {
+  "spell": "Confusão",
+  "table": "Confusão",
+  "text": "2-6 7-8"
+ },
+ {
+  "spell": "Confusão",
+  "table": "Confusão",
+  "text": "9-10"
+ },
+ {
+  "spell": "Confusão",
+  "table": "Confusão",
+  "text": "Comportamento para o Turno O alvo não executa uma ação e usa todo o deslocamento para se mover. Jogue 1d4 para a direção: 1, norte; 2, leste; 3, sul; ou 4, oeste. O alvo não se move ou executa ações. O alvo não se move e executa a ação Atacar para realizar um ataque corpo a corpo contra uma criatura aleatória ao alcance. Se nenhuma estiver ao alcance, o alvo não executa nenhuma ação. O alvo escolhe o comportamento dele."
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "Efeitos de Palavra Sagrada"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "Pontos de Vida Efeito"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "0–20"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "O alvo morre."
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "21–30"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "O alvo está com as condições Atordoado,"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "Cego e Surdo por 1 hora."
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "31–40"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "O alvo está com as condições Cego e Surdo"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "por 10 minutos."
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "41–50"
+ },
+ {
+  "spell": "Palavra Sagrada",
+  "table": "Efeitos de Palavra Sagrada",
+  "text": "O alvo tem a condição Surdo por 1 minuto."
+ },
+ {
+  "spell": "Rajada Prismática",
+  "table": "Raios Prismáticos",
+  "text": "Raios Prismáticos"
+ },
+ {
+  "spell": "Rajada Prismática",
+  "table": "Raios Prismáticos",
+  "text": "1d8 Raio 1 Vermelho. Se falhar: 12d6 pontos de dano Ígneo. Em caso de sucesso: metade do dano. 2 Laranja. Se falhar: 12d6 pontos de dano Ácido. Em caso de sucesso: metade do dano. 3 Amarelo. Se falhar: 12d6 pontos de dano Elétrico. Em caso de sucesso: metade do dano. 4 Verde. Se falhar: 12d6 pontos de dano Venenoso. Em caso de sucesso: metade do dano. 5 Azul. Se falhar: 12d6 pontos de dano Gélido. Em caso de sucesso: metade do dano. 6 Anil. Se falhar: O alvo tem a condição Contido e realiza uma salvaguarda de Constituição no final de cada um dos turnos dele. Se bem-sucedido três vezes, a condição encerra. Se falhar três vezes, ele tem a condição Petrificado até ser liberado por um efeito como a magia Restauração Maior. Os sucessos e fracassos não precisam ser consecutivos; acompanhe ambos até que o alvo alcance três de um tipo. 7 Violeta. Se falhar: O alvo tem a condição Cego e realiza uma salvaguarda de Sabedoria no início do seu próximo turno. Em uma salvaguarda bem-sucedida, a condição encerra. Se falhar, a condição encerra e a criatura se teleporta para outro plano de existência (à escolha do Mestre). 8 Especial. O alvo é atingido por dois raios. Jogue duas vezes, jogando novamente quaisquer 8."
+ },
+ {
+  "spell": "Muralha Prismática",
+  "table": "Camadas Prismáticas",
+  "text": "Camadas Prismáticas"
+ },
+ {
+  "spell": "Muralha Prismática",
+  "table": "Camadas Prismáticas",
+  "text": "Ordem Efeitos 1 Vermelho. Se falhar: 12d6 pontos de dano Ígneo. Em caso de sucesso: metade do dano. Efeitos Adicionais: Ataques à distância não mágicos não podem atravessar esta camada, que é destruída se sofrer ao menos 25 pontos de dano Gélido. 2 Laranja. Se falhar: 12d6 pontos de dano Ácido. Em caso de sucesso: metade do dano. Efeitos Adicionais: Ataques mágicos à distância não podem passar por esta camada, que é destruída por um vento forte (como o criado por Lufada de Vento). 3 Amarelo. Se falhar: 12d6 pontos de dano Elétrico. Em caso de sucesso: metade do dano. Efeitos Adicionais: A camada é destruída se sofrer ao menos 60 pontos de dano Energético. 4 Verde. Se falhar: 12d6 pontos de dano Venenoso. Em caso de sucesso: metade do dano. Efeitos Adicionais: Uma magia Criar Passagem ou outra magia de círculo igual ou superior, que possa abrir um portal em uma superfície sólida, destrói esta camada. 5 Azul. Se falhar: 12d6 pontos de dano Gélido. Em caso de sucesso: metade do dano. Efeitos Adicionais: A camada é destruída se sofrer ao menos 25 pontos de dano Ígneo. 6 Anil. Se falhar: O alvo tem a condição Contido e realiza uma salvaguarda de Constituição no final de cada um dos turnos dele. Se bem-sucedido três vezes, a condição encerra. Se falhar três vezes, ele tem a condição Petrificado até ser liberado por um efeito como a magia Restauração Maior. Os sucessos e fracassos não precisam ser consecutivos; acompanhe ambos até que o alvo alcance três de um tipo. Efeitos Adicionais: Magias não podem ser conjuradas através desta camada, que é destruída pela Luz Plena conjurada pela magia Luz do Dia."
+ },
+ {
+  "spell": "Muralha Prismática",
+  "table": "Camadas Prismáticas",
+  "text": "Ordem Efeitos 7 Violeta. Se falhar: O alvo tem a condição Cego e realiza uma salvaguarda de Sabedoria no início do seu próximo turno. Em caso de sucesso a condição encerra. Se falhar, a condição encerra e a criatura se teleporta para outro plano de existência (à escolha do Mestre). Efeitos Adicionais: Esta camada é destruída por Dissipar Magia."
+ },
+ {
+  "spell": "Vidência",
+  "table": "Vidência: conhecimento",
+  "text": "Seu Conhecimento do Alvo É... De segunda mão (ouviu falar do alvo) De primeira mão (conhece o alvo) Amplo (conhece bem o alvo)"
+ },
+ {
+  "spell": "Vidência",
+  "table": "Vidência: conhecimento",
+  "text": "Modificador +5 +0 –5"
+ },
+ {
+  "spell": "Vidência",
+  "table": "Vidência: conexão",
+  "text": "Você Possui Algo do Alvo… Retrato ou outra imagem Roupa ou outra posse Parte do corpo, mecha de cabelo ou pedaço de unha"
+ },
+ {
+  "spell": "Vidência",
+  "table": "Vidência: conexão",
+  "text": "Modificador –2 –4 –10"
+ }
+]

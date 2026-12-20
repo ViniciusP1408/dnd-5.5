@@ -1,0 +1,377 @@
+/* ===== Tokens — moderno escuro (grafite + âmbar), foco em legibilidade ===== */
+:root,
+[data-theme='escuro'] {
+  --bg: #15171c;
+  --bg-grain: #15171c;
+  --panel: #1e2128;
+  --panel-2: #252932;
+  --ink: #e6e8ec;
+  --ink-soft: #c3c8d1;
+  --muted: #9aa1ad;
+  --line: #2f343e;
+  --line-strong: #444b58;
+  --accent: #e8a94f;
+  --accent-ink: #1a1408;
+  --accent-soft: #3a2f1c;
+  --heading: #f3f4f6;
+  --gold: #e8a94f;
+  --gold-soft: #2b2a26;
+  --ok: #7cc48a;
+  --warn: #e8b04f;
+  --danger: #ef6f6c;
+  --shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 6px 18px rgba(0, 0, 0, 0.25);
+  --focus: 0 0 0 3px rgba(232, 169, 79, 0.45);
+  /* cores do Livro do Jogador (20/12): bordô dos títulos e quadro azul-acinzentado das caixas laterais */
+  --book-red: #b4553a;
+  --side-bg: #1b2330;
+  --side-line: #3a4a5c;
+  --side-ink: #c9d3e0;
+  --side-title: #e9ecf3;
+  --crit: #f2d27a;
+  color-scheme: dark;
+}
+[data-theme='claro'] {
+  --bg: #f4f5f7;
+  --bg-grain: #f4f5f7;
+  --panel: #ffffff;
+  --panel-2: #f0f2f5;
+  --ink: #1d2127;
+  --ink-soft: #3d4450;
+  --muted: #646c78;
+  --line: #dde1e7;
+  --line-strong: #c3c9d2;
+  --accent: #a35f00;
+  --accent-ink: #ffffff;
+  --accent-soft: #fbeedb;
+  --heading: #111418;
+  --gold: #a35f00;
+  --gold-soft: #f3e6d1;
+  --ok: #2f7a3d;
+  --warn: #9a5b00;
+  --danger: #c0302c;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 4px 12px rgba(16, 24, 40, 0.06);
+  --focus: 0 0 0 3px rgba(163, 95, 0, 0.35);
+  --book-red: #7a2614;
+  --side-bg: #e4eaef;
+  --side-line: #a9b8c6;
+  --side-ink: #26313b;
+  --side-title: #571a0e;
+  --crit: #b98a12;
+  color-scheme: light;
+}
+
+:root {
+  --font-display: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-body: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  --font-ui: 'Segoe UI', system-ui, -apple-system, Roboto, 'Helvetica Neue', Arial, sans-serif;
+  /* títulos no estilo do livro; o texto corrido continua na fonte sem serifa (Tema moderno escuro) */
+  --font-title: 'Mr Eaves Small Caps', 'Palatino Linotype', 'Book Antiqua', Palatino, Georgia, serif;
+  /* escala de espaços do Ordo */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --radius: 8px;
+  --radius-lg: 12px;
+  --gap: 1rem;
+  --maxw: 1240px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+html {
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  color: var(--ink);
+  background-color: var(--bg);
+}
+h1,
+h2,
+h3,
+h4 {
+  font-family: var(--font-display);
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: 0;
+  margin: 0 0 0.5em;
+  color: var(--heading);
+}
+h1 {
+  font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+}
+h2 {
+  font-size: clamp(1.3rem, 2.2vw, 1.7rem);
+}
+h3 {
+  font-size: 1.15rem;
+  color: var(--accent);
+}
+h4 {
+  font-size: 1rem;
+  color: var(--ink);
+}
+p {
+  margin: 0 0 0.75em;
+}
+a {
+  color: var(--accent);
+  text-underline-offset: 2px;
+}
+a:hover {
+  color: var(--gold);
+}
+:focus-visible {
+  outline: none;
+  box-shadow: var(--focus);
+  border-radius: 3px;
+}
+hr {
+  border: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line-strong), transparent);
+  margin: 1.5rem 0;
+}
+small,
+.muted {
+  color: var(--muted);
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+img {
+  max-width: 100%;
+}
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.4rem 0.55rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+th {
+  font-family: var(--font-display);
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  background: var(--panel-2);
+}
+tbody tr:nth-child(even) td {
+  background: color-mix(in srgb, var(--panel-2) 45%, transparent);
+}
+
+/* ===== Layout geral ===== */
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.6rem clamp(1rem, 3vw, 2rem);
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--line);
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  text-decoration: none;
+  color: var(--accent);
+}
+.brand__sigil {
+  font-size: 1.7rem;
+  color: var(--gold);
+  line-height: 1;
+}
+.brand__name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.3rem;
+  letter-spacing: 0.01em;
+  display: flex;
+  flex-direction: column;
+  line-height: 1;
+}
+.brand__sub {
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.site-nav {
+  display: flex;
+  gap: 0.25rem;
+  margin-left: auto;
+  flex-wrap: wrap;
+}
+.site-nav a {
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  color: var(--ink-soft);
+  padding: 0.45rem 0.75rem;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+}
+.site-nav a:hover {
+  color: var(--accent);
+  border-color: var(--line);
+}
+.site-nav a.is-active {
+  color: var(--accent);
+  border-color: var(--line-strong);
+  background: var(--panel-2);
+}
+.theme-toggle,
+.nav-toggle {
+  border: 1px solid var(--line-strong);
+  background: var(--panel-2);
+  color: var(--ink);
+  border-radius: var(--radius);
+  padding: 0.35rem 0.6rem;
+  cursor: pointer;
+  font: inherit;
+}
+.nav-toggle {
+  display: none;
+  margin-left: auto;
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+}
+@media (max-width: 760px) {
+  .nav-toggle {
+    display: inline-block;
+  }
+  .site-nav {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    background: var(--panel);
+    border-bottom: 2px solid var(--line-strong);
+    padding: 0.5rem 1rem 1rem;
+  }
+  .site-header.is-open .site-nav {
+    display: flex;
+  }
+}
+
+.page {
+  max-width: var(--maxw);
+  margin: 0 auto;
+  padding: clamp(1rem, 3vw, 2rem);
+}
+.page-title {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  margin-bottom: 1.25rem;
+}
+.page-title p {
+  margin: 0;
+  color: var(--muted);
+}
+.site-footer {
+  max-width: var(--maxw);
+  margin: 2rem auto 0;
+  padding: 1.5rem clamp(1rem, 3vw, 2rem) 2.5rem;
+  color: var(--muted);
+  font-size: 0.85rem;
+  border-top: 1px solid var(--line);
+}
+
+@media print {
+  .site-header,
+  .site-footer,
+  .no-print {
+    display: none !important;
+  }
+  body {
+    background: #fff;
+    color: #000;
+    font-size: 11pt;
+  }
+}
+
+/* ===== Títulos no estilo do Livro do Jogador (20/12) ===== */
+/* Mr Eaves Small Caps (Remake), das fontes de Solbera — CC BY-SA 4.0 (styles/fonts/LICENSE-CC-BY-SA-4.0.txt).
+   Tem os acentos do português; º ª – → · vêm da fonte seguinte da lista. */
+@font-face {
+  font-family: 'Mr Eaves Small Caps';
+  src: url('fonts/mr-eaves-small-caps.woff2') format('woff2');
+  font-display: swap;
+}
+h1,
+h2,
+.brand__name {
+  font-family: var(--font-title);
+  font-weight: 700;
+  letter-spacing: 0.01em;
+}
+.brand__sigil {
+  display: inline-grid;
+}
+.brand__d20 {
+  width: 1.75rem;
+  height: 1.75rem;
+  stroke-width: 1.5;
+}
+.ico {
+  flex: none;
+  vertical-align: -0.2em;
+}
+.site-nav a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+}
+.site-nav a .ico {
+  opacity: 0.85;
+}
+.theme-toggle,
+.nav-toggle {
+  min-height: 40px;
+  min-width: 40px;
+}
+/* Revisão de usabilidade (padrão do Ordo): ação ≥ 44 px e campo com 16 px no celular (o celular não dá zoom) */
+@media (max-width: 760px) {
+  input:not([type='checkbox']):not([type='radio']),
+  select,
+  textarea {
+    font-size: 16px !important;
+  }
+  .site-nav a,
+  .theme-toggle,
+  .nav-toggle {
+    min-height: 44px;
+  }
+}

@@ -1,0 +1,146 @@
+[
+ {
+  "item": "Foco Arcano",
+  "page": 225,
+  "after": "assume uma das formas na tabela Foco Arcano",
+  "title": "Foco Arcano",
+  "head": [
+   "Foco",
+   "Peso",
+   "Custo"
+  ],
+  "rows": [
+   [
+    "Cajado (também um Bastão)",
+    "2 kg",
+    "5 PO"
+   ],
+   [
+    "Cetro",
+    "1 kg",
+    "10 PO"
+   ],
+   [
+    "Cristal",
+    "0,5 kg",
+    "10 PO"
+   ],
+   [
+    "Orbe",
+    "1,5 kg",
+    "20 PO"
+   ],
+   [
+    "Varinha",
+    "0,5 kg",
+    "10 PO"
+   ]
+  ]
+ },
+ {
+  "item": "Foco Druídico",
+  "page": 225,
+  "after": "na tabela Foco Druídico",
+  "title": "Foco Druídico",
+  "head": [
+   "Foco",
+   "Peso",
+   "Custo"
+  ],
+  "rows": [
+   [
+    "Cajado de madeira (também um Bastão)",
+    "2 kg",
+    "5 PO"
+   ],
+   [
+    "Ramo de visco",
+    "—",
+    "1 PO"
+   ],
+   [
+    "Varinha de teixo",
+    "0,5 kg",
+    "10 PO"
+   ]
+  ]
+ },
+ {
+  "item": "Munição",
+  "page": 227,
+  "after": "A tabela Munição lista os diferentes tipos",
+  "title": "Munição",
+  "head": [
+   "Tipo",
+   "Quant.",
+   "Armz.",
+   "Peso",
+   "Custo"
+  ],
+  "rows": [
+   [
+    "Agulhas",
+    "50",
+    "Algibeira",
+    "0,5 kg",
+    "1 PO"
+   ],
+   [
+    "Balas, Arma de Fogo",
+    "10",
+    "Algibeira",
+    "1 kg",
+    "3 PO"
+   ],
+   [
+    "Balas, Funda",
+    "20",
+    "Algibeira",
+    "750 g",
+    "4 PC"
+   ],
+   [
+    "Flechas",
+    "20",
+    "Aljava",
+    "0,5 kg",
+    "1 PO"
+   ],
+   [
+    "Virotes",
+    "20",
+    "Estojo",
+    "750 g",
+    "1 PO"
+   ]
+  ]
+ },
+ {
+  "item": "Símbolo Sagrado",
+  "page": 228,
+  "after": "A tabela indica se um Símbolo Sagrado precisa",
+  "title": "Símbolo Sagrado",
+  "head": [
+   "Símbolo",
+   "Peso",
+   "Custo"
+  ],
+  "rows": [
+   [
+    "Amuleto (usado ou segurado)",
+    "0,5 kg",
+    "5 PO"
+   ],
+   [
+    "Emblema (exibido em tecido ou em um Escudo)",
+    "—",
+    "5 PO"
+   ],
+   [
+    "Relicário (segurado)",
+    "1 kg",
+    "5 PO"
+   ]
+  ]
+ }
+]

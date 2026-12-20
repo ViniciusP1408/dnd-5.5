@@ -1,0 +1,5 @@
+# Mantém LF (os catálogos gerados são conferidos byte a byte)
+* text=auto eol=lf
+*.jpg binary
+*.png binary
+*.woff2 binary
