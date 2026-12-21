@@ -283,6 +283,110 @@
     },
   };
 
+  /*
+   * Ganhos de classe e de subclasse que pedem uma escolha (22/12): pedido do usuário, "revise os ganhos das classes por
+   * exemplo o campeão no nível 7 no estilo de luta adicional não abriu uma aba de escolhas de talentos".
+   * Tipos de escolha: feat (talento de uma categoria), options (uma opção), skills (perícias), expertise (Especialização),
+   * languages (idiomas), tool (ferramenta). Textos conferidos no Livro do Jogador 2024.
+   * subclassChoices[subclasse] entra só com aquela subclasse.
+   */
+  const ARTISAN_TOOLS = ['Ferramentas de Carpinteiro', 'Ferramentas de Cartógrafo', 'Ferramentas de Coureiro', 'Ferramentas de Entalhador', 'Ferramentas de Ferreiro', 'Ferramentas de Funileiro', 'Ferramentas de Joalheiro', 'Ferramentas de Oleiro', 'Ferramentas de Pedreiro', 'Ferramentas de Sapateiro', 'Ferramentas de Tecelão', 'Ferramentas de Vidreiro', 'Suprimentos de Alquimista', 'Suprimentos de Calígrafo', 'Suprimentos de Cervejeiro', 'Suprimentos de Pintor', 'Utensílios de Cozinheiro'];
+  const addChoices = (cls, ...chs) => (CLASS_CORE[cls].choices = [...(CLASS_CORE[cls].choices || []), ...chs]);
+  const addSubChoices = (cls, sub, ...chs) => {
+    const o = (CLASS_CORE[cls].subclassChoices = CLASS_CORE[cls].subclassChoices || {});
+    o[sub] = [...(o[sub] || []), ...chs];
+  };
+  const POTENT = (ab) => ({ id: 'conjuracao-poderosa', label: 'Conjuração Poderosa', hint: 'Soma o modificador de ' + ab + ' ao dano dos seus truques da classe (aplicado na rolagem).', effects: { potentCantrips: true } });
+
+  // classes
+  addChoices('barbaro', { id: 'conhecimento-primordial', level: 3, label: 'Conhecimento Primordial', hint: 'Proficiência em outra perícia da lista de perícias de Bárbaro do nível 1.', skills: { count: 1, from: 'class' } });
+  addChoices('clerigo', {
+    id: 'golpes-abencoados',
+    level: 7,
+    label: 'Golpes Abençoados',
+    options: [
+      { id: 'golpe-divino', label: 'Golpe Divino', hint: 'Uma vez por turno, ao atingir com arma: +1d8 de dano Necrótico ou Radiante (2d8 no nível 14). Botão depois do acerto.', effects: { strike: { name: 'Golpe Divino', type: 'Necrótico ou Radiante', upgrade: 14 } } },
+      POTENT('Sabedoria'),
+    ],
+  });
+  addChoices('druida', {
+    id: 'furia-elemental',
+    level: 7,
+    label: 'Fúria Elemental',
+    options: [
+      { id: 'ataque-primal', label: 'Ataque Primal', hint: 'Uma vez por turno, ao atingir com arma ou ataque de Forma Selvagem: +1d8 Elétrico, Gélido, Ígneo ou Trovejante (2d8 no nível 15). Botão depois do acerto.', effects: { strike: { name: 'Ataque Primal', type: 'Elétrico, Gélido, Ígneo ou Trovejante', upgrade: 15 } } },
+      POTENT('Sabedoria'),
+    ],
+  });
+  addChoices('guardiao', { id: 'explorador-habil-idiomas', level: 2, label: 'Explorador Hábil: idiomas', hint: 'Você conhece dois idiomas à sua escolha.', languages: { count: 2 } });
+  addChoices('ladino', { id: 'giria-do-ladrao', level: 1, label: 'Gíria do Ladrão: outro idioma', hint: 'Você conhece a Gíria de Ladrão e outro idioma à sua escolha.', languages: { count: 1 }, fixedLanguage: 'Gíria de Ladrão' });
+  addChoices('mago', { id: 'academico', level: 2, label: 'Acadêmico', hint: 'Especialização em uma perícia em que você tem proficiência, entre Arcanismo, História, Investigação, Medicina, Natureza e Religião.', expertise: { count: 1, from: ['arcanismo', 'historia', 'investigacao', 'medicina', 'natureza', 'religiao'] } });
+
+  // subclasses
+  addSubChoices('barbaro', 'trilha-do-coracao-selvagem', {
+    id: 'aspecto-dos-selvagens',
+    level: 6,
+    label: 'Aspecto dos Selvagens',
+    hint: 'Pode trocar ao terminar um Descanso Longo.',
+    options: [
+      { id: 'coruja', label: 'Coruja', hint: 'Visão no Escuro de 18 m (ou +18 m se já tiver).', effects: { darkvision: 18 } },
+      { id: 'pantera', label: 'Pantera', hint: 'Deslocamento de Escalada igual ao seu Deslocamento.', effects: { climb: true } },
+      { id: 'salmao', label: 'Salmão', hint: 'Deslocamento de Natação igual ao seu Deslocamento.', effects: { swim: true } },
+    ],
+  });
+  addSubChoices('bardo', 'colegio-do-conhecimento', { id: 'proficiencias-bonus', level: 3, label: 'Proficiências Bônus', hint: 'Proficiência em três perícias à sua escolha.', skills: { count: 3, from: 'any' } });
+  addSubChoices('feiticeiro', 'feiticaria-draconica', {
+    id: 'afinidade-elemental',
+    level: 6,
+    label: 'Afinidade Elemental',
+    hint: 'Resistência ao tipo escolhido; magias desse tipo somam o modificador de Carisma a uma jogada de dano.',
+    options: ['Ácido', 'Elétrico', 'Gélido', 'Ígneo', 'Venenoso'].map((t) => ({ id: t.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''), label: t, hint: 'Resistência a dano ' + t + '.', effects: { resist: t } })),
+  });
+  addSubChoices(
+    'guardiao',
+    'cacador',
+    {
+      id: 'presa-do-cacador',
+      level: 3,
+      label: 'Presa do Caçador',
+      hint: 'Pode trocar ao terminar um Descanso Curto ou Longo.',
+      options: [
+        { id: 'assassino-de-colossos', label: 'Assassino de Colossos', hint: '1×/turno, +1d8 ao atingir com arma uma criatura abaixo do máximo de PV. Botão depois do acerto.', effects: { strike: { name: 'Assassino de Colossos', type: '', fixed: true } } },
+        { id: 'destruidor-de-hordas', label: 'Destruidor de Hordas', hint: '1×/turno, outro ataque com a mesma arma contra outra criatura a até 1,5 m do alvo original e ao seu alcance.' },
+      ],
+    },
+    {
+      id: 'taticas-defensivas',
+      level: 7,
+      label: 'Táticas Defensivas',
+      hint: 'Pode trocar ao terminar um Descanso Curto ou Longo.',
+      options: [
+        { id: 'defesa-contra-ataques-multiplos', label: 'Defesa Contra Ataques Múltiplos', hint: 'Quem atinge você tem Desvantagem nas outras jogadas de ataque contra você neste turno.' },
+        { id: 'escapar-de-hordas', label: 'Escapar de Hordas', hint: 'Ataques de Oportunidade têm Desvantagem contra você.' },
+      ],
+    },
+  );
+  // escolhas de magia (22/12: "Pode fazer"). spells: { count, lists | fromBook, level | maxLevel: 'slots', action, src, free }
+  // free: 'longo' (1×/Descanso Longo), 'curto' (1×/Descanso Curto ou Longo), 'sempre' (sem espaço, sem limite), ausente = gasta espaço
+  addChoices(
+    'bruxo',
+    ...[[11, 6], [13, 7], [15, 8], [17, 9]].map(([lv, circ]) => ({ id: 'arcana-mistica-' + circ, level: lv, label: 'Arcana Mística: ' + circ + 'º círculo', hint: 'Uma magia de Bruxo de ' + circ + 'º círculo, conjurada uma vez sem espaço de magia; recupera no Descanso Longo.', spells: { count: 1, lists: ['Bruxo'], level: circ, src: 'Arcana Mística', free: 'longo' } })),
+  );
+  addChoices(
+    'mago',
+    { id: 'maestria-de-magias-1', level: 18, label: 'Maestria de Magias: 1º círculo', hint: 'Uma magia de 1º círculo do grimório com tempo de conjuração de uma ação: sempre preparada e conjurada no círculo mais baixo sem gastar espaço.', spells: { count: 1, fromBook: true, level: 1, action: true, src: 'Maestria de Magias', free: 'sempre' } },
+    { id: 'maestria-de-magias-2', level: 18, label: 'Maestria de Magias: 2º círculo', hint: 'Uma magia de 2º círculo do grimório com tempo de conjuração de uma ação, nas mesmas condições.', spells: { count: 1, fromBook: true, level: 2, action: true, src: 'Maestria de Magias', free: 'sempre' } },
+    { id: 'assinatura-magica', level: 20, label: 'Assinatura Mágica', hint: 'Duas magias de 3º círculo do grimório: sempre preparadas, cada uma conjurada uma vez no 3º círculo sem espaço; recupera no Descanso Curto ou Longo.', spells: { count: 2, fromBook: true, level: 3, src: 'Assinatura Mágica', free: 'curto' } },
+  );
+  addSubChoices('bardo', 'colegio-do-conhecimento', { id: 'descobertas-magicas', level: 6, label: 'Descobertas Mágicas', hint: 'Duas magias das listas de Clérigo, Druida ou Mago (truque ou de um círculo que você pode conjurar); sempre preparadas.', spells: { count: 2, lists: ['Clérigo', 'Druida', 'Mago'], maxLevel: 'slots', src: 'Descobertas Mágicas' } });
+  addSubChoices('guerreiro', 'campeao', { id: 'estilo-de-luta-adicional', level: 7, label: 'Estilo de Luta Adicional', feat: 'estilo-de-luta' });
+  addSubChoices(
+    'guerreiro',
+    'mestre-da-batalha',
+    { id: 'estudioso-da-guerra', level: 3, label: 'Estudioso da Guerra: perícia', hint: 'Proficiência em uma perícia da lista de perícias de Guerreiro do nível 1.', skills: { count: 1, from: 'class' } },
+    { id: 'estudioso-da-guerra-ferramenta', level: 3, label: 'Estudioso da Guerra: ferramenta', hint: 'Proficiência com um tipo de Ferramentas de Artesão.', options: ARTISAN_TOOLS.map((t) => ({ id: t, label: t, effects: { tool: t } })) },
+  );
+
   const ARMOR_LABEL = { leve: 'Leves', media: 'Médias', pesada: 'Pesadas', escudo: 'Escudos' };
   const WEAPON_LABEL = {
     simples: 'Armas Simples',

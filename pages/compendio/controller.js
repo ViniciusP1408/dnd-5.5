@@ -448,6 +448,7 @@
     } else if (g.id === 'homebrew') {
       // itens da casa que despertam com o nível (scripts/content/homebrew.js)
       body = html`${Object.values(HB).map((it) => html`<article class="hb-item" id="${it.id}">
+        ${it.image ? W.DND_DOM.artImage(it.image, it.name, 'art-fig--item') : ''}
         <h3>${it.name}</h3>
         <p class="chips"><span class="chip chip--accent">Homebrew</span><span class="chip">${it.source}</span></p>
         <p><em>${it.type}</em></p>

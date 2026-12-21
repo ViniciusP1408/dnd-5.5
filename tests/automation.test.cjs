@@ -425,3 +425,88 @@ test('armas que despertam dos outros exemplos: cada ficha tem a sua, e o foco so
   assert.equal(H.items['vajra'].powers.find((p) => p.id === 'cauda-do-dragao').roll(5, 3).expr, '1d10+3');
   assert.ok(H.items['maverick'].proficient);
 });
+
+test('ganhos de classe com escolha: Estilo de Luta Adicional do Campeão e outras escolhas de subclasse', () => {
+  // Campeão nível 7: pede outro talento de Estilo de Luta, que entra nos talentos e na CA (Defensivo)
+  const c = makeChar({ classId: 'guerreiro', subclassId: 'campeao', level: 7 });
+  c.classChoices = { 'estilo-de-luta': 'arquearia' };
+  assert.ok(CH.validate(c).some((i) => i.msg === 'Escolha: Estilo de Luta Adicional.'));
+  c.classChoices['estilo-de-luta-adicional'] = 'defensivo';
+  assert.ok(!CH.validate(c).some((i) => /Estilo de Luta/.test(i.msg)));
+  assert.ok(CH.allFeatIds(c).includes('arquearia') && CH.allFeatIds(c).includes('defensivo'));
+  assert.ok(CH.featInstances(c).some((f) => f.id === 'defensivo' && f.from === 'Estilo de Luta Adicional'));
+  // no nível 6 a escolha ainda não existe
+  assert.ok(!CH.classChoiceList({ ...c, level: 6 }).some((ch) => ch.id === 'estilo-de-luta-adicional'));
+  // escolha de outra subclasse não vale
+  assert.ok(!CH.allFeatIds({ ...c, subclassId: 'mestre-da-batalha' }).includes('defensivo'));
+  // Conhecimento Primordial: perícia extra
+  const b = makeChar({ classId: 'barbaro', subclassId: 'trilha-do-berserker', level: 3 });
+  b.classChoices = { 'conhecimento-primordial': ['natureza'] };
+  assert.ok(CH.derive(b).skills.find((s) => s.id === 'natureza').prof);
+  // Aspecto dos Selvagens (Pantera): escalada; Coruja: Visão no Escuro
+  const w = makeChar({ classId: 'barbaro', subclassId: 'trilha-do-coracao-selvagem', level: 6 });
+  w.classChoices = { 'aspecto-dos-selvagens': 'pantera' };
+  assert.equal(CH.derive(w).climbSpeed, CH.derive(w).speed);
+  w.classChoices['aspecto-dos-selvagens'] = 'coruja';
+  assert.ok(CH.derive(w).darkvision >= 18);
+  // Golpes Abençoados: Golpe Divino vira botão de acerto; Conjuração Poderosa marca os truques
+  const k = makeChar({ classId: 'clerigo', subclassId: 'dominio-da-vida', level: 7 });
+  k.classChoices = { 'ordem-divina': 'protetor', 'golpes-abencoados': 'golpe-divino' };
+  assert.equal(CH.derive(k).classStrikes[0].name, 'Golpe Divino');
+  k.classChoices['golpes-abencoados'] = 'conjuracao-poderosa';
+  assert.ok(CH.derive(k).potentCantrips);
+  // Gíria do Ladrão: idioma fixo + escolhido; Estudioso da Guerra: ferramenta
+  const l = makeChar({ classId: 'ladino', subclassId: 'ladrao', level: 3 });
+  l.classChoices = { 'giria-do-ladrao': ['Infernal'] };
+  assert.deepEqual(CH.derive(l).classLanguages, ['Gíria de Ladrão', 'Infernal']);
+  const m = makeChar({ classId: 'guerreiro', subclassId: 'mestre-da-batalha', level: 3 });
+  m.classChoices = { 'estudioso-da-guerra-ferramenta': 'Ferramentas de Ferreiro' };
+  assert.ok(CH.derive(m).toolProfs.includes('Ferramentas de Ferreiro'));
+});
+
+test('escolhas de magia de característica: Arcana Mística, Descobertas Mágicas, Maestria e Assinatura', () => {
+  const w = makeChar({ classId: 'bruxo', subclassId: 'patrono-infero', level: 13 });
+  const ids = CH.classChoiceList(w).filter((ch) => ch.spells).map((ch) => ch.id);
+  assert.deepEqual(ids, ['arcana-mistica-6', 'arcana-mistica-7']);
+  assert.ok(CH.validate(w).some((i) => i.msg === 'Escolha: Arcana Mística: 6º círculo.'));
+  const six = G.DND_SPELLS.find((s) => s.level === 6 && s.classes.includes('Bruxo'));
+  w.classChoices['arcana-mistica-6'] = [six.id];
+  assert.ok(!CH.validate(w).some((i) => /6º círculo/.test(i.msg)));
+  assert.deepEqual(CH.derive(w).classSpells, [{ id: six.id, src: 'Arcana Mística', free: 'longo', key: 'arcana-mistica-6:' + six.id }]);
+  // Descobertas Mágicas só com Colégio do Conhecimento, a partir do nível 6
+  const b = makeChar({ classId: 'bardo', subclassId: 'colegio-do-conhecimento', level: 6 });
+  assert.ok(CH.classChoiceList(b).some((ch) => ch.id === 'descobertas-magicas'));
+  assert.ok(!CH.classChoiceList({ ...b, subclassId: 'colegio-da-danca' }).some((ch) => ch.id === 'descobertas-magicas'));
+  // Mago 20: Maestria (1º e 2º) e Assinatura (2 de 3º)
+  const m = makeChar({ classId: 'mago', subclassId: 'evocador', level: 20 });
+  const sp = CH.classChoiceList(m).filter((ch) => ch.spells);
+  assert.deepEqual(sp.map((ch) => ch.id), ['maestria-de-magias-1', 'maestria-de-magias-2', 'assinatura-magica']);
+  assert.equal(sp[2].spells.count, 2);
+});
+
+test('quadro de Resistências e Imunidades: espécie, Fúria, escolha e condicionais', () => {
+  const b = makeChar({ classId: 'barbaro', subclassId: 'trilha-do-berserker', level: 6, speciesId: 'draconato', speciesChoices: { heranca: 'vermelho' } });
+  let df = CH.derive(b).defenses;
+  assert.deepEqual(df.resist, ['Ígneo']);
+  assert.deepEqual(df.immune, []);
+  b.state.raging = true;
+  df = CH.derive(b).defenses;
+  assert.deepEqual(df.resist, ['Ígneo', 'Contundente', 'Cortante', 'Perfurante']);
+  assert.deepEqual(df.immune, ['Amedrontado', 'Enfeitiçado']);
+  // Resistência Ínfera: escolha guardada em state.defensePick; Tiferino Infernal soma Ígneo
+  const w = makeChar({ classId: 'bruxo', subclassId: 'patrono-infero', level: 10, speciesId: 'tiferino', speciesChoices: { tamanho: 'medio', legado: 'infernal' } });
+  assert.deepEqual(CH.derive(w).defenses.resist, ['Ígneo']);
+  w.state.defensePick = { 'resistencia-infera': ['Psíquico'] };
+  assert.deepEqual(CH.derive(w).defenses.resist, ['Ígneo', 'Psíquico']);
+  assert.equal(CH.derive({ ...w, level: 9 }).defenses.list.some((x) => x.id === 'resistencia-infera'), false);
+  // condicional: Filho da Tempestade só conta com "Ativa" marcado
+  const m = makeChar({ classId: 'druida', subclassId: 'circulo-do-mar', level: 10 });
+  assert.deepEqual(CH.derive(m).defenses.resist, []);
+  m.state.defenseOn = { 'filho-da-tempestade': true };
+  assert.deepEqual(CH.derive(m).defenses.resist, ['Elétrico', 'Gélido', 'Trovejante']);
+  // Proteção Natural segue o terreno
+  const t = makeChar({ classId: 'druida', subclassId: 'circulo-da-terra', level: 10 });
+  t.state.landTerrain = 'Polar';
+  assert.deepEqual(CH.derive(t).defenses.resist, ['Gélido']);
+  assert.deepEqual(CH.derive(t).defenses.immune, ['Envenenado']);
+});

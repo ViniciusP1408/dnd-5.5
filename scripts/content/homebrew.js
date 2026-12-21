@@ -568,6 +568,8 @@
   }
   const ITEMS = { grandark: GRANDARK, ceifadora: CEIFADORA };
   for (const w of OUTRAS_ARMAS) ITEMS[w.id] = w;
+  // imagem de cada arma (22/12: "coloque imagens das armas do grand chase"): o usuário põe o arquivo em images/armas/<id>.webp, .png ou .jpg
+  for (const it of Object.values(ITEMS)) it.image = 'images/armas/' + it.id;
 
   if (Array.isArray(root.DND_SPECIES) && !root.DND_SPECIES.some((s) => s.id === ASMODIANO.id)) root.DND_SPECIES.push(ASMODIANO);
   if (root.DND_SPECIES_CORE && !root.DND_SPECIES_CORE[ASMODIANO.id]) root.DND_SPECIES_CORE[ASMODIANO.id] = CORE;

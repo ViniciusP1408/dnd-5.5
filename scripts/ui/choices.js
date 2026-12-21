@@ -30,16 +30,65 @@
       (s) => html`<button type="button" class="card ${s.id === c.subclassId ? 'is-selected' : ''}" data-pick-sub="${s.id}"><span class="card__title">${s.name}</span><span class="card__meta">${(s.intro && s.intro[0] ? s.intro[0] : '').slice(0, 140)}${s.intro && s.intro[0] && s.intro[0].length > 140 ? '…' : ''}</span></button>`
     )}</div>`;
   }
+  /** Lista de valores de uma escolha múltipla (perícias, Especialização, idiomas) e o máximo dela. */
+  const multiOf = (ch) => ch.skills || ch.expertise || ch.languages || null;
+  function multiPool(c, ch) {
+    const core = W.DND_CLASS_CORE[c.classId];
+    const mine = Array.isArray(c.classChoices[ch.id]) ? c.classChoices[ch.id] : [];
+    if (ch.languages) {
+      const known = new Set(['Comum', ...c.languages, ...CH.classLanguages(c)].filter((l) => !mine.includes(l)));
+      return [...CORE.LANGUAGES.common, ...CORE.LANGUAGES.rare].map((l) => ({ id: l, name: l, off: known.has(l) }));
+    }
+    const d = CH.derive(c);
+    const prof = new Set(d.skills.filter((x) => x.prof).map((x) => x.id));
+    if (ch.expertise) {
+      const exp = new Set(d.skills.filter((x) => x.expertise).map((x) => x.id));
+      return ch.expertise.from.map((id) => ({ id, name: skillName(id), off: !mine.includes(id) && (!prof.has(id) || exp.has(id)), why: prof.has(id) ? '' : 'sem proficiência' }));
+    }
+    const from = ch.skills.from === 'class' ? (core.skills.from === 'any' ? CORE.SKILLS.map((x) => x.id) : core.skills.from) : CORE.SKILLS.map((x) => x.id);
+    return from.map((id) => ({ id, name: skillName(id), off: !mine.includes(id) && prof.has(id), why: prof.has(id) && !mine.includes(id) ? 'já tem' : '' }));
+  }
   function classChoices(c) {
     const core = W.DND_CLASS_CORE[c.classId];
     if (!core) return '';
-    return html`${(core.choices || []).filter((ch) => ch.level <= c.level).map((ch) => {
+    const list = CH.classChoiceList(c);
+    return html`${list.map((ch) => {
+      const lvl = html` <small class="muted">(nível ${ch.level})</small>`;
+      const hint = ch.hint ? html`<p class="muted small">${ch.hint}</p>` : '';
       if (ch.feat) {
+        // um talento de Estilo de Luta não se repete: os já escolhidos em outro lugar ficam bloqueados
+        const taken = new Set(CH.allFeatIds({ ...c, classChoices: { ...c.classChoices, [ch.id]: null } }));
         const feats = W.DND_FEATS.filter((f) => f.category === ch.feat);
-        return html`<h4>${ch.label} <small class="muted">(nível ${ch.level})</small></h4>
-          <div class="grid grid--cards">${feats.map((f) => html`<button type="button" class="card ${c.classChoices[ch.id] === f.id ? 'is-selected' : ''}" data-class-choice="${ch.id}" data-value="${f.id}"><span class="card__title">${f.name}</span><span class="card__meta">${f.benefits.map((b) => b.text).join(' ').slice(0, 150)}…</span></button>`)}</div>`;
+        return html`<h4>${ch.label}${lvl}</h4>${hint}
+          <div class="grid grid--cards">${feats.map((f) => {
+            const off = taken.has(f.id) && c.classChoices[ch.id] !== f.id;
+            return html`<button type="button" class="card ${c.classChoices[ch.id] === f.id ? 'is-selected' : ''}" data-class-choice="${ch.id}" data-value="${f.id}" ${raw(off ? 'disabled title="Você já tem este talento"' : '')}><span class="card__title">${f.name}${off ? ' (já tem)' : ''}</span><span class="card__meta">${f.benefits.map((b) => b.text).join(' ').slice(0, 150)}…</span></button>`;
+          })}</div>`;
       }
-      return html`<h4>${ch.label}</h4><div class="grid grid--cards">${ch.options.map((o) => html`<button type="button" class="card ${c.classChoices[ch.id] === o.id ? 'is-selected' : ''}" data-class-choice="${ch.id}" data-value="${o.id}"><span class="card__title">${o.label}</span><span class="card__meta">${o.hint}</span></button>`)}</div>`;
+      if (ch.spells) {
+        // magias de característica: lista do grimório (Mago) ou das listas de classe, no círculo pedido
+        const sp = ch.spells;
+        const sc = CH.derive(c).spellcasting;
+        const mine = Array.isArray(c.classChoices[ch.id]) ? c.classChoices[ch.id] : [];
+        const maxL = sp.maxLevel === 'slots' ? (sc ? sc.maxSpellLevel : 0) : null;
+        const pool = W.DND_SPELLS.filter((x) => (sp.fromBook ? c.spellbook.includes(x.id) : sp.lists.some((l) => x.classes.includes(l))))
+          .filter((x) => (sp.level != null ? x.level === sp.level : x.level <= maxL))
+          .filter((x) => !sp.action || /^(1 )?ação$/i.test(String(x.castingTime).trim()))
+          .sort((a, b) => a.level - b.level || a.name.localeCompare(b.name));
+        return html`${spellPicker(ch.label + ' (nível ' + ch.level + ')', pool, mine, sp.count, 'ccsp-' + ch.id)}${hint}${sp.fromBook && !pool.length ? html`<p class="bad small">Nenhuma magia elegível no grimório.</p>` : ''}`;
+      }
+      const multi = multiOf(ch);
+      if (multi) {
+        const mine = Array.isArray(c.classChoices[ch.id]) ? c.classChoices[ch.id] : [];
+        const full = mine.length >= multi.count;
+        return html`<h4>${ch.label}${lvl} <small class="muted">(${mine.length}/${multi.count})</small></h4>${hint}
+          <div class="opt-row">${multiPool(c, ch).map((o) => {
+            const on = mine.includes(o.id);
+            const dis = !on && (o.off || full);
+            return html`<label class="check opt ${on ? 'is-selected' : ''}" ${raw(o.why ? 'title="' + o.why + '"' : '')}><input type="checkbox" data-cc-multi="${ch.id}" data-value="${o.id}" ${raw(on ? 'checked' : '')} ${raw(dis ? 'disabled' : '')} /> ${o.name}</label>`;
+          })}</div>`;
+      }
+      return html`<h4>${ch.label}${lvl}</h4>${hint}<div class="grid grid--cards">${ch.options.map((o) => html`<button type="button" class="card ${c.classChoices[ch.id] === o.id ? 'is-selected' : ''}" data-class-choice="${ch.id}" data-value="${o.id}"><span class="card__title">${o.label}</span>${o.hint ? html`<span class="card__meta">${o.hint}</span>` : ''}</button>`)}</div>`;
     })}`;
   }
 
@@ -240,8 +289,11 @@
       // magias sempre preparadas da subclasse saem da escolha (não contam no limite)
       const always = new Set(d.subclassSpells.spells.map((x) => x.id));
       const alwaysNames = W.DND_SPELLS.filter((s) => always.has(s.id)).map((s) => s.name);
-      const list = W.DND_SPELLS.filter((s) => s.classes.includes(sc.list) && !always.has(s.id));
-      const cantrips = list.filter((s) => s.level === 0);
+      // Segredos Mágicos (Bardo nível 10): magias preparadas também das listas de Clérigo, Druida e Mago (truques continuam de Bardo)
+      const secrets = c.classId === 'bardo' && c.level >= 10;
+      const lists = secrets ? [sc.list, 'Clérigo', 'Druida', 'Mago'] : [sc.list];
+      const list = W.DND_SPELLS.filter((s) => s.classes.some((l) => lists.includes(l)) && !always.has(s.id));
+      const cantrips = list.filter((s) => s.level === 0 && s.classes.includes(sc.list));
       const leveled = list.filter((s) => s.level >= 1 && s.level <= sc.maxSpellLevel);
       for (const id of sc.fixedCantrips) if (!c.cantrips.includes(id)) c.cantrips.unshift(id);
       const book = sc.spellbook != null;
@@ -249,6 +301,7 @@
       if (book) c.spells = c.spells.filter((id) => c.spellbook.includes(id));
       parts.push(html`<p>Atributo: <strong>${sc.abilityName}</strong> · CD <strong>${sc.saveDC}</strong> · Ataque <strong>${CORE.formatMod(sc.attack)}</strong> · Círculo máximo: <strong>${sc.maxSpellLevel}º</strong></p>
         ${alwaysNames.length ? html`<p class="muted">Sempre preparadas (${d.subclassSpells.feature}), fora do limite: ${alwaysNames.join(', ')}.</p>` : ''}
+        ${secrets ? html`<p class="muted">Segredos Mágicos: as magias preparadas podem vir das listas de Bardo, Clérigo, Druida e Mago e contam como magias de Bardo.</p>` : ''}
         ${sc.fixedCantrips.length ? html`<p class="muted">Mãos Mágicas é um truque obrigatório desta subclasse e já está incluído.</p>` : ''}
         ${want('cantrips') && sc.cantrips ? spellPicker('Truques', cantrips, c.cantrips, sc.cantrips, 'cantrip', sc.fixedCantrips) : ''}
         ${want('book') && book ? html`<p class="muted">Seu grimório começa com 6 magias de 1º círculo e ganha 2 magias a cada nível de Mago (de círculos que você pode conjurar). Você prepara magias apenas do grimório.</p>${spellPicker('Grimório', leveled, c.spellbook, sc.spellbook, 'book')}` : ''}
@@ -297,6 +350,11 @@
     return out;
   }
 
+  /** O que ainda falta, em texto (rodapé do diálogo Escolhas e aviso do Concluir): as mesmas etapas que geram as pendências. */
+  function pendingMessages(c) {
+    return CH.validate(c).filter((i) => ['classe', 'opcoes', 'pericias', 'magias'].includes(i.step)).map((i) => i.msg.replace(/\.$/, ''));
+  }
+
   /** HTML com os seletores das seções pedidas (usado nos diálogos da ficha). */
   function sections(c, list) {
     const parts = [];
@@ -329,6 +387,19 @@
   function change(c, t) {
     const ds = t.dataset;
     const tog = (arr, id) => (toggle(arr, id, t.checked), true);
+    const ccsp = CH.classChoiceList(c).find((ch) => ch.spells && t.hasAttribute('data-ccsp-' + ch.id));
+    if (ccsp) {
+      const arr = Array.isArray(c.classChoices[ccsp.id]) ? c.classChoices[ccsp.id] : (c.classChoices[ccsp.id] = []);
+      if (t.checked && arr.length >= ccsp.spells.count) return (t.checked = false), true;
+      toggle(arr, t.getAttribute('data-ccsp-' + ccsp.id), t.checked);
+      return true;
+    }
+    if (ds.ccMulti) {
+      const ch = CH.classChoiceList(c).find((x) => x.id === ds.ccMulti);
+      const arr = Array.isArray(c.classChoices[ds.ccMulti]) ? c.classChoices[ds.ccMulti] : (c.classChoices[ds.ccMulti] = []);
+      if (t.checked && ch && arr.length >= multiOf(ch).count) return (t.checked = false), true;
+      return tog(arr, ds.value);
+    }
     if (ds.classSkill) return tog(c.classSkills, ds.classSkill);
     if (ds.extraSkill) return tog(c.extraSkills, ds.extraSkill);
     if (ds.expertise) return tog(c.expertise, ds.expertise);
@@ -405,5 +476,5 @@
     return true;
   }
 
-  window.DND_CHOICES = { subclass, classChoices, pericias, opcoes, magias, prune, pendingSections, sections, click, change, input, toggle };
+  window.DND_CHOICES = { subclass, classChoices, pericias, opcoes, magias, prune, pendingSections, pendingMessages, sections, click, change, input, toggle };
 })();

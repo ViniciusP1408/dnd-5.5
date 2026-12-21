@@ -57,6 +57,7 @@ const SPECS = [
     classId: 'ladino', subclassId: 'assassino', speciesId: 'tiferino', speciesChoices: { tamanho: 'medio', legado: 'ctonico' }, backgroundId: 'criminoso',
     baseScores: STD({ des: 15, con: 14, sab: 13, int: 12, for: 10, car: 8 }), backgroundBonus: { des: 2, con: 1 },
     classSkills: ['acrobacia', 'percepcao', 'investigacao', 'intuicao'], expertise: ['furtividade', 'percepcao'],
+    classChoices: { 'giria-do-ladrao': ['Infernal'] },
     weaponMasteries: ['espada-curta', 'adaga'],
     languages: ['Abissal', 'Élfico'], alignment: 'CN',
     details: {
@@ -90,6 +91,7 @@ const SPECS = [
     classId: 'mago', subclassId: 'evocador', speciesId: 'humano', backgroundId: 'sabio',
     baseScores: STD({ int: 15, con: 14, des: 13, sab: 12, car: 10, for: 8 }), backgroundBonus: { int: 2, con: 1 },
     classSkills: ['investigacao', 'natureza'], extraSkills: ['percepcao'], extraFeat: 'alerta',
+    classChoices: { academico: ['arcanismo'] },
     featChoices: { 'iniciado-em-magia': { list: 'Mago', cantrips: ['luz', 'mensagem'], spell: ['sono'] } },
     cantrips: ['raio-de-fogo', 'maos-magicas', 'prestidigitacao-arcana'],
     spellbook: ['maos-flamejantes', 'misseis-magicos', 'escudo-arcano', 'armadura-arcana', 'detectar-magia', 'onda-trovejante', 'identificar', 'raio-ardente', 'esfera-flamejante', 'passo-nebuloso'],
@@ -109,6 +111,7 @@ const SPECS = [
     classId: 'barbaro', subclassId: 'trilha-do-berserker', speciesId: 'humano', backgroundId: 'guarda',
     baseScores: STD({ for: 15, con: 14, des: 13, sab: 12, car: 10, int: 8 }), backgroundBonus: { for: 2, sab: 1 },
     classSkills: ['intimidacao', 'sobrevivencia'], extraSkills: ['persuasao'], extraFeat: 'atacante-selvagem',
+    classChoices: { 'conhecimento-primordial': ['lidar-com-animais'] },
     weaponMasteries: ['espada-grande', 'machadinha'],
     languages: ['Gigante', 'Anão'], alignment: 'CB',
     details: {
@@ -191,7 +194,7 @@ const SPECS = [
     classId: 'guerreiro', subclassId: 'mestre-da-batalha', speciesId: 'humano', backgroundId: 'soldado',
     baseScores: STD({ des: 15, con: 14, for: 13, int: 12, sab: 10, car: 8 }), backgroundBonus: { des: 2, con: 1 },
     classSkills: ['percepcao', 'historia'], extraSkills: ['persuasao'], extraFeat: 'alerta',
-    classChoices: { 'estilo-de-luta': 'duelismo' }, weaponMasteries: ['rapieira', 'pistola', 'azagaia'],
+    classChoices: { 'estilo-de-luta': 'duelismo', 'estudioso-da-guerra': ['persuasao'], 'estudioso-da-guerra-ferramenta': 'Ferramentas de Cartógrafo' }, weaponMasteries: ['rapieira', 'pistola', 'azagaia'],
     maneuvers: ['golpe-do-comandante', 'ataque-preciso', 'aparar'],
     extraItems: ['arma:rapieira', 'arma:pistola', { name: 'Balas de Arma de Fogo', kind: 'municao', qty: 20, weight: 0.02 }],
     languages: ['Élfico', 'Dracônico'], alignment: 'LN',
@@ -251,7 +254,7 @@ const SPECS = [
     classId: 'guerreiro', subclassId: 'mestre-da-batalha', speciesId: 'asmodiano', speciesChoices: {}, backgroundId: 'andarilho',
     baseScores: STD({ for: 15, con: 14, des: 13, sab: 12, car: 10, int: 8 }), backgroundBonus: { sab: 2, des: 1 },
     classSkills: ['intimidacao', 'historia'], extraSkills: ['percepcao'],
-    classChoices: { 'estilo-de-luta': 'combate-com-armas-grandes' }, weaponMasteries: ['espada-grande', 'cimitarra', 'espada-curta'],
+    classChoices: { 'estilo-de-luta': 'combate-com-armas-grandes', 'estudioso-da-guerra': ['atletismo'], 'estudioso-da-guerra-ferramenta': 'Ferramentas de Ferreiro' }, weaponMasteries: ['espada-grande', 'cimitarra', 'espada-curta'],
     maneuvers: ['encontrao', 'ataque-de-varredura', 'contra-ataque'],
     equipmentChoice: { class: 'B', background: 'A' },
     // Grandark (21/12): "a grandark ser um item mágico que melhora com o tempo"; regras em scripts/content/homebrew.js
@@ -274,7 +277,7 @@ const SPECS = [
     classId: 'guardiao', subclassId: 'cacador', speciesId: 'elfo', speciesChoices: { linhagem: 'elfo-silvestre', sentidos: 'percepcao' }, backgroundId: 'fazendeiro',
     baseScores: STD({ des: 15, sab: 14, con: 13, for: 12, int: 10, car: 8 }), backgroundBonus: { sab: 2, con: 1 },
     classSkills: ['furtividade', 'sobrevivencia', 'intuicao'], expertise: ['percepcao'],
-    classChoices: { 'estilo-de-luta': 'arquearia' }, weaponMasteries: ['arco-longo', 'espada-curta'],
+    classChoices: { 'estilo-de-luta': 'arquearia', 'explorador-habil-idiomas': ['Halfling', 'Primordial'], 'presa-do-cacador': 'assassino-de-colossos' }, weaponMasteries: ['arco-longo', 'espada-curta'],
     spells: ['saraivada-de-espinhos', 'curar-ferimentos', 'bom-fruto', 'passos-largos'],
     languages: ['Élfico', 'Silvestre'], alignment: 'NB',
     details: {

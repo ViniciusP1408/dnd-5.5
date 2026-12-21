@@ -532,6 +532,27 @@
     if (!castable(d).some((x) => x.s.id === 'destruicao-divina')) return [];
     return [{ label: 'Destruição Divina', run: () => openDialog({ type: 'smite', crit: !!r.nat20, level: null, fiend: false }) }];
   }
+  /** Golpe Divino, Ataque Primal, Assassino de Colossos: dano extra 1×/turno depois de acertar com arma (escolha de classe). */
+  function strikeButtons(d, r) {
+    return (d.classStrikes || []).map((s) => {
+      const n = s.upgrade && c.level >= s.upgrade ? 2 : 1;
+      const notes = ['Uma vez por turno'].concat(s.name === 'Assassino de Colossos' ? ['Só contra criatura abaixo do máximo de PV'] : []).concat(s.type ? ['Tipo à sua escolha: ' + s.type] : []);
+      return { label: s.name + ' (' + n + 'd8)', run: () => R.damage({ label: s.name, expr: n + 'd8', crit: !!r.nat20, kind: 'dano', type: /,| ou /.test(s.type) ? '' : s.type, notes }) };
+    });
+  }
+  /** Na característica que pede escolha (Golpes Abençoados, Estudioso da Guerra...): o que foi escolhido. */
+  function featureChoiceNote(f) {
+    const chs = CH.classChoiceList(c).filter((ch) => ch.label.split(':')[0] === f.name);
+    if (!chs.length) return '';
+    const show = (ch) => {
+      const v = c.classChoices[ch.id];
+      if (Array.isArray(v)) return v.map((x) => (ch.spells ? (spellById(x) || {}).name : (CORE.SKILLS.find((k) => k.id === x) || {}).name) || x).join(', ');
+      if (!v) return '';
+      if (ch.feat) return ((W.DND_FEATS || []).find((x) => x.id === v) || {}).name || v;
+      return ((ch.options || []).find((o) => o.id === v) || {}).label || v;
+    };
+    return chs.map((ch) => (show(ch) ? html`<p class="small ok"><strong>Sua escolha${chs.length > 1 ? ' (' + ch.label.split(': ')[1] + ')' : ''}:</strong> ${show(ch)}</p>` : html`<p class="small bad">Escolha pendente: use o botão Escolhas no topo da ficha.</p>`));
+  }
   const freeSmite = (d) => c.classId === 'paladino' && c.level >= 2;
 
   function rollWeaponAttack(d, a, event) {
@@ -552,6 +573,7 @@
         ...(a.versatile ? [{ label: 'Dano (duas mãos)', run: () => rollWeaponDamage(d, a, r.nat20, true) }] : []),
         ...sneakButtons(d, a, r),
         ...(a.w.range === 'corpo' ? smiteButton(d, r) : []),
+        ...strikeButtons(d, r),
         ...(a.art ? a.art.powers.filter((p) => p.onHit).map((p) => ({ label: p.title + ' (' + p.cost + ' Energia)', run: () => gdUse(CH.derive(c), a.art.def.id + ':' + p.id) })) : []),
         ...(a.mastery ? [{ label: 'Maestria: ' + a.mastery, run: () => R.info(a.mastery, html`<p><strong>${a.mastery}.</strong> ${masteryText(a.mastery)}</p>`) }] : []),
       ],
@@ -565,7 +587,10 @@
 
   // ================= magias =================
   const extraOf = (src) => (String(src).startsWith('extra:') ? c.extraSpells.find((x) => x.uid === src.slice(6)) || null : null);
-  const needsSlot = (src) => src === 'classe' || (extraOf(src) || {}).mode === 'espaco';
+  const needsSlot = (src) => src === 'classe' || src === 'Descobertas Mágicas' || (extraOf(src) || {}).mode === 'espaco';
+  /** Magia escolhida por característica (Arcana Mística, Maestria de Magias, Assinatura Mágica...) e os usos grátis dela. */
+  const classSpellOf = (d, s, src) => (d.classSpells || []).find((x) => x.id === s.id && x.src === src) || null;
+  const classFreeLeft = (x) => (x && (x.free === 'longo' || x.free === 'curto') ? ((c.state.classFree || {})[x.key] ? 0 : 1) : null);
 
   /**
    * Magias que vêm de talentos: cada Iniciado em Magia (com a lista e o atributo escolhidos) e as magias de
@@ -619,17 +644,18 @@
     for (const n of d.speciesCantrips) list.push({ s: spellByName(n), src: 'espécie' });
     for (const fs of featSpellSources(d)) for (const id of fs.ids) list.push({ s: spellById(id), src: fs.src });
     for (const x of c.extraSpells) list.push({ s: spellById(x.id), src: 'extra:' + x.uid, extra: x });
+    for (const x of d.classSpells || []) list.push({ s: spellById(x.id), src: x.src, cls: x });
     const seen = new Set();
     return list
       .filter((x) => x.s && !seen.has(x.s.id + x.src) && seen.add(x.s.id + x.src))
       .sort((a, b) => a.s.level - b.s.level || a.s.name.localeCompare(b.s.name));
   }
-  const srcLabel = (x) => (x.extra ? x.extra.source || 'outra fonte' : x.src === 'subclasse' ? 'sempre preparada' : x.src);
+  const srcLabel = (x) => (x.extra ? x.extra.source || 'outra fonte' : x.src === 'subclasse' ? 'sempre preparada' : x.sp && classFreeLeft(CH.classSpells(c).find((y) => y.id === x.sp.id && y.src === x.src)) === 0 ? x.src + ', usada' : x.src);
 
   function spellAbilityFor(d, src) {
     const ex = extraOf(src);
     if (ex) return ex.ability || 'car';
-    if ((src === 'classe' || src === 'subclasse') && d.spellcasting) return d.spellcasting.ability;
+    if ((src === 'classe' || src === 'subclasse' || (d.classSpells || []).some((x) => x.src === src)) && d.spellcasting) return d.spellcasting.ability;
     const fs = featSpellSources(d).find((x) => x.src === src);
     if (fs) return fs.ab;
     return ['int', 'sab', 'car'].sort((a, b) => d.mods[b] - d.mods[a])[0];
@@ -660,12 +686,28 @@
     return sc.slots.map((n, i) => ({ level: i + 1, left: n - (c.state.slotsUsed[i + 1] || 0) }));
   }
 
+  /**
+   * Bônus fixos no dano de magia que vêm de características:
+   * Conjuração Poderosa (Golpes Abençoados do Clérigo, Fúria Elemental do Druida): + mod. de Sabedoria no dano dos truques da classe;
+   * Afinidade Elemental (Feitiçaria Dracônica 6): "ao conjurar uma magia que cause dano do tipo associado [...] pode adicionar seu modificador de Carisma a uma jogada de dano dessa magia".
+   */
+  function spellDamageBonus(d, s, src, info) {
+    if (info.heal || !info.damageType) return { potent: 0, affinity: 0, bonus: 0 };
+    const ab = spellAbilityFor(d, src);
+    const potent = d.potentCantrips && s.level === 0 && src === 'classe' && d.mods[ab] ? d.mods[ab] : 0;
+    const fold = (x) => String(x || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+    const affinity = (d.classResist || []).some((t) => fold(t) === fold(info.damageType)) && d.mods.car ? d.mods.car : 0;
+    return { potent, affinity, bonus: potent + affinity };
+  }
+  const withBonus = (expr, b) => (b ? expr + (b > 0 ? '+' : '') + b : expr);
+
   function runSpellEffect(d, s, src, slotLevel, event) {
     const info = AUTO.analyze(s);
     const ab = spellAbilityFor(d, src);
     const atkBonus = d.mods[ab] + d.pb;
     const dc = 8 + d.pb + d.mods[ab];
-    const expr = AUTO.effectExpr(s, info, c.level, slotLevel || s.level, d.mods[ab]);
+    const { potent, affinity, bonus } = spellDamageBonus(d, s, src, info);
+    const expr = AUTO.effectExpr(s, info, c.level, slotLevel || s.level, d.mods[ab]) + (bonus ? (bonus > 0 ? '+' : '') + bonus : '');
     const title = s.name + (slotLevel && slotLevel > s.level ? ` (${slotLevel}º círculo)` : '');
     // Adepto Elemental: "ignoram a Resistência a dano do tipo escolhido [...] pode tratar qualquer 1 em um dado de dano como um 2"
     const adept = !info.heal && info.damageType && CH.featInstances(c).some((fi) => fi.id === 'adepto-elemental' && String((c.featChoices[fi.key] || {}).damage || '').toLowerCase() === String(info.damageType).toLowerCase());
@@ -680,7 +722,7 @@
           min: adept ? 2 : 0,
           kind: info.heal ? 'cura' : 'dano',
           type: info.damageType,
-          notes: (adept ? ['Adepto Elemental: 1 conta como 2; ignora Resistência a dano ' + info.damageType] : []).concat(info.save ? ['Salvaguarda de ' + ABBR[info.save] + ' CD ' + dc + (/metade/.test(s.text.join(' ')) ? ' (metade em sucesso)' : '')] : []).concat(crit && !info.heal && d.devastating ? ['Golpe Devastador +' + d.devastating.bonus + ' (' + ABBR[d.devastating.ability] + ')'] : []),
+          notes: (adept ? ['Adepto Elemental: 1 conta como 2; ignora Resistência a dano ' + info.damageType] : []).concat(potent ? ['Conjuração Poderosa +' + potent] : []).concat(affinity ? ['Afinidade Elemental ' + (affinity > 0 ? '+' : '') + affinity + ' (Carisma)'] : []).concat(info.save ? ['Salvaguarda de ' + ABBR[info.save] + ' CD ' + dc + (/metade/.test(s.text.join(' ')) ? ' (metade em sucesso)' : '')] : []).concat(crit && !info.heal && d.devastating ? ['Golpe Devastador +' + d.devastating.bonus + ' (' + ABBR[d.devastating.ability] + ')'] : []),
           after: info.heal ? (total) => [{ label: 'Curar a mim', run: () => healSelf(CH.derive(c), total) }] : null,
         }),
     });
@@ -700,6 +742,11 @@
       if (!slot) return toast('Sem espaços de magia disponíveis.', 'err');
       if (slot.pact) st.pactUsed += 1;
       else st.slotsUsed[slot.level] = (st.slotsUsed[slot.level] || 0) + 1;
+    }
+    const cs = classSpellOf(CH.derive(c), s, src);
+    if (cs && classFreeLeft(cs) != null && !ritual) {
+      if (!classFreeLeft(cs)) return toast(`${s.name} (${src}) já foi usada até o próximo ${cs.free === 'curto' ? 'Descanso Curto ou Longo' : 'Descanso Longo'}.`, 'err');
+      st.classFree = { ...(st.classFree || {}), [cs.key]: 1 };
     }
     if (ex && ex.mode === 'usos' && !ritual) {
       if ((ex.used || 0) >= (ex.max || 1)) return toast(`Sem usos de ${s.name} até o próximo ${RECHARGE[ex.recharge] || 'descanso'}.`, 'err');
@@ -950,6 +997,7 @@
             <div class="bx bx--mini ${fx.speed !== d.speed ? 'is-fx' : ''}"><strong class="${fx.speed < d.speed ? 'bad' : ''}">${m2(fx.speed)} m</strong><small>Deslocamento</small>
               ${fx.speed !== d.speed ? html`<span class="muted">normal ${m2(d.speed)} m</span>` : ''}${fx.speedWhy.map((w) => html`<span class="fx-line">${w}</span>`)}
               ${d.climbSpeed ? html`<span class="mini-note">Escalada ${m2(fx.speed)} m</span>` : ''}
+              ${d.swimSpeed ? html`<span class="mini-note">Natação ${m2(fx.speed)} m</span>` : ''}
               ${d.darkvision ? html`<span class="mini-note">Visão no Escuro ${d.darkvision} m</span>` : ''}
               ${d.blindsight ? html`<span class="mini-note">Visão às Cegas ${d.blindsight} m</span>` : ''}</div>
             <div class="bx bx--mini">${field(d.size || '—', 'Tamanho')}</div>
@@ -970,6 +1018,7 @@
         ${trainingBox(d)}
       </div>
 
+      ${defensesBox(d)}
       ${conditionsBox(d, fx)}`;
   }
 
@@ -990,6 +1039,38 @@
         ${c.extraProfs.armor.length + c.extraProfs.weapons.length + c.extraProfs.tools.length + c.extraProfs.languages.length ? html`<p class="muted small"><span class="prof-extra">Destacadas</span>: aprendidas depois, adicionadas na ficha.</p>` : ''}`,
       'bx--train',
       html`<button class="btn btn--sm" type="button" data-act="profs" title="Algo que o personagem aprendeu depois: treino, um NPC, um talento, um item">Editar</button>`
+    );
+  }
+
+  /**
+   * Resistências e Imunidades (22/12): não existem na ficha do livro; quadro antes de Condições.
+   * Mostra o que vale agora e, abaixo, cada fonte (espécie, classe, subclasse, talento), as condicionais com "Ativa"
+   * (a Fúria segue o botão de Fúria) e as de escolha com seletor.
+   */
+  function defensesBox(d) {
+    const df = d.defenses;
+    const st = c.state;
+    const join = (a) => a.join(', ');
+    const now = [df.resist.length ? html`<p><span class="rule-title">Resistência:</span> ${join(df.resist)}</p>` : '', df.immune.length ? html`<p><span class="rule-title">Imunidade:</span> ${join(df.immune)}</p>` : ''].filter(Boolean);
+    const row = (x) => {
+      const types = [x.resist.length ? 'Resistência a ' + join(x.resist) : '', x.immune.length ? 'Imunidade a ' + join(x.immune) : ''].filter(Boolean).join(' · ');
+      const picks = x.pick
+        ? Array.from({ length: x.pick.count }, (_, i) => html`<select data-def-pick="${x.id}" data-def-i="${i}" aria-label="${x.name}: tipo ${i + 1}"><option value="">Escolha…</option>${x.pick.options.map((t) => html`<option ${raw(x.pick.chosen[i] === t ? 'selected' : '')} ${raw(x.pick.chosen.includes(t) && x.pick.chosen[i] !== t ? 'disabled' : '')}>${t}</option>`)}</select>`).join(' ')
+        : '';
+      const toggle = x.when && !x.rage ? html`<label class="check def-on"><input type="checkbox" data-def-on="${x.id}" ${raw((st.defenseOn || {})[x.id] ? 'checked' : '')} /> Ativa</label>` : '';
+      return html`<li class="def-row ${x.active ? 'is-on' : 'is-off'}"><strong>${x.name}</strong> <small class="muted">${x.from}</small>
+        ${types ? html`<span>${types}</span>` : ''}${picks ? html`<span class="def-pick">${raw(picks)}</span>` : ''}
+        ${x.when ? html`<small class="muted">${x.when}${x.rage ? ' (marque "Em Fúria" no quadro da classe)' : ''}</small>` : ''}${toggle}
+        ${x.pick && x.pick.note ? html`<small class="muted">${x.pick.note}</small>` : ''}${x.note ? html`<small class="muted">${x.note}</small>` : ''}</li>`;
+    };
+    return box(
+      'Resistências e Imunidades',
+      html`<div class="defs">${now.length ? now : html`<p class="muted">Nenhuma no momento.</p>`}
+        ${df.list.length ? html`<ul class="def-list">${df.list.map(row)}</ul>` : html`<p class="muted small">Sua espécie, classe e talentos não dão resistências.</p>`}
+        <p class="muted small">Resistência: o dano desse tipo é reduzido à metade (arredondado para baixo); várias resistências ao mesmo tipo contam como uma.</p></div>`,
+      'bx--defs',
+      null,
+      { summary: [join(df.resist), join(df.immune)].filter(Boolean).join(' · ') || 'nenhuma' }
     );
   }
 
@@ -1055,7 +1136,7 @@
           return html`<tr class="is-cantrip">
             <td><strong>${s.name}</strong> <small class="muted">truque</small></td>
             <td>${info.attack ? html`<strong>${fmt(k.attack)}</strong>` : info.save ? html`<strong>CD ${k.dc}</strong> <small class="muted">${ABBR[info.save].slice(0, 3)}</small>` : '—'}</td>
-            <td>${AUTO.effectExpr(s, info, c.level, 0, 0)} ${info.damageType || ''}</td>
+            <td>${withBonus(AUTO.effectExpr(s, info, c.level, 0, 0), spellDamageBonus(d, s, src, info).bonus)} ${info.damageType || ''}</td>
             <td class="atk-notes"><small class="muted">Alcance ${s.range}${src !== 'classe' ? ' · ' + srcLabel({ src, extra: extraOf(src) }) : ''}</small></td>
             <td class="no-print"><button class="btn btn--sm btn--primary" type="button" data-cast="${i}" title="Conjura o truque e rola">Usar</button></td></tr>`;
         })}
@@ -1108,7 +1189,7 @@
         ? html`<div class="row-between"><h3>Opções de Classe</h3><button class="btn btn--sm no-print" type="button" data-act="choices-options">Gerenciar</button></div>
           ${classOpts.map(([title, items]) => html`<h4>${title}</h4><div class="two-col">${items.map((it) => html`<details class="acc" data-key="opt-${it.id}"><summary>${it.name}${it.cost ? html`<span class="acc__level">${it.cost}</span>` : ''}</summary><div class="acc__body prose">${it.prerequisite ? html`<p class="muted">Pré-requisito: ${it.prerequisite}</p>` : ''}${paragraphs(it.text)}</div></details>`)}</div>`)}`
         : ''}
-      <div class="two-col">${d.features.map((f) => html`<details class="acc" data-key="ft-${f.source}-${f.name}"><summary>${f.name}<span class="acc__level">${f.source} · ${f.level}</span></summary><div class="acc__body prose">${W.DND_DOM.linkCreatures(paragraphs(f.text, f.tables), { base: 'compendio.html', blank: true })}${featureCreatures(f, d, c.level)}</div></details>`)}</div>
+      <div class="two-col">${d.features.map((f) => html`<details class="acc" data-key="ft-${f.source}-${f.name}"><summary>${f.name}<span class="acc__level">${f.source} · ${f.level}</span></summary><div class="acc__body prose">${featureChoiceNote(f)}${W.DND_DOM.linkCreatures(paragraphs(f.text, f.tables), { base: 'compendio.html', blank: true })}${featureCreatures(f, d, c.level)}</div></details>`)}</div>
       <div class="row-between"><h3>Habilidades adicionais</h3><button class="btn btn--sm no-print" type="button" data-act="feature-add" title="Habilidade ganha fora da progressão: bênção, item, treino, algo concedido por um NPC">Adicionar</button></div>
       ${c.customFeatures.length
         ? html`<div class="two-col">${c.customFeatures.map((f) => html`<details class="acc" data-key="cf-${f.uid}"><summary>${f.name}<span class="acc__level">${f.source || 'adicional'}${Number(f.max) > 0 ? ' · ' + (f.max - (f.used || 0)) + '/' + f.max : ''}</span></summary><div class="acc__body prose">${paragraphs(String(f.text || '').split(/\n+/))}${Number(f.max) > 0 ? html`<p class="muted">${f.max} uso(s), recupera em ${RECHARGE[f.recharge || '']}. O contador fica no alto deste quadro.</p>` : ''}<p class="no-print"><button class="btn btn--sm" type="button" data-feature-edit="${f.uid}">Editar</button></p></div></details>`)}</div>`
@@ -1154,7 +1235,7 @@
       <div class="acc__body prose"><p>${p.text}</p>${p.roll || p.armor || p.cost
         ? html`<p class="no-print"><button class="btn btn--sm btn--primary" type="button" data-gd-use="${a.def.id}:${p.id}" ${raw(p.cost && left < p.cost ? 'disabled' : '')}>${p.cost ? 'Usar (' + p.cost + ' Energia)' : 'Rolar'}</button></p>`
         : ''}</div></details>`;
-    const body = html`<p class="small"><strong>Estágio ${a.stage.name}</strong> (a partir do nível ${a.stage.level}): ${a.stage.text}${a.next ? html` <span class="muted">Próximo estágio: ${a.next.name}, no nível ${a.next.level}.</span>` : ''}</p>
+    const body = html`${a.def.image ? W.DND_DOM.artImage(a.def.image, a.def.name, 'art-fig--sheet') : ''}<p class="small"><strong>Estágio ${a.stage.name}</strong> (a partir do nível ${a.stage.level}): ${a.stage.text}${a.next ? html` <span class="muted">Próximo estágio: ${a.next.name}, no nível ${a.next.level}.</span>` : ''}</p>
       <p class="small">Energia <strong>${left}/${res ? res.max : 0}</strong> · CD ${artDc(d, a)}${a.blindsight ? ' · Visão às Cegas ' + a.blindsight + ' m' : ''}${a.bonus ? ' · Arma +' + a.bonus : ''}</p>
       ${a.stances.length ? html`<div class="gd-row no-print"><span class="small muted">${a.def.stanceLabel || 'Postura'} (Ação Bônus):</span>
         <div class="seg" role="group" aria-label="${(a.def.stanceLabel || 'Postura') + ' ' + (a.def.energy.label || '').replace(/^Energia /, '')}">${[{ id: '', name: 'Nenhuma' }, ...a.stances].map((x) => html`<button type="button" class="seg__btn ${(st.stance || '') === x.id ? 'is-on' : ''}" aria-pressed="${(st.stance || '') === x.id}" data-gd-stance="${x.id}" title="${x.text || 'Sem postura'}">${x.name.replace(/^(Postura|Fase) (d[ao] )?/, '')}</button>`)}</div></div>` : ''}
@@ -1267,7 +1348,7 @@
         ${box('Aparência', det('appearance', 'Aparência', 4), 'bx--plain')}
         ${box('História e Personalidade', html`${det('backstory', 'História', 4)}${det('personality', 'Traços')}${det('ideals', 'Ideais', 2)}${det('bonds', 'Vínculos', 2)}${det('flaws', 'Defeitos', 2)}
           <div class="bx bx--mini align">${field(ALIGN[c.alignment] || '—', 'Alinhamento')}</div>`, 'bx--story')}
-        ${box('Idiomas', html`<p>${profList(['Comum', ...c.languages, ...c.extraProfs.languages.filter((l) => !c.languages.includes(l))].map((l) => [l, l]), c.extraProfs.languages)}</p>`, 'bx--langs', html`<button class="btn btn--sm" type="button" data-act="profs" title="Idioma aprendido depois">Editar</button>`)}
+        ${box('Idiomas', html`<p>${profList([...new Set(['Comum', ...c.languages, ...(d.classLanguages || []), ...c.extraProfs.languages])].map((l) => [l, l]), c.extraProfs.languages)}</p>`, 'bx--langs', html`<button class="btn btn--sm" type="button" data-act="profs" title="Idioma aprendido depois">Editar</button>`)}
         ${box(
           'Equipamento',
           html`${inventoryBox(d)}
@@ -1339,11 +1420,11 @@
         : ''}
       ${spells.map(({ s, src, extra }, i) => {
         const info = AUTO.analyze(s);
-        const tags = [info.attack ? 'ataque' : '', info.save ? 'salv. ' + ABBR[info.save].slice(0, 3) : '', info.damage ? AUTO.effectExpr(s, info, c.level, s.level, 0) + ' ' + (info.damageType || '') : '', info.heal ? 'cura ' + info.heal : ''].filter(Boolean).join(' · ');
+        const tags = [info.attack ? 'ataque' : '', info.save ? 'salv. ' + ABBR[info.save].slice(0, 3) : '', info.damage ? withBonus(AUTO.effectExpr(s, info, c.level, s.level, 0), spellDamageBonus(d, s, src, info).bonus) + ' ' + (info.damageType || '') : '', info.heal ? 'cura ' + info.heal : ''].filter(Boolean).join(' · ');
         const usesTxt = extra && extra.mode === 'usos' ? `${(extra.max || 1) - (extra.used || 0)}/${extra.max || 1} usos` : extra && extra.mode === 'livre' ? 'à vontade' : '';
         return html`<details class="acc spell-acc sp-row" data-key="sp-${s.id}-${src}"><summary>
           <span class="sp-lv">${s.level ? s.level + 'º' : 'Truque'}</span>
-          <span class="spell-name">${s.name}${src !== 'classe' ? html` <small class="muted">(${srcLabel({ src, extra })})</small>` : ''}${s.custom ? html` <small class="chip">própria</small>` : s._edited ? html` <small class="chip" title="Alterada nesta ficha">editada</small>` : ''}</span>
+          <span class="spell-name">${s.name}${src !== 'classe' ? html` <small class="muted">(${srcLabel({ src, extra, sp: s })})</small>` : ''}${s.custom ? html` <small class="chip">própria</small>` : s._edited ? html` <small class="chip" title="Alterada nesta ficha">editada</small>` : ''}</span>
           <span class="sp-time">${s.castingTime}</span>
           <span class="sp-range">${s.range}</span>
           ${crm(s)}
@@ -1499,9 +1580,9 @@
         ${m.type === 'choices' && !m.sections && !pend.length ? html`<p class="ok">Nenhuma escolha pendente. Você pode revisar as escolhas abaixo.</p>` : ''}
         ${list.length ? CHO.sections(c, list) : html`<p class="ok">Nada a escolher neste nível. ✦</p>`}
         <div class="btn-row dialog-actions">
-          <span class="muted">${pend.length ? pend.length + ' pendência(s)' : 'Tudo resolvido ✦'}</span>
+          ${pend.length ? html`<span class="bad small">Falta: ${CHO.pendingMessages(c).join(' · ')}</span>` : html`<span class="muted">Tudo resolvido ✦</span>`}
           ${m.type === 'levelup' ? html`<button class="btn btn--ghost" type="button" data-dlg="level-undo">Desfazer subida</button>` : ''}
-          <button class="btn btn--primary" type="button" data-dlg="close">Concluir</button>
+          <button class="btn btn--primary" type="button" data-dlg="choices-done">Concluir</button>
         </div>`;
     } else if (m.type === 'prepare') {
       const sc = d.spellcasting;
@@ -1514,7 +1595,8 @@
       const slots = availableSlots(d).filter((x) => x.level >= s.level);
       const usable = slots.filter((x) => x.left > 0);
       const slotted = needsSlot(m.src);
-      const canGo = m.ritual || !slotted || usable.some((x) => x.level === m.level);
+      const cs = classSpellOf(d, s, m.src);
+      const canGo = m.ritual || (!slotted && !(cs && classFreeLeft(cs) === 0)) || (slotted && usable.some((x) => x.level === m.level));
       body = html`<h2>Conjurar ${s.name}</h2>
         <p class="muted">${s.level}º círculo · ${s.castingTime} · ${s.range} · ${s.duration}${s.concentration ? ' · Concentração' : ''}</p>
         ${s.higherLevels ? html`<p><span class="rule-title">Círculo Superior.</span> ${s.higherLevels}</p>` : ''}
@@ -1522,7 +1604,9 @@
         ${slotted
           ? html`<h4>Espaço de magia</h4><div class="opt-row">${slots.map((x) => html`<label class="opt ${m.level === x.level ? 'is-selected' : ''} ${x.left ? '' : 'is-blocked'}"><input type="radio" name="castlv" data-cast-level="${x.level}" ${raw(m.level === x.level ? 'checked' : '')} ${raw(x.left ? '' : 'disabled')} /> ${x.level}º${x.pact ? ' (Pacto)' : ''} <small>· ${x.left} livre(s)</small></label>`)}</div>
             ${!usable.length ? html`<p class="bad">Sem espaços disponíveis.</p>` : ''}`
-          : html`<p class="muted">Magia de ${m.src}: normalmente uma vez por Descanso Longo sem gastar espaço.</p>`}
+          : cs
+            ? html`<p class="${classFreeLeft(cs) === 0 ? 'bad' : 'muted'}">${m.src}: ${cs.free === 'sempre' ? 'sem gastar espaço, no círculo mais baixo (para um círculo maior, conjure pela magia preparada gastando espaço).' : 'uma vez sem gastar espaço, de novo depois de um ' + (cs.free === 'curto' ? 'Descanso Curto ou Longo' : 'Descanso Longo') + '.' + (classFreeLeft(cs) === 0 ? ' Já usada.' : '')}</p>`
+            : html`<p class="muted">Magia de ${m.src}: normalmente uma vez por Descanso Longo sem gastar espaço.</p>`}
         ${s.creature ? (() => {
           const vs = summonHp(s, m.level);
           return html`<label class="check"><input type="checkbox" data-cast-track ${raw(m.track !== false ? 'checked' : '')} /> Acompanhar os PV da criatura em Companheiros e Criaturas</label>
@@ -1772,7 +1856,7 @@
     const out = [];
     if (c.level >= 3) out.push('subclasse');
     const core = W.DND_CLASS_CORE[c.classId];
-    if (core && (core.choices || []).some((ch) => ch.level <= c.level)) out.push('classChoices');
+    if (core && CH.classChoiceList(c).length) out.push('classChoices');
     if (d.levelSlots.length) out.push('asi');
     for (const k of ['masteries', 'invocations', 'metamagic', 'maneuvers']) if (d.options[k]) out.push(k);
     const fis = CH.featInstances(c);
@@ -1959,6 +2043,14 @@
     const act = t.dataset.dlg;
     if (!act) return;
     if (act === 'close') return el.close();
+    if (act === 'choices-done') {
+      // Concluir com algo faltando: fecha, mas avisa o que falta (antes fechava calado e o aviso de pendência continuava)
+      const left = CHO.pendingMessages(c);
+      el.close();
+      if (left.length) toast('Ainda falta: ' + left.join(' · ') + '. Use "Resolver agora" quando quiser terminar.', 'err');
+      else toast('Escolhas concluídas.', 'ok');
+      return;
+    }
     if (act === 'smite-go') {
       const st = c.state;
       const free = m.level === 'free';
@@ -2480,6 +2572,7 @@
         }
         for (const f of c.customFeatures) if (f.recharge === 'curto') f.used = 0;
         for (const x of c.extraSpells) if (x.recharge === 'curto') x.used = 0;
+        for (const x of d.classSpells || []) if (x.free === 'curto' && st.classFree) delete st.classFree[x.key];
         st.raging = false;
         toast('Descanso Curto: Magia de Pacto e recursos de Descanso Curto restaurados. Use "Gastar e curar" nos Dados de Vida.', 'ok');
         break;
@@ -2496,6 +2589,8 @@
         st.concentration = null;
         st.wildShape = null;
         st.freeSmiteUsed = false;
+        st.classFree = {};
+        st.defenseOn = {};
         st.parry = false;
         if (st.grandark) st.grandark = { stance: '', armor: false };
         for (const f of c.customFeatures) if (f.recharge) f.used = 0;
@@ -2602,6 +2697,12 @@
     } else if (ds.pact !== undefined) {
       const i = Number(ds.pact);
       st.pactUsed = t.checked ? i + 1 : i;
+    } else if (ds.defOn) {
+      st.defenseOn = { ...(st.defenseOn || {}), [ds.defOn]: t.checked };
+    } else if (ds.defPick) {
+      const arr = [...((st.defensePick || {})[ds.defPick] || [])];
+      arr[Number(ds.defI)] = t.value;
+      st.defensePick = { ...(st.defensePick || {}), [ds.defPick]: arr };
     } else if (ds.cond) {
       const set = new Set(st.conditions);
       if (t.checked) set.add(ds.cond);

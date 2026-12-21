@@ -550,7 +550,11 @@
   "level": 3,
   "classId": "ladino",
   "subclassId": "assassino",
-  "classChoices": {},
+  "classChoices": {
+   "giria-do-ladrao": [
+    "Infernal"
+   ]
+  },
   "backgroundId": "criminoso",
   "speciesId": "tiferino",
   "speciesChoices": {
@@ -821,7 +825,7 @@
    "",
    ""
   ],
-  "exampleRev": "a1399027d744"
+  "exampleRev": "ad4f399a6b91"
  },
  {
   "id": "gc-ronan",
@@ -1089,7 +1093,11 @@
   "level": 3,
   "classId": "mago",
   "subclassId": "evocador",
-  "classChoices": {},
+  "classChoices": {
+   "academico": [
+    "arcanismo"
+   ]
+  },
   "backgroundId": "sabio",
   "speciesId": "humano",
   "speciesChoices": {
@@ -1350,7 +1358,7 @@
    "",
    ""
   ],
-  "exampleRev": "2fe92b6e997a"
+  "exampleRev": "0de64828e0fa"
  },
  {
   "id": "gc-elesis",
@@ -1362,7 +1370,11 @@
   "level": 3,
   "classId": "barbaro",
   "subclassId": "trilha-do-berserker",
-  "classChoices": {},
+  "classChoices": {
+   "conhecimento-primordial": [
+    "lidar-com-animais"
+   ]
+  },
   "backgroundId": "guarda",
   "speciesId": "humano",
   "speciesChoices": {
@@ -1629,7 +1641,7 @@
    "",
    ""
   ],
-  "exampleRev": "ba066778de2e"
+  "exampleRev": "c39f3a99921b"
  },
  {
   "id": "gc-jin",
@@ -2694,7 +2706,11 @@
   "classId": "guerreiro",
   "subclassId": "mestre-da-batalha",
   "classChoices": {
-   "estilo-de-luta": "duelismo"
+   "estilo-de-luta": "duelismo",
+   "estudioso-da-guerra": [
+    "persuasao"
+   ],
+   "estudioso-da-guerra-ferramenta": "Ferramentas de Cartógrafo"
   },
   "backgroundId": "soldado",
   "speciesId": "humano",
@@ -3003,7 +3019,7 @@
    "",
    ""
   ],
-  "exampleRev": "ef53713ad6e4"
+  "exampleRev": "5be78a9d6c0d"
  },
  {
   "id": "gc-amy",
@@ -3533,7 +3549,11 @@
   "classId": "guerreiro",
   "subclassId": "mestre-da-batalha",
   "classChoices": {
-   "estilo-de-luta": "combate-com-armas-grandes"
+   "estilo-de-luta": "combate-com-armas-grandes",
+   "estudioso-da-guerra": [
+    "atletismo"
+   ],
+   "estudioso-da-guerra-ferramenta": "Ferramentas de Ferreiro"
   },
   "backgroundId": "andarilho",
   "speciesId": "asmodiano",
@@ -3828,7 +3848,7 @@
    "",
    ""
   ],
-  "exampleRev": "abdc9f76c65e"
+  "exampleRev": "2d89b92d52de"
  },
  {
   "id": "gc-lire",
@@ -3841,7 +3861,12 @@
   "classId": "guardiao",
   "subclassId": "cacador",
   "classChoices": {
-   "estilo-de-luta": "arquearia"
+   "estilo-de-luta": "arquearia",
+   "explorador-habil-idiomas": [
+    "Halfling",
+    "Primordial"
+   ],
+   "presa-do-cacador": "assassino-de-colossos"
   },
   "backgroundId": "fazendeiro",
   "speciesId": "elfo",
@@ -4128,7 +4153,7 @@
    "",
    ""
   ],
-  "exampleRev": "42ee0fc6ee62"
+  "exampleRev": "6a2b58b23a18"
  },
  {
   "id": "gc-ryan",

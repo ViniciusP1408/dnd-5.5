@@ -363,7 +363,42 @@
     return new URLSearchParams(root.location ? root.location.search : '').get(name);
   }
 
+  /**
+   * Imagem que pode não existir (arte das armas homebrew em images/armas/): tenta .webp, .png e .jpg nessa ordem;
+   * o quadro só aparece depois que uma delas abre (sem caixa vazia piscando); se nenhuma abrir, continua escondido.
+   */
+  const ART_EXTS = ['webp', 'png', 'jpg'];
+  function artImage(base, alt, cls) {
+    return html`<figure class="art-fig ${cls || ''}"><img src="${base}.${ART_EXTS[0]}" data-art="${base}" data-art-i="0" alt="${alt}" /></figure>`;
+  }
+  if (typeof document !== 'undefined')
+    document.addEventListener(
+      'load',
+      (e) => {
+        const img = e.target;
+        if (img && img.tagName === 'IMG' && img.dataset && img.dataset.art) img.closest('.art-fig').classList.add('is-loaded');
+      },
+      true
+    );
+  if (typeof document !== 'undefined')
+    document.addEventListener(
+      'error',
+      (e) => {
+        const img = e.target;
+        if (!img || img.tagName !== 'IMG' || !img.dataset || !img.dataset.art) return;
+        const i = Number(img.dataset.artI) + 1;
+        if (i < ART_EXTS.length) {
+          img.dataset.artI = String(i);
+          img.src = img.dataset.art + '.' + ART_EXTS[i];
+        } else {
+          const f = img.closest('.art-fig');
+          if (f) f.hidden = true;
+        }
+      },
+      true
+    );
+
   initTheme();
 
-  root.DND_DOM = { esc, html, raw, $, $$, slug, fold, paragraphs, linkCreatures, sidebarSplit, isSidebar, icon, bookTable, bookFigure, creatureBlock, download, pickFile, toast, initTheme, toggleTheme, mountHeader, qs, scrollSnapshot, setHTML };
+  root.DND_DOM = { artImage, esc, html, raw, $, $$, slug, fold, paragraphs, linkCreatures, sidebarSplit, isSidebar, icon, bookTable, bookFigure, creatureBlock, download, pickFile, toast, initTheme, toggleTheme, mountHeader, qs, scrollSnapshot, setHTML };
 })(typeof window !== 'undefined' ? window : globalThis);

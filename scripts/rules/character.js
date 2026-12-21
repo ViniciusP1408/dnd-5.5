@@ -187,20 +187,139 @@
     return { ok: !reasons.length, reasons };
   }
 
-  function chosenOptions(c) {
-    // efeitos das escolhas de classe (Ordem Divina, Ordem Primal)
+  /**
+   * Escolhas de classe e da subclasse atual até o nível do personagem (Ordem Divina, Estilo de Luta, Estilo de Luta
+   * Adicional do Campeão, Presa do Caçador...). Definidas em class-core.js (choices e subclassChoices).
+   */
+  function classChoiceList(c) {
     const { classCore } = deps();
     const cc = classCore[c.classId];
-    const effects = { armor: [], weapons: [], cantrips: 0 };
-    if (!cc || !cc.choices) return effects;
-    for (const ch of cc.choices) {
-      if (!ch.options || ch.level > c.level) continue;
+    if (!cc) return [];
+    const sub = (cc.subclassChoices && cc.subclassChoices[c.subclassId]) || [];
+    return [...(cc.choices || []), ...sub].filter((ch) => ch.level <= c.level);
+  }
+  /** Valores escolhidos de um tipo (skills, expertise, languages): listas guardadas em c.classChoices[id]. */
+  function classPicks(c, kind) {
+    return classChoiceList(c)
+      .filter((ch) => ch[kind])
+      .flatMap((ch) => (Array.isArray(c.classChoices[ch.id]) ? c.classChoices[ch.id] : []));
+  }
+  /** Talentos vindos de escolhas de classe (Estilo de Luta, Estilo de Luta Adicional). */
+  function classFeats(c) {
+    return classChoiceList(c)
+      .filter((ch) => ch.feat && c.classChoices[ch.id])
+      .map((ch) => ({ id: c.classChoices[ch.id], from: ch.label }));
+  }
+  /**
+   * Magias escolhidas por características (Arcana Mística, Descobertas Mágicas, Maestria de Magias, Assinatura Mágica):
+   * { id, src (nome da característica), free ('longo' | 'curto' | 'sempre' | null = gasta espaço), key (contador de usos) }.
+   */
+  function classSpells(c) {
+    return classChoiceList(c)
+      .filter((ch) => ch.spells && Array.isArray(c.classChoices[ch.id]))
+      .flatMap((ch) => c.classChoices[ch.id].map((id) => ({ id, src: ch.spells.src, free: ch.spells.free || null, key: ch.id + ':' + id })));
+  }
+  /**
+   * Resistências e Imunidades (quadro da ficha, 22/12: "faça também um quadro de resistências na ficha").
+   * Fontes conferidas no Livro do Jogador; homebrew: Asmodiano. Cada entrada:
+   * { id, from, name, level, resist: [tipos], immune: [condições], when (texto) | 'raging', pick: { count, options, note } }.
+   * Ativas: sem "when" e sem escolha pendente; "raging" segue a Fúria da ficha; as outras são ligadas no quadro (state.defenseOn).
+   */
+  const DAMAGE_TYPES = ['Ácido', 'Contundente', 'Cortante', 'Elétrico', 'Energético', 'Gélido', 'Ígneo', 'Necrótico', 'Perfurante', 'Psíquico', 'Radiante', 'Trovejante', 'Venenoso'];
+  const BCP = ['Contundente', 'Cortante', 'Perfurante'];
+  const allBut = (...ex) => DAMAGE_TYPES.filter((t) => !ex.includes(t));
+  const DEFENSES = {
+    species: {
+      aasimar: [{ name: 'Resistência Celestial', resist: ['Necrótico', 'Radiante'] }],
+      anao: [{ name: 'Resistência a Toxinas', resist: ['Venenoso'] }],
+      asmodiano: [{ name: 'Resistência de Elyos', resist: ['Necrótico'] }],
+      draconato: [{ name: 'Resistência a Dano', resist: (c) => [(speciesOption(c, 'heranca') || { cols: [] }).cols[0]].filter(Boolean) }],
+      tiferino: [{ name: 'Legado Ínfero', resist: (c) => [{ abissal: 'Venenoso', ctonico: 'Necrótico', infernal: 'Ígneo' }[c.speciesChoices.legado]].filter(Boolean) }],
+    },
+    class: {
+      barbaro: [{ id: 'furia', level: 1, name: 'Fúria', resist: BCP, when: 'raging' }],
+      monge: [{ id: 'defesa-superior', level: 18, name: 'Defesa Superior', resist: allBut('Energético'), when: 'Gastando 3 Pontos de Foco, por 1 minuto' }],
+      paladino: [{ id: 'aura-de-coragem', level: 10, name: 'Aura de Coragem', immune: ['Amedrontado'], note: 'Você e aliados na sua Aura de Proteção.' }],
+    },
+    sub: {
+      'trilha-do-berserker': [{ id: 'furia-irracional', level: 6, name: 'Fúria Irracional', immune: ['Amedrontado', 'Enfeitiçado'], when: 'raging' }],
+      'trilha-do-coracao-selvagem': [{ id: 'furia-urso', level: 3, name: 'Fúria dos Selvagens: Urso', resist: allBut('Energético', 'Necrótico', 'Psíquico', 'Radiante'), when: 'Em Fúria, escolhendo o Urso' }],
+      'trilha-do-fanatico': [{ id: 'furia-dos-deuses', level: 14, name: 'Fúria dos Deuses', resist: ['Necrótico', 'Psíquico', 'Radiante'], when: 'Na forma divina, por 1 minuto' }],
+      'patrono-arquifada': [{ id: 'defesas-sedutoras', level: 10, name: 'Defesas Sedutoras', immune: ['Enfeitiçado'] }],
+      'patrono-celestial': [{ id: 'alma-radiante', level: 6, name: 'Alma Radiante', resist: ['Radiante'] }],
+      'patrono-grande-antigo': [{ id: 'escudo-mental', level: 10, name: 'Escudo Mental', resist: ['Psíquico'] }],
+      'patrono-infero': [{ id: 'resistencia-infera', level: 10, name: 'Resistência Ínfera', pick: { count: 1, options: allBut('Energético'), note: 'Troca ao terminar um Descanso Curto ou Longo.' } }],
+      'dominio-da-guerra': [{ id: 'avatar-da-guerra', level: 17, name: 'Avatar da Guerra', resist: BCP }],
+      'circulo-da-terra': [{ id: 'protecao-natural', level: 10, name: 'Proteção Natural', immune: ['Envenenado'], resist: (c) => [{ Árido: 'Ígneo', Polar: 'Gélido', Temperado: 'Elétrico', Tropical: 'Venenoso' }[(c.state || {}).landTerrain]].filter(Boolean), note: 'O tipo segue o terreno escolhido em Magias de Círculo.' }],
+      'circulo-das-estrelas': [{ id: 'repleto-de-estrelas', level: 14, name: 'Repleto de Estrelas', resist: BCP, when: 'Em Forma Estrelada' }],
+      'circulo-do-mar': [{ id: 'filho-da-tempestade', level: 10, name: 'Filho da Tempestade', resist: ['Elétrico', 'Gélido', 'Trovejante'], when: 'Com a Ira do Mar ativa' }],
+      'feiticaria-aberrante': [{ id: 'defesas-psiquicas', level: 6, name: 'Defesas Psíquicas', resist: ['Psíquico'] }],
+      'feiticaria-draconica': [{ id: 'afinidade-elemental', level: 6, name: 'Afinidade Elemental', resist: (c) => effectsResist(c) }],
+      cacador: [{ id: 'defesa-do-cacador-superior', level: 15, name: 'Defesa do Caçador Superior', resist: ['o tipo do dano sofrido'], when: 'Reação ao sofrer dano, até o fim do turno' }],
+      'combatente-psiquico': [{ id: 'resguardo-mental', level: 10, name: 'Resguardo Mental', resist: ['Psíquico'] }],
+      abjurador: [{ id: 'resistencia-a-magia', level: 14, name: 'Resistência à Magia', resist: ['dano de magias'] }],
+      'combatente-dos-elementos': [{ id: 'apice-elemental', level: 17, name: 'Ápice Elemental', when: 'Com a Sintonia Elemental ativa', pick: { count: 1, options: ['Ácido', 'Elétrico', 'Gélido', 'Ígneo', 'Trovejante'], note: 'Pode trocar no início de cada turno.' } }],
+      'juramento-da-devocao': [{ id: 'aura-de-devocao', level: 7, name: 'Aura de Devoção', immune: ['Enfeitiçado'], note: 'Você e aliados na sua Aura de Proteção.' }],
+      'juramento-dos-ancioes': [{ id: 'aura-de-resistencia', level: 7, name: 'Aura de Resistência', resist: ['Necrótico', 'Psíquico', 'Radiante'], note: 'Você e aliados na sua Aura de Proteção.' }],
+    },
+    feat: {
+      'dadiva-da-resistencia-a-energia': { id: 'dadiva-da-resistencia-a-energia', name: 'Dádiva da Resistência à Energia', pick: { count: 2, options: ['Ácido', 'Elétrico', 'Gélido', 'Ígneo', 'Necrótico', 'Psíquico', 'Radiante', 'Trovejante', 'Venenoso'], note: 'Troca ao terminar um Descanso Longo.' } },
+      'dadiva-do-espirito-da-noite': { id: 'dadiva-do-espirito-da-noite', name: 'Dádiva do Espírito da Noite', resist: allBut('Psíquico', 'Radiante'), when: 'Em Meia-luz ou Escuridão' },
+    },
+  };
+  function effectsResist(c) {
+    return classChoiceList(c).flatMap((ch) => {
+      const o = ch.options && ch.options.find((x) => x.id === c.classChoices[ch.id]);
+      return o && o.effects && o.effects.resist ? [o.effects.resist] : [];
+    });
+  }
+  /** Lista do quadro de Resistências: cada fonte com os tipos, se está ativa agora e a escolha (quando há). */
+  function defenses(c) {
+    const st = c.state || {};
+    const out = [];
+    const add = (e, from) => {
+      const id = e.id || 'esp-' + c.speciesId;
+      const val = (x) => (typeof x === 'function' ? x(c) : x || []);
+      const picked = e.pick ? ((st.defensePick || {})[id] || []).filter((t) => e.pick.options.includes(t)).slice(0, e.pick.count) : [];
+      const resist = [...val(e.resist), ...picked];
+      const cond = e.when === 'raging' ? !!st.raging && c.classId === 'barbaro' : !!e.when;
+      const on = e.when === 'raging' ? !!st.raging : e.when ? !!(st.defenseOn || {})[id] : true;
+      out.push({ id, from, name: e.name, resist, immune: e.immune || [], when: e.when === 'raging' ? 'Em Fúria' : e.when || null, rage: e.when === 'raging', active: on && (resist.length || (e.immune || []).length) > 0, pick: e.pick ? { ...e.pick, chosen: picked } : null, note: e.note || null, conditional: cond || !!e.when });
+    };
+    const sp = (byId(deps().species, c.speciesId) || {}).name;
+    for (const e of DEFENSES.species[c.speciesId] || []) add(e, sp || 'Espécie');
+    const cls = byId(deps().classes, c.classId);
+    for (const e of DEFENSES.class[c.classId] || []) if (e.level <= c.level) add(e, cls ? cls.name : 'Classe');
+    const sub = cls && cls.subclasses.find((s) => s.id === c.subclassId);
+    if (sub) for (const e of DEFENSES.sub[sub.id] || []) if (e.level <= c.level) add(e, sub.name);
+    for (const id of new Set(allFeatIds(c))) if (DEFENSES.feat[id]) add(DEFENSES.feat[id], 'Talento');
+    const summary = (key) => [...new Set(out.filter((x) => x.active).flatMap((x) => x[key]))];
+    return { list: out, resist: summary('resist'), immune: summary('immune') };
+  }
+  /** Idiomas de classe: os escolhidos e os fixos (Gíria de Ladrão). */
+  function classLanguages(c) {
+    const fixed = classChoiceList(c).map((ch) => ch.fixedLanguage).filter(Boolean);
+    return [...new Set([...fixed, ...classPicks(c, 'languages')])];
+  }
+
+  function chosenOptions(c) {
+    // efeitos das escolhas de classe e subclasse (Ordem Divina, Ordem Primal, Aspecto dos Selvagens...)
+    const effects = { armor: [], weapons: [], cantrips: 0, darkvision: 0, climb: false, swim: false, resist: [], tools: [], strikes: [], potentCantrips: false };
+    for (const ch of classChoiceList(c)) {
+      if (!ch.options) continue;
       const opt = ch.options.find((o) => o.id === c.classChoices[ch.id]);
-      if (opt && opt.effects) {
-        effects.armor.push(...(opt.effects.armor || []));
-        effects.weapons.push(...(opt.effects.weapons || []));
-        effects.cantrips += opt.effects.cantrips || 0;
-      }
+      const e = opt && opt.effects;
+      if (!e) continue;
+      effects.armor.push(...(e.armor || []));
+      effects.weapons.push(...(e.weapons || []));
+      effects.cantrips += e.cantrips || 0;
+      effects.darkvision += e.darkvision || 0;
+      if (e.climb) effects.climb = true;
+      if (e.swim) effects.swim = true;
+      if (e.resist) effects.resist.push(e.resist);
+      if (e.tool) effects.tools.push(e.tool);
+      if (e.strike) effects.strikes.push(e.strike);
+      if (e.potentCantrips) effects.potentCantrips = true;
     }
     return effects;
   }
@@ -322,7 +441,7 @@
   function featPicks(c) {
     const { backgrounds } = deps();
     const bg = byId(backgrounds, c.backgroundId);
-    const ids = [bg ? featIdFromName(bg.feat) : null, c.originFeats[1] || null, c.classChoices['estilo-de-luta'] || null];
+    const ids = [bg ? featIdFromName(bg.feat) : null, c.originFeats[1] || null, ...classFeats(c).map((f) => f.id)];
     for (const slot of levelSlots(c)) {
       const ch = c.levelChoices[slot.level];
       if (ch && ch.featId) ids.push(ch.featId);
@@ -344,7 +463,7 @@
       raw.push({ id: featIdFromName(bg.feat), from: 'Antecedente', fixed: fixed ? fixed[1] : null });
     }
     if (c.originFeats[1]) raw.push({ id: c.originFeats[1], from: 'Versátil' });
-    if (c.classChoices['estilo-de-luta']) raw.push({ id: c.classChoices['estilo-de-luta'], from: 'Estilo de Luta' });
+    for (const f of classFeats(c)) raw.push(f);
     for (const slot of levelSlots(c)) {
       const ch = c.levelChoices[slot.level];
       if (ch && ch.featId) raw.push({ id: ch.featId, from: 'Nível ' + slot.level, level: slot.level });
@@ -415,7 +534,7 @@
   function allFeatIds(c) {
     const { backgrounds } = deps();
     const bg = byId(backgrounds, c.backgroundId);
-    const ids = [bg ? featIdFromName(bg.feat) : null, c.originFeats[1] || null, c.classChoices['estilo-de-luta'] || null];
+    const ids = [bg ? featIdFromName(bg.feat) : null, c.originFeats[1] || null, ...classFeats(c).map((f) => f.id)];
     for (const slot of levelSlots(c)) {
       const ch = c.levelChoices[slot.level];
       if (ch && ch.featId) ids.push(ch.featId);
@@ -439,6 +558,7 @@
     if (bg) bg.skills.forEach((s) => nameToId[s] && set.add(nameToId[s]));
     c.classSkills.forEach((s) => set.add(s));
     c.extraSkills.forEach((s) => set.add(s));
+    classPicks(c, 'skills').forEach((s) => set.add(s));
     ((c.extraProfs && c.extraProfs.skills) || []).forEach((s) => set.add(s));
     const sense = speciesOption(c, 'sentidos');
     if (sense && sense.skill) set.add(sense.skill);
@@ -660,7 +780,7 @@
     });
 
     const profSkills = skillProficiencies(c);
-    const featExp = featSkills(c).exp;
+    const featExp = [...featSkills(c).exp, ...classPicks(c, 'expertise')];
     const skills = core.SKILLS.map((s) => {
       const prof = profSkills.has(s.id);
       const exp = prof && (c.expertise.includes(s.id) || c.extraProfs.expertise.includes(s.id) || featExp.includes(s.id));
@@ -716,8 +836,10 @@
     const load = inv ? inv.load(c, scores.for, c.speciesChoices.tamanho === 'pequeno' ? 'Pequeno' : 'Médio') : null;
     let darkvision = spc.darkvision || 0;
     if (lineage && lineage.darkvision) darkvision = lineage.darkvision;
+    darkvision += effects.darkvision; // Aspecto dos Selvagens (Coruja): 18 m, ou +18 m
 
-    const climbSpeed = featIds.includes('atleta') ? speed : 0; // Atleta: Deslocamento de Escalada igual ao Deslocamento
+    const climbSpeed = featIds.includes('atleta') || effects.climb ? speed : 0; // Atleta, Pantera: Escalada igual ao Deslocamento
+    const swimSpeed = effects.swim ? speed : 0; // Salmão: Natação igual ao Deslocamento
     const arts = artifacts(c);
     const blindsight = Math.max(featIds.some((id) => id === 'luta-as-cegas' || id === 'sorrateiro') ? 3 : 0, ...arts.map((a) => a.blindsight || 0));
     let initiative = mods.des + (featIds.includes('alerta') ? pb : 0);
@@ -765,7 +887,7 @@
       ? Object.fromEntries(Object.entries(cc.progression).map(([k, arr]) => [k, arr[c.level - 1]]).filter(([, v]) => v != null))
       : {};
 
-    const toolProfs = [...new Set([...(cc ? cc.tools : []), ...(bg ? [bg.tool] : []), ...c.extraProfs.tools])];
+    const toolProfs = [...new Set([...(cc ? cc.tools : []), ...(bg ? [bg.tool] : []), ...effects.tools, ...c.extraProfs.tools])];
 
     // arma que desperta e serve de foco (Arme, Mari, Amy...): o bônus do estágio soma na CD e no ataque de magia
     const focusBonus = Math.max(0, ...arts.filter((a) => a.def.focus).map((a) => a.bonus));
@@ -794,7 +916,14 @@
       initiative,
       speed,
       climbSpeed,
+      swimSpeed,
       darkvision,
+      classResist: effects.resist,
+      classStrikes: effects.strikes,
+      potentCantrips: effects.potentCantrips,
+      classLanguages: classLanguages(c),
+      classSpells: classSpells(c),
+      defenses: defenses(c),
       blindsight,
       featIds,
       featAuto: featAuto(featIds),
@@ -836,8 +965,10 @@
     const cc = d.classCore[c.classId];
     if (!c.classId) issues.push({ step: 'classe', msg: 'Escolha uma classe.' });
     if (c.classId && c.level >= 3 && !c.subclassId) issues.push({ step: 'classe', msg: 'Escolha uma subclasse (nível 3+).' });
-    if (cc && cc.choices) {
-      for (const ch of cc.choices) if (ch.level <= c.level && !c.classChoices[ch.id]) issues.push({ step: 'classe', msg: `Escolha: ${ch.label}.` });
+    for (const ch of classChoiceList(c)) {
+      const v = c.classChoices[ch.id];
+      const n = (ch.skills || ch.expertise || ch.languages || ch.spells || {}).count;
+      if (n ? !Array.isArray(v) || v.length < n : !v) issues.push({ step: 'classe', msg: `Escolha: ${ch.label}.` });
     }
     if (!c.backgroundId) issues.push({ step: 'origem', msg: 'Escolha um antecedente.' });
     if (!c.speciesId) issues.push({ step: 'origem', msg: 'Escolha uma espécie.' });
@@ -896,7 +1027,7 @@
     return issues;
   }
 
-  const api = { artifacts, featInstances, initiateList, featSkills, INITIATE_LISTS, ELEMENTAL_TYPES, KEEN_MIND_SKILLS, FEAT_FIXED_SPELL, FEAT_SPELL_SCHOOLS, subclassSpells, wildShape, bookCreatures, creatureCR, CAPSTONES, SCHEMA_VERSION, expertiseCount, extraSkillCount, allFeatIds, featPicks, levelSlots, featAsiOptions, featPrereq, classOptions, spellcastingDef, weaponProficient, blank, normalize, derive, validate, finalScores, featIdFromName, spellSlots, features, uid };
+  const api = { defenses, DAMAGE_TYPES, classSpells, classChoiceList, classPicks, classLanguages, artifacts, featInstances, initiateList, featSkills, INITIATE_LISTS, ELEMENTAL_TYPES, KEEN_MIND_SKILLS, FEAT_FIXED_SPELL, FEAT_SPELL_SCHOOLS, subclassSpells, wildShape, bookCreatures, creatureCR, CAPSTONES, SCHEMA_VERSION, expertiseCount, extraSkillCount, allFeatIds, featPicks, levelSlots, featAsiOptions, featPrereq, classOptions, spellcastingDef, weaponProficient, blank, normalize, derive, validate, finalScores, featIdFromName, spellSlots, features, uid };
   root.DND_CHARACTER = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -971,3 +971,14 @@ body:has(.roll-dock) .site-footer { padding-bottom: 5rem; }
 @media print {
   .bx__arrow, .bx__sum { display: none; }
 }
+
+/* Resistências e Imunidades (22/12) */
+.defs { display: grid; gap: 0.4rem; }
+.defs p { margin: 0; }
+.def-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.35rem; }
+.def-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 0.5rem; padding: 0.3rem 0.5rem; border: 1px solid var(--line); border-radius: 6px; }
+.def-row.is-on { border-color: var(--accent); }
+.def-row.is-off { opacity: 0.75; }
+.def-row select { width: auto; padding: 0.1rem 0.3rem; }
+.def-pick { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
+.def-on { margin-left: auto; }
