@@ -248,6 +248,7 @@
     }
     const m = resolveMode(o.event, adv, dis);
     const r = DICE.d20(o.bonus, m);
+    r.mode = m;
     const parts = (o.parts || []).filter(([, v]) => v);
     if (adv.length && m === 'vantagem') notes.push('Vantagem: ' + adv.join(', '));
     if (dis.length && m === 'desvantagem') notes.push('Desvantagem: ' + dis.join(', '));

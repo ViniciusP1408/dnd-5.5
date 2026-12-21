@@ -173,7 +173,7 @@ const SPECS = [
     classSkills: ['atletismo', 'persuasao'], extraSkills: ['medicina'], extraFeat: 'curandeiro',
     classChoices: { 'estilo-de-luta': 'defensivo' }, weaponMasteries: ['espada-longa', 'azagaia'],
     featChoices: { 'iniciado-em-magia': { list: 'Clérigo', cantrips: ['orientacao', 'chama-sagrada'], spell: ['santuario'] } },
-    spells: ['bencao', 'escudo-da-fe', 'curar-ferimentos', 'heroismo'],
+    spells: ['bencao', 'comando', 'curar-ferimentos', 'heroismo'], // Escudo da Fé vem sempre preparada pelo Juramento da Devoção
     languages: ['Celestial', 'Anão'], alignment: 'LB',
     details: {
       appearance: 'Pequena, armadura branca e dourada e um escudo quase do tamanho dela.',
@@ -248,7 +248,7 @@ const SPECS = [
     invocations: ['pacto-da-lamina', 'explosao-agonizante', 'visao-diabolica'],
     cantrips: ['raio-mistico', 'talho-mental'],
     spells: ['bracos-de-hadar', 'armadura-de-agathys', 'passo-nebuloso', 'espinho-mental'],
-    extraItems: [{ ref: 'arma:espada-grande', name: 'Grandark', notes: 'Espada mágica sapiente; arma do Pacto da Lâmina (ataca com Carisma).', attack: { ability: 'car', prof: 'sim' } }],
+    extraItems: [{ ref: 'arma:espada-grande', name: 'Grandark', notes: 'Espada mágica sapiente; arma do Pacto da Lâmina.', pact: true }],
     languages: ['Abissal', 'Élfico'], alignment: 'N',
     details: {
       appearance: 'Cabelo verde-claro preso, orelhas pontudas, uma venda sobre os olhos e uma espada enorme que ele arrasta pelo chão.',
@@ -286,7 +286,7 @@ const SPECS = [
     classSkills: ['lidar-com-animais', 'natureza'], classChoices: { 'ordem-primal': 'guardiao' },
     featChoices: { 'iniciado-em-magia': { list: 'Druida', cantrips: ['orientacao', 'bordao-mistico'], spell: ['bom-fruto'] } },
     cantrips: ['chicote-de-espinhos', 'arte-druidica'],
-    spells: ['curar-ferimentos', 'emaranhar', 'falar-com-animais', 'amizade-animal', 'pele-casca', 'passo-sem-rastro'],
+    spells: ['palavra-curativa', 'emaranhar', 'nevoa-obscurecente', 'amizade-animal', 'pele-casca', 'passo-sem-rastro'], // Curar Ferimentos (Círculo da Lua) e Falar com Animais (Idioma Druídico) vêm sempre preparadas
     languages: ['Élfico', 'Silvestre'], alignment: 'NB',
     details: {
       appearance: 'Elfo de cabelo laranja espetado, faixa verde na testa, roupa de folhas e um machado de lâmina dupla.',

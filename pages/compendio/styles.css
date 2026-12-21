@@ -184,6 +184,10 @@ table.mini {
   font-size: 0.9rem;
   margin-bottom: 1rem;
 }
+/* tabela de escolha da espécie (Linhagem, Legado, Herança) rola dentro da caixa no celular */
+.table-wrap > table.mini {
+  margin-bottom: 0;
+}
 .chips--col {
   flex-direction: column;
   align-items: flex-start;

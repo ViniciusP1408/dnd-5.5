@@ -87,7 +87,7 @@
     if (!c.state.resources || typeof c.state.resources !== 'object') c.state.resources = {};
     if (!Array.isArray(c.state.rollLog)) c.state.rollLog = [];
     if (!Array.isArray(c.state.conditions)) c.state.conditions = [];
-    for (const k of ['classSkills', 'extraSkills', 'expertise', 'languages', 'originFeats', 'cantrips', 'spells', 'weaponMasteries', 'invocations', 'metamagic', 'maneuvers', 'spellbook', 'items', 'customFeatures', 'extraSpells', 'customAttacks', 'customSpells']) if (!Array.isArray(c[k])) c[k] = [];
+    for (const k of ['classSkills', 'extraSkills', 'expertise', 'languages', 'originFeats', 'cantrips', 'spells', 'weaponMasteries', 'invocations', 'metamagic', 'maneuvers', 'spellbook', 'items', 'customFeatures', 'extraSpells', 'customAttacks', 'customSpells', 'wildShapes', 'companions']) if (!Array.isArray(c[k])) c[k] = [];
     if (!c.spellEdits || typeof c.spellEdits !== 'object' || Array.isArray(c.spellEdits)) c.spellEdits = {};
     // proficiências aprendidas depois (treino, NPC, item): somam-se às da classe, espécie e antecedente
     const xp = c.extraProfs && typeof c.extraProfs === 'object' && !Array.isArray(c.extraProfs) ? c.extraProfs : {};
@@ -213,6 +213,85 @@
     return ch ? ch.options.find((o) => o.id === c.speciesChoices[choiceId]) || null : null;
   }
 
+  /**
+   * Magias sempre preparadas da subclasse (Domínios, Juramentos, Patronos, Círculos, Feitiçarias, Guardião), lidas das
+   * tabelas do livro ("Magias de Domínio da Luz" etc.). Não contam no limite de magias preparadas. Círculo da Terra: a
+   * tabela do terreno escolhido no último Descanso Longo (c.state.landTerrain). O livro chama de "Mãos Ardentes" na
+   * tabela do Domínio da Luz a magia Mãos Flamejantes.
+   */
+  const SPELL_ALIAS = { 'maos ardentes': 'maos flamejantes' };
+  const LAND = ['Árido', 'Polar', 'Temperado', 'Tropical'];
+  /** Magias que a própria classe deixa sempre preparadas ("Você sempre tem a magia X preparada"): [nível, id, característica]. */
+  const CLASS_ALWAYS = {
+    druida: [[1, 'falar-com-animais', 'Idioma Druídico']],
+    guardiao: [[1, 'marca-do-predador', 'Inimigo Favorito']],
+    paladino: [[2, 'destruicao-divina', 'Destruição do Paladino'], [5, 'convocar-montaria', 'Montaria Fiel']],
+  };
+  function subclassSpells(c) {
+    const r = subclassTableSpells(c);
+    const extra = (CLASS_ALWAYS[c.classId] || []).filter(([lvl, id]) => lvl <= c.level && !r.spells.some((x) => x.id === id));
+    if (!extra.length) return r;
+    const names = [...new Set(extra.map((x) => x[2]))];
+    return { ...r, spells: [...extra.map(([lvl, id, from]) => ({ id, from: lvl, feature: from })), ...r.spells], feature: [...names, r.feature].filter(Boolean).join(', ') };
+  }
+  function subclassTableSpells(c) {
+    const { classes, spells } = deps();
+    const cls = byId(classes, c.classId);
+    const sub = cls && cls.subclasses.find((s) => s.id === c.subclassId);
+    if (!sub) return { spells: [], feature: null, land: null };
+    const norm = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+    const byName = new Map(spells.map((s) => [norm(s.name), s]));
+    const out = [];
+    let feature = null;
+    const land = sub.id === 'circulo-da-terra' ? (LAND.includes((c.state || {}).landTerrain) ? c.state.landTerrain : null) : undefined;
+    for (const f of sub.features || []) {
+      if (f.level > c.level || !/Magia/.test(f.name)) continue;
+      for (const t of f.tables || []) {
+        if (!/Magia/.test((t.head || [])[1] || '')) continue;
+        if (land !== undefined && t.title !== 'Terreno ' + land) continue;
+        feature = f.name;
+        for (const [lvl, names] of t.rows) {
+          if (Number(lvl) > c.level) continue;
+          for (const n of names.split(', ')) {
+            const s = byName.get(SPELL_ALIAS[norm(n)] || norm(n));
+            if (s && !out.some((x) => x.id === s.id)) out.push({ id: s.id, from: Number(lvl) });
+          }
+        }
+      }
+    }
+    return { spells: out, feature, land: land === undefined ? null : { options: LAND, chosen: land } };
+  }
+
+  /** Criaturas do Apêndice B (capítulo estatisticas-de-criaturas do catálogo de regras). */
+  function bookCreatures() {
+    const r = root.DND_RULES;
+    const chs = Array.isArray(r) ? r : (r && r.chapters) || [];
+    const ch = chs.find((x) => x.id === 'estatisticas-de-criaturas');
+    return ch ? (ch.sections || []).filter((s) => s.creature).map((s) => s.creature) : [];
+  }
+  /** Nível de Desafio de um bloco de estatísticas ("1/4 (XP 50; BP +2)" → 0.25). */
+  function creatureCR(cr) {
+    const l = (cr.lines || []).find((x) => x[0] === 'ND');
+    const m = l && String(l[1]).match(/^(\d+)(?:\/(\d+))?/);
+    return m ? Number(m[1]) / (m[2] ? Number(m[2]) : 1) : null;
+  }
+
+  /**
+   * Forma Selvagem (Druida nível 2+): tabela Formas de Feras do livro (formas conhecidas, ND máximo, voo a partir do
+   * nível 8) e, no Círculo da Lua (nível 3+), ND máximo = nível ÷ 3, PV temporários = 3 × nível e CA 13 + Sabedoria.
+   */
+  function wildShape(c) {
+    if (c.classId !== 'druida' || c.level < 2) return null;
+    const L = c.level;
+    const moon = c.subclassId === 'circulo-da-lua' && L >= 3;
+    const known = L >= 8 ? 8 : L >= 4 ? 6 : 4;
+    const baseCR = L >= 8 ? 1 : L >= 4 ? 0.5 : 0.25;
+    const maxCR = moon ? Math.max(baseCR, Math.floor(L / 3)) : baseCR;
+    const fly = L >= 8;
+    const beasts = bookCreatures().filter((x) => /^Fera/.test(x.type) && creatureCR(x) != null && creatureCR(x) <= maxCR && (fly || !/Voo/.test(x.speed)));
+    return { known, maxCR, fly, moon, tempHp: moon ? 3 * L : L, beasts, chosen: c.wildShapes.filter((n) => beasts.some((b) => b.name === n)).slice(0, known) };
+  }
+
   /** O que cada talento já faz sozinho na ficha (mostrado no talento, na Página 1). */
   const FEAT_AUTO = {
     alerta: 'Bônus de Proficiência somado à Iniciativa.',
@@ -251,6 +330,87 @@
     return ids.filter(Boolean);
   }
 
+  /**
+   * Cada talento adquirido, com a chave das escolhas internas dele em c.featChoices: a 1ª vez usa o id
+   * ('iniciado-em-magia'), as seguintes 'id#2', 'id#3' (talentos Repetíveis). O do antecedente traz a lista fixa
+   * entre parênteses ("Iniciado em Magia (Clérigo)").
+   */
+  function featInstances(c) {
+    const { backgrounds } = deps();
+    const bg = byId(backgrounds, c.backgroundId);
+    const raw = [];
+    if (bg && featIdFromName(bg.feat)) {
+      const fixed = String(bg.feat).match(/\(([^)]+)\)\s*$/);
+      raw.push({ id: featIdFromName(bg.feat), from: 'Antecedente', fixed: fixed ? fixed[1] : null });
+    }
+    if (c.originFeats[1]) raw.push({ id: c.originFeats[1], from: 'Versátil' });
+    if (c.classChoices['estilo-de-luta']) raw.push({ id: c.classChoices['estilo-de-luta'], from: 'Estilo de Luta' });
+    for (const slot of levelSlots(c)) {
+      const ch = c.levelChoices[slot.level];
+      if (ch && ch.featId) raw.push({ id: ch.featId, from: 'Nível ' + slot.level, level: slot.level });
+    }
+    const n = {};
+    return raw.map((x) => {
+      n[x.id] = (n[x.id] || 0) + 1;
+      return { ...x, n: n[x.id], key: n[x.id] === 1 ? x.id : x.id + '#' + n[x.id] };
+    });
+  }
+  /** Listas do Iniciado em Magia e o atributo padrão de cada uma (o jogador pode trocar entre Int, Sab e Car). */
+  const INITIATE_LISTS = { Clérigo: 'sab', Druida: 'sab', Mago: 'int' };
+  const ELEMENTAL_TYPES = ['Ácido', 'Elétrico', 'Gélido', 'Ígneo', 'Trovejante'];
+  const KEEN_MIND_SKILLS = ['arcanismo', 'historia', 'investigacao', 'natureza', 'religiao'];
+  /** Magia fixa de cada talento (Tocado Por Fadas, Tocado Pelas Sombras, Telepático, Telecinético). */
+  const FEAT_FIXED_SPELL = { 'tocado-por-fadas': 'passo-nebuloso', 'tocado-pelas-sombras': 'invisibilidade', telepatico: 'detectar-pensamentos', telecinetico: 'maos-magicas' };
+  const FEAT_SPELL_SCHOOLS = { 'tocado-por-fadas': ['Adivinhação', 'Encantamento'], 'tocado-pelas-sombras': ['Ilusão', 'Necromancia'] };
+  /** Lista de um Iniciado em Magia: a fixa do antecedente ou a escolhida (padrão: Mago). */
+  function initiateList(c, fi) {
+    if (fi.fixed && INITIATE_LISTS[fi.fixed]) return fi.fixed;
+    const ch = c.featChoices[fi.key] || {};
+    return INITIATE_LISTS[ch.list] ? ch.list : null;
+  }
+  /** Perícias que os talentos dão: proficiência e Especialização (Especialista em Perícia, Mente Aguçada). */
+  function featSkills(c) {
+    const base = skillProficiencies(c, true);
+    const prof = [];
+    const exp = [];
+    for (const fi of featInstances(c)) {
+      const ch = c.featChoices[fi.key] || {};
+      if (fi.id === 'especialista-em-pericia') {
+        if (ch.skill) prof.push(ch.skill);
+        if (ch.expertise) exp.push(ch.expertise);
+      }
+      // "Se não tiver proficiência na perícia escolhida, você a adquire; se já for proficiente, adquire Especialização."
+      if (fi.id === 'mente-agucada' && ch.skill) (base.has(ch.skill) || prof.includes(ch.skill) ? exp : prof).push(ch.skill);
+    }
+    return { prof, exp };
+  }
+  /** Escolhas de talento que faltam (mensagens da validação). */
+  function featChoiceIssues(c) {
+    const { feats, spells } = deps();
+    const out = [];
+    const lists = [];
+    for (const fi of featInstances(c)) {
+      const f = byId(feats, fi.id);
+      const ch = c.featChoices[fi.key] || {};
+      const name = 'Talento ' + (f ? f.name : fi.id) + (fi.n > 1 ? ' (' + fi.n + 'ª vez)' : '');
+      if (fi.id === 'especialista-em-pericia' && (!ch.skill || !ch.expertise)) out.push({ step: 'opcoes', msg: name + ': escolha a perícia e a Especialização.' });
+      if (fi.id === 'mente-agucada' && !KEEN_MIND_SKILLS.includes(ch.skill)) out.push({ step: 'opcoes', msg: name + ': escolha a perícia do Conhecimento Vasto.' });
+      if (FEAT_SPELL_SCHOOLS[fi.id] && !(ch.spell && byId(spells, ch.spell))) out.push({ step: 'opcoes', msg: name + ': escolha a magia de 1º círculo.' });
+      if (fi.id === 'adepto-elemental') {
+        if (!ELEMENTAL_TYPES.includes(ch.damage)) out.push({ step: 'opcoes', msg: name + ': escolha o tipo de dano.' });
+        else if (featInstances(c).some((o) => o.id === fi.id && o.n < fi.n && (c.featChoices[o.key] || {}).damage === ch.damage)) out.push({ step: 'opcoes', msg: name + ': escolha um tipo de dano diferente das outras vezes.' });
+      }
+      if (fi.id === 'iniciado-em-magia') {
+        const list = initiateList(c, fi);
+        if (!list) out.push({ step: 'magias', msg: name + ': escolha a lista de magias.' });
+        else if (lists.includes(list)) out.push({ step: 'magias', msg: name + ': escolha uma lista diferente das outras vezes.' });
+        else if ((ch.cantrips || []).length !== 2 || (ch.spell || []).length !== 1) out.push({ step: 'magias', msg: name + ' (' + list + '): escolha 2 truques e 1 magia de 1º círculo.' });
+        if (list) lists.push(list);
+      }
+    }
+    return out;
+  }
+
   /** Talentos: o do antecedente (sempre derivado dele), o extra do Humano e o Estilo de Luta. */
   function allFeatIds(c) {
     const { backgrounds } = deps();
@@ -271,7 +431,7 @@
     return f ? f.id : null;
   }
 
-  function skillProficiencies(c) {
+  function skillProficiencies(c, noFeats) {
     const { backgrounds, core } = deps();
     const bg = byId(backgrounds, c.backgroundId);
     const set = new Set();
@@ -282,6 +442,7 @@
     ((c.extraProfs && c.extraProfs.skills) || []).forEach((s) => set.add(s));
     const sense = speciesOption(c, 'sentidos');
     if (sense && sense.skill) set.add(sense.skill);
+    if (!noFeats) featSkills(c).prof.forEach((s) => set.add(s));
     return set;
   }
 
@@ -486,9 +647,10 @@
     });
 
     const profSkills = skillProficiencies(c);
+    const featExp = featSkills(c).exp;
     const skills = core.SKILLS.map((s) => {
       const prof = profSkills.has(s.id);
-      const exp = prof && (c.expertise.includes(s.id) || c.extraProfs.expertise.includes(s.id));
+      const exp = prof && (c.expertise.includes(s.id) || c.extraProfs.expertise.includes(s.id) || featExp.includes(s.id));
       let bonus = mods[s.ability] + (exp ? pb * 2 : prof ? pb : 0);
       // Pau pra Toda Obra (Bardo nível 2): metade do BP em perícias sem proficiência
       if (!prof && c.classId === 'bardo' && c.level >= 2) bonus += Math.floor(pb / 2);
@@ -615,6 +777,9 @@
       blindsight,
       featIds,
       featAuto: featAuto(featIds),
+      subclassSpells: subclassSpells(c),
+      wildShape: wildShape(c),
+      wornArmor: wornArmor || null,
       size: (c.speciesChoices.tamanho || (spc.sizes || ['medio'])[0]) === 'pequeno' ? 'Pequeno' : 'Médio',
       armorTraining,
       weaponTraining,
@@ -704,11 +869,12 @@
     }
     const exN = expertiseCount(c);
     if (exN && c.expertise.length < exN) issues.push({ step: 'pericias', msg: `Escolha ${exN} perícias para Especialização.` });
+    issues.push(...featChoiceIssues(c));
     if (!c.name.trim()) issues.push({ step: 'detalhes', msg: 'Dê um nome ao personagem.' });
     return issues;
   }
 
-  const api = { CAPSTONES, SCHEMA_VERSION, expertiseCount, extraSkillCount, allFeatIds, featPicks, levelSlots, featAsiOptions, featPrereq, classOptions, spellcastingDef, weaponProficient, blank, normalize, derive, validate, finalScores, featIdFromName, spellSlots, features, uid };
+  const api = { featInstances, initiateList, featSkills, INITIATE_LISTS, ELEMENTAL_TYPES, KEEN_MIND_SKILLS, FEAT_FIXED_SPELL, FEAT_SPELL_SCHOOLS, subclassSpells, wildShape, bookCreatures, creatureCR, CAPSTONES, SCHEMA_VERSION, expertiseCount, extraSkillCount, allFeatIds, featPicks, levelSlots, featAsiOptions, featPrereq, classOptions, spellcastingDef, weaponProficient, blank, normalize, derive, validate, finalScores, featIdFromName, spellSlots, features, uid };
   root.DND_CHARACTER = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

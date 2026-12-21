@@ -253,3 +253,80 @@ test('Dano Garantido: o 1 no dado rola de novo', () => {
     globalThis.crypto.getRandomValues = orig;
   }
 });
+
+test('magias sempre preparadas da subclasse (tabelas do livro)', () => {
+  const lin = makeChar({ classId: 'clerigo', subclassId: 'dominio-da-luz', level: 5 });
+  const ids = CH.derive(lin).subclassSpells.spells.map((x) => x.id);
+  // tabela do Domínio da Luz: nível 3 e 5; "Mãos Ardentes" do livro é a magia Mãos Flamejantes
+  assert.deepEqual(ids, ['fogo-das-fadas', 'maos-flamejantes', 'raio-ardente', 'ver-o-invisivel', 'bola-de-fogo', 'luz-do-dia']);
+  assert.equal(CH.derive({ ...lin, level: 3 }).subclassSpells.spells.length, 4);
+  // Círculo da Terra: depende do terreno escolhido no Descanso Longo
+  const terra = makeChar({ classId: 'druida', subclassId: 'circulo-da-terra', level: 3 });
+  // Idioma Druídico: Falar com Animais sempre preparada, com ou sem terreno
+  assert.deepEqual(CH.derive(terra).subclassSpells.spells.map((x) => x.id), ['falar-com-animais']);
+  terra.state.landTerrain = 'Polar';
+  assert.deepEqual(CH.derive(terra).subclassSpells.spells.map((x) => x.id), ['falar-com-animais', 'nevoa-obscurecente', 'paralisar-pessoa', 'raio-de-gelo']);
+  // Destruição do Paladino (nível 2) e Montaria Fiel (nível 5)
+  const pal = (level) => CH.derive(makeChar({ classId: 'paladino', subclassId: level >= 3 ? 'juramento-da-devocao' : null, level })).subclassSpells.spells.map((x) => x.id);
+  assert.deepEqual(pal(1), []);
+  assert.ok(pal(2).includes('destruicao-divina') && !pal(2).includes('convocar-montaria'));
+  assert.ok(pal(5).includes('convocar-montaria'));
+  // subclasse sem tabela de magias
+  assert.equal(CH.derive(makeChar({ classId: 'guerreiro', subclassId: 'campeao', level: 3 })).subclassSpells.spells.length, 0);
+});
+
+test('Forma Selvagem: formas do Apêndice B pela tabela Formas de Feras e pelo Círculo da Lua', () => {
+  const druid = (subclassId, level) => CH.derive(makeChar({ classId: 'druida', subclassId, level })).wildShape;
+  assert.equal(CH.derive(makeChar({ classId: 'druida', level: 1 })).wildShape, null);
+  const t2 = druid(null, 2);
+  // livro: "quatro formas Animais [...] Nível de Desafio máximo de 1/4 e que não possuem um Deslocamento de Voo"
+  assert.equal(t2.known, 4);
+  assert.equal(t2.maxCR, 0.25);
+  assert.equal(t2.tempHp, 2);
+  assert.ok(t2.beasts.some((b) => b.name === 'Lobo'));
+  assert.ok(!t2.beasts.some((b) => /Voo/.test(b.speed)));
+  assert.ok(t2.beasts.every((b) => /^Fera/.test(b.type)));
+  // Círculo da Lua: ND = nível ÷ 3, PV temporários = 3 × nível
+  const lua = druid('circulo-da-lua', 3);
+  assert.equal(lua.maxCR, 1);
+  assert.equal(lua.tempHp, 9);
+  assert.ok(lua.beasts.some((b) => b.name === 'Urso Negro'));
+  // a partir do nível 8: formas com voo
+  assert.ok(druid('circulo-da-terra', 8).beasts.some((b) => /Voo/.test(b.speed)));
+  assert.equal(CH.creatureCR({ lines: [['ND', '1/4 (XP 50; BP +2)']] }), 0.25);
+});
+
+test('escolhas dentro dos talentos e Iniciado em Magia repetível', () => {
+  const msgs = (c) => CH.validate(c).map((i) => i.msg).join(' | ');
+  // Sábio dá Iniciado em Magia (Mago); no nível 4 o mesmo talento de novo, com outra lista; no 8, Mente Aguçada
+  const c = makeChar({ classId: 'guerreiro', subclassId: 'campeao', backgroundId: 'sabio', level: 8, levelChoices: { 4: { featId: 'iniciado-em-magia' }, 8: { featId: 'mente-agucada', asi: { int: 1 } } } });
+  const inst = CH.featInstances(c).filter((x) => x.id === 'iniciado-em-magia');
+  assert.deepEqual(inst.map((x) => x.key), ['iniciado-em-magia', 'iniciado-em-magia#2']);
+  assert.equal(CH.initiateList(c, inst[0]), 'Mago'); // lista fixa do antecedente
+  assert.match(msgs(c), /Iniciado em Magia \(2ª vez\): escolha a lista/);
+  assert.match(msgs(c), /Mente Aguçada: escolha a perícia/);
+  c.featChoices['iniciado-em-magia#2'] = { list: 'Mago', cantrips: [], spell: [] };
+  assert.match(msgs(c), /lista diferente/);
+  c.featChoices['iniciado-em-magia#2'] = { list: 'Druida', cantrips: ['orientacao', 'bordao-mistico'], spell: ['bom-fruto'] };
+  assert.doesNotMatch(msgs(c), /2ª vez/);
+  // Mente Aguçada: Arcanismo (já proficiente pelo Sábio) vira Especialização; Natureza vira proficiência
+  c.featChoices['mente-agucada'] = { skill: 'arcanismo' };
+  const arc = CH.derive(c).skills.find((s) => s.id === 'arcanismo');
+  assert.ok(arc.prof && arc.expertise);
+  c.featChoices['mente-agucada'] = { skill: 'natureza' };
+  const nat = CH.derive(c).skills.find((s) => s.id === 'natureza');
+  assert.ok(nat.prof && !nat.expertise);
+  // Especialista em Perícia: proficiência numa perícia e Especialização em outra
+  const e = makeChar({ classId: 'guerreiro', subclassId: 'campeao', backgroundId: 'soldado', level: 4, levelChoices: { 4: { featId: 'especialista-em-pericia', asi: { for: 1 } } } });
+  assert.match(msgs(e), /Especialista em Perícia: escolha a perícia e a Especialização/);
+  e.featChoices['especialista-em-pericia'] = { skill: 'furtividade', expertise: 'atletismo' };
+  const sk = (id) => CH.derive(e).skills.find((s) => s.id === id);
+  assert.ok(sk('furtividade').prof && !sk('furtividade').expertise);
+  assert.ok(sk('atletismo').expertise);
+  // Adepto Elemental duas vezes: tipos diferentes
+  const a = makeChar({ classId: 'mago', subclassId: 'evocador', backgroundId: 'sabio', level: 8, levelChoices: { 4: { featId: 'adepto-elemental', asi: { int: 1 } }, 8: { featId: 'adepto-elemental', asi: { int: 1 } } } });
+  a.featChoices = { ...a.featChoices, 'adepto-elemental': { damage: 'Ígneo' }, 'adepto-elemental#2': { damage: 'Ígneo' } };
+  assert.match(msgs(a), /tipo de dano diferente/);
+  a.featChoices['adepto-elemental#2'] = { damage: 'Gélido' };
+  assert.doesNotMatch(msgs(a), /Adepto/);
+});

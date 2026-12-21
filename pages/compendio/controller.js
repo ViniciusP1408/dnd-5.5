@@ -226,7 +226,7 @@
   }
   function featureAcc(f, idPrefix, open) {
     const id = idPrefix + 'f-' + f.level + '-' + W.DND_DOM.slug(f.name);
-    return html`<details class="acc" id="${id}" ${raw(open ? 'open' : '')}><summary>${f.name}<span class="acc__level">Nível ${f.level}</span></summary><div class="acc__body prose">${paragraphs(f.text, f.tables)}${(f.creatures || []).map((x) => creatureBlock(x))}</div></details>`;
+    return html`<details class="acc" id="${id}" ${raw(open ? 'open' : '')}><summary>${f.name}<span class="acc__level">Nível ${f.level}</span></summary><div class="acc__body prose">${W.DND_DOM.linkCreatures(paragraphs(f.text, f.tables))}${(f.creatures || []).map((x) => creatureBlock(x))}</div></details>`;
   }
   function optionGroups(groups) {
     return html`${(groups || []).map((g) => html`<h3>Opções de ${g.group} <small class="muted">(${g.items.length})</small></h3>
@@ -284,7 +284,7 @@
   // ---------- ESPÉCIES ----------
   function choiceTable(ch) {
     if (ch.table)
-      return html`<table class="mini"><thead><tr>${ch.table.map((h) => html`<th>${h}</th>`)}</tr></thead><tbody>${ch.options.map((o) => html`<tr><td><strong>${o.label}</strong></td>${(o.cols || []).map((c) => html`<td>${c}</td>`)}</tr>`)}</tbody></table>`;
+      return html`<div class="table-wrap"><table class="mini"><thead><tr>${ch.table.map((h) => html`<th>${h}</th>`)}</tr></thead><tbody>${ch.options.map((o) => html`<tr><td><strong>${o.label}</strong></td>${(o.cols || []).map((c) => html`<td>${c}</td>`)}</tr>`)}</tbody></table></div>`;
     return '';
   }
   function viewEspecies(item) {
@@ -353,7 +353,7 @@
         <dt>Componentes:</dt> <dd>${s.components}</dd>
         <dt>Duração:</dt> <dd>${s.duration}</dd>
       </dl>
-      <div class="prose">${paragraphs(s.text, s.tables)}
+      <div class="prose">${W.DND_DOM.linkCreatures(paragraphs(s.text, s.tables))}
         ${s.higherLevels ? html`<p><span class="rule-title">Usando um Espaço de Magia de Círculo Superior.</span> ${s.higherLevels}</p>` : ''}
         ${s.cantripUpgrade ? html`<p><span class="rule-title">Aprimoramento de Truque.</span> ${s.cantripUpgrade}</p>` : ''}
         ${creatureBlock(s.creature, { spell: s })}${s.creature ? '' : bookFigure(s.figure)}

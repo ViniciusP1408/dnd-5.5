@@ -101,6 +101,36 @@
       else out.push(html`<p>${p}</p>`);
     }
   }
+  /**
+   * Links para o Apêndice B: num texto que cita "apêndice B", a expressão e os nomes das criaturas de lá viram links
+   * para o bloco de estatísticas no Compêndio (Regras › Apêndice B). Textos que não citam o apêndice ficam iguais, para
+   * não ligar nomes que só coincidem (o Lobo da Fúria dos Selvagens, por exemplo). opts: { base: 'compendio.html', blank }.
+   */
+  let creatureIndex = null;
+  function linkCreatures(markup, opts) {
+    const s = Array.isArray(markup) ? markup.map(String).join('') : String(markup == null ? '' : markup);
+    if (!/ap[êe]ndice B/i.test(s)) return raw(s);
+    if (!creatureIndex) {
+      const rules = root.DND_RULES;
+      const chs = Array.isArray(rules) ? rules : (rules && rules.chapters) || [];
+      const ch = chs.find((c) => c.id === 'estatisticas-de-criaturas');
+      const list = ch ? ch.sections.filter((x) => x.creature).map((x) => [x.creature.name, x.id]) : [];
+      const names = list.map((x) => x[0]).sort((a, b) => b.length - a.length);
+      creatureIndex = { ids: Object.fromEntries(list), re: names.length ? new RegExp('(?<![\\p{L}])(' + names.map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}])', 'gu') : null };
+    }
+    const o = opts || {};
+    const attrs = o.blank ? ' target="_blank" rel="noopener"' : '';
+    const href = (id) => esc((o.base || '') + '#regras/estatisticas-de-criaturas' + (id ? '/' + id : ''));
+    // primeiro separa "apêndice B"; os nomes só são trocados no texto que sobra (nada é trocado duas vezes)
+    const names = (text) => (creatureIndex.re ? text.replace(creatureIndex.re, (n) => '<a class="creature-link" href="' + href(creatureIndex.ids[n]) + '"' + attrs + ' title="Bloco de estatísticas no Apêndice B">' + n + '</a>') : text);
+    const link = (text) =>
+      text
+        .split(/(ap[êe]ndice B)/gi)
+        .map((p, i) => (i % 2 ? '<a class="creature-link" href="' + href() + '"' + attrs + '>' + p + '</a>' : names(p)))
+        .join('');
+    return raw(s.replace(/(<a\b[^>]*>[\s\S]*?<\/a>)|(<[^>]+>)|([^<]+)/g, (m, a, tag, text) => a || tag || link(text)));
+  }
+
   /** Tabela do livro (ex.: Ações, Bugigangas, Presságios). Células curtas não quebram linha. */
   function bookTable(t) {
     const cell = (x, i) => {
@@ -335,5 +365,5 @@
 
   initTheme();
 
-  root.DND_DOM = { esc, html, raw, $, $$, slug, fold, paragraphs, sidebarSplit, isSidebar, icon, bookTable, bookFigure, creatureBlock, download, pickFile, toast, initTheme, toggleTheme, mountHeader, qs, scrollSnapshot, setHTML };
+  root.DND_DOM = { esc, html, raw, $, $$, slug, fold, paragraphs, linkCreatures, sidebarSplit, isSidebar, icon, bookTable, bookFigure, creatureBlock, download, pickFile, toast, initTheme, toggleTheme, mountHeader, qs, scrollSnapshot, setHTML };
 })(typeof window !== 'undefined' ? window : globalThis);

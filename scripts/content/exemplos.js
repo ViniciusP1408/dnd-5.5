@@ -264,6 +264,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -486,6 +488,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -748,6 +752,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -983,6 +989,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -1247,6 +1255,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -1505,6 +1515,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -1748,6 +1760,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -2002,6 +2016,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -2233,6 +2249,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -2443,7 +2461,7 @@
   "cantrips": [],
   "spells": [
    "bencao",
-   "escudo-da-fe",
+   "comando",
    "curar-ferimentos",
    "heroismo"
   ],
@@ -2497,6 +2515,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -2810,6 +2830,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -3055,6 +3077,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -3297,6 +3321,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -3489,12 +3515,9 @@
     "weight": 3,
     "equipped": true,
     "bonus": 0,
-    "notes": "Espada mágica sapiente; arma do Pacto da Lâmina (ataca com Carisma).",
+    "notes": "Espada mágica sapiente; arma do Pacto da Lâmina.",
     "source": "Exemplo",
-    "attack": {
-     "ability": "car",
-     "prof": "sim"
-    }
+    "pact": true
    }
   ],
   "itemsInit": true,
@@ -3578,6 +3601,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -3869,6 +3894,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],
@@ -4113,9 +4140,9 @@
    "arte-druidica"
   ],
   "spells": [
-   "curar-ferimentos",
+   "palavra-curativa",
    "emaranhar",
-   "falar-com-animais",
+   "nevoa-obscurecente",
    "amizade-animal",
    "pele-casca",
    "passo-sem-rastro"
@@ -4170,6 +4197,8 @@
   },
   "customAttacks": [],
   "customSpells": [],
+  "wildShapes": [],
+  "companions": [],
   "spellEdits": {},
   "extraProfs": {
    "armor": [],

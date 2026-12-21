@@ -120,10 +120,8 @@
         ${cats.map((cat) => html`<optgroup label="${FEAT_GROUP[cat]}">${feats.filter((f) => f.category === cat).map((f) => {
           const pr = CH.featPrereq(f, c, slot.level);
           const dup = taken.has(f.id) && !f.repeatable && f.id !== 'aumento-no-valor-de-atributo';
-          // Iniciado em Magia repetível (outra lista): a ficha ainda só guarda as magias de uma lista
-          const noSecond = f.id === 'iniciado-em-magia' && taken.has(f.id);
-          const dis = (!pr.ok || dup || noSecond) && f.id !== ch.featId;
-          return html`<option value="${f.id}" ${raw(f.id === ch.featId ? 'selected' : '')} ${raw(dis ? 'disabled' : '')}>${f.name}${f.repeatable ? ' *' : ''}${!pr.ok ? ' — requer ' + pr.reasons.join(', ') : dup ? ' — já escolhido' : noSecond ? ' — 2ª vez ainda não suportada na ficha' : ''}</option>`;
+          const dis = (!pr.ok || dup) && f.id !== ch.featId;
+          return html`<option value="${f.id}" ${raw(f.id === ch.featId ? 'selected' : '')} ${raw(dis ? 'disabled' : '')}>${f.name}${f.repeatable ? ' *' : ''}${!pr.ok ? ' — requer ' + pr.reasons.join(', ') : dup ? ' — já escolhido' : ''}</option>`;
         })}</optgroup>`)}
       </select>
       <small class="muted">Aumento no Valor de Atributo ou qualquer talento cujo pré-requisito você cumpra, inclusive de Origem. * pode ser escolhido mais de uma vez.</small>
@@ -183,8 +181,42 @@
       parts.push(optionList('Invocações Místicas', o.invocations, c.invocations, 'invocation', block, (it) => (it.prerequisite ? 'Pré-requisito: ' + it.prerequisite : 'Sem pré-requisito')));
     }
     if (want('metamagic') && o.metamagic) parts.push(optionList('Metamagia', o.metamagic, c.metamagic, 'metamagic', null, (it) => (it.cost ? 'Custo: ' + it.cost : '')));
+    if (want('featChoices')) {
+      const fc = featChoicesBlock(c, d);
+      if (fc) parts.push(fc);
+    }
     if (want('maneuvers') && o.maneuvers) parts.push(html`${optionList('Manobras', o.maneuvers, c.maneuvers, 'maneuver', null, null)}<p class="muted">Dados de Superioridade: ${o.maneuvers.dice}${o.maneuvers.die}.</p>`);
     return parts;
+  }
+
+  /** Escolhas dentro dos talentos: perícia (Especialista em Perícia, Mente Aguçada), magia (Tocado Por Fadas/Pelas Sombras), tipo de dano (Adepto Elemental). */
+  function featChoicesBlock(c, d) {
+    const SK = W.DND_CORE.SKILLS;
+    const items = CH.featInstances(c).filter((fi) => ['especialista-em-pericia', 'mente-agucada', 'adepto-elemental'].includes(fi.id) || CH.FEAT_SPELL_SCHOOLS[fi.id]);
+    if (!items.length) return '';
+    const sel = (fi, field, label, opts, val) => html`<label class="field field--inline"><span>${label}</span><select data-feat-choice="${fi.key}" data-field="${field}"><option value="">Escolha…</option>${opts.map((o) => html`<option value="${o.value}" ${raw(o.value === val ? 'selected' : '')} ${raw(o.disabled && o.value !== val ? 'disabled' : '')}>${o.label}</option>`)}</select></label>`;
+    const skill = (id) => d.skills.find((s) => s.id === id);
+    return html`<h3>Escolhas dos Talentos</h3>${items.map((fi) => {
+      const f = W.DND_FEATS.find((x) => x.id === fi.id);
+      const ch = c.featChoices[fi.key] || {};
+      let body = '';
+      if (fi.id === 'especialista-em-pericia') {
+        body = html`${sel(fi, 'skill', 'Proficiência em', SK.map((s) => ({ value: s.id, label: s.name + (skill(s.id).prof && s.id !== ch.skill ? ' (já tem)' : ''), disabled: skill(s.id).prof })), ch.skill)}
+          ${sel(fi, 'expertise', 'Especialização em', SK.filter((s) => skill(s.id).prof).map((s) => ({ value: s.id, label: s.name + (skill(s.id).expertise && s.id !== ch.expertise ? ' (já tem)' : ''), disabled: skill(s.id).expertise })), ch.expertise)}`;
+      } else if (fi.id === 'mente-agucada') {
+        const base = CH.derive({ ...c, featChoices: { ...c.featChoices, [fi.key]: {} } }).skills;
+        body = sel(fi, 'skill', 'Conhecimento Vasto', CH.KEEN_MIND_SKILLS.map((id) => ({ value: id, label: SK.find((s) => s.id === id).name + (base.find((s) => s.id === id).prof ? ' (já proficiente: Especialização)' : '') })), ch.skill);
+      } else if (fi.id === 'adepto-elemental') {
+        const used = CH.featInstances(c).filter((o) => o.id === fi.id && o.key !== fi.key).map((o) => (c.featChoices[o.key] || {}).damage);
+        body = sel(fi, 'damage', 'Domínio Elemental', CH.ELEMENTAL_TYPES.map((t) => ({ value: t, label: t + (used.includes(t) ? ' (já escolhido)' : ''), disabled: used.includes(t) })), ch.damage);
+      } else {
+        const schools = CH.FEAT_SPELL_SCHOOLS[fi.id];
+        const fixed = W.DND_SPELLS.find((s) => s.id === CH.FEAT_FIXED_SPELL[fi.id]);
+        body = html`${sel(fi, 'spell', 'Magia de 1º círculo', W.DND_SPELLS.filter((s) => s.level === 1 && schools.includes(s.school)).map((s) => ({ value: s.id, label: s.name + ' · ' + s.school })), ch.spell)}
+          <small class="muted">${schools.join(' ou ')}. Junto com ${fixed ? fixed.name : ''}, sempre preparadas.</small>`;
+      }
+      return html`<div class="level-choice"><h4>${f ? f.name : fi.id} <small class="muted">${fi.from}</small></h4>${body}</div>`;
+    })}`;
   }
 
   // ---------- magias ----------
@@ -205,7 +237,10 @@
     const want = (k) => !which || which.includes(k);
     const parts = [];
     if (sc) {
-      const list = W.DND_SPELLS.filter((s) => s.classes.includes(sc.list));
+      // magias sempre preparadas da subclasse saem da escolha (não contam no limite)
+      const always = new Set(d.subclassSpells.spells.map((x) => x.id));
+      const alwaysNames = W.DND_SPELLS.filter((s) => always.has(s.id)).map((s) => s.name);
+      const list = W.DND_SPELLS.filter((s) => s.classes.includes(sc.list) && !always.has(s.id));
       const cantrips = list.filter((s) => s.level === 0);
       const leveled = list.filter((s) => s.level >= 1 && s.level <= sc.maxSpellLevel);
       for (const id of sc.fixedCantrips) if (!c.cantrips.includes(id)) c.cantrips.unshift(id);
@@ -213,19 +248,30 @@
       const preparable = book ? leveled.filter((s) => c.spellbook.includes(s.id)) : leveled;
       if (book) c.spells = c.spells.filter((id) => c.spellbook.includes(id));
       parts.push(html`<p>Atributo: <strong>${sc.abilityName}</strong> · CD <strong>${sc.saveDC}</strong> · Ataque <strong>${CORE.formatMod(sc.attack)}</strong> · Círculo máximo: <strong>${sc.maxSpellLevel}º</strong></p>
+        ${alwaysNames.length ? html`<p class="muted">Sempre preparadas (${d.subclassSpells.feature}), fora do limite: ${alwaysNames.join(', ')}.</p>` : ''}
         ${sc.fixedCantrips.length ? html`<p class="muted">Mãos Mágicas é um truque obrigatório desta subclasse e já está incluído.</p>` : ''}
         ${want('cantrips') && sc.cantrips ? spellPicker('Truques', cantrips, c.cantrips, sc.cantrips, 'cantrip', sc.fixedCantrips) : ''}
         ${want('book') && book ? html`<p class="muted">Seu grimório começa com 6 magias de 1º círculo e ganha 2 magias a cada nível de Mago (de círculos que você pode conjurar). Você prepara magias apenas do grimório.</p>${spellPicker('Grimório', leveled, c.spellbook, sc.spellbook, 'book')}` : ''}
         ${want('prepared') ? spellPicker('Magias preparadas', preparable, c.spells, sc.prepared, 'spell') : ''}`);
     }
-    if (want('iniciado') && CH.allFeatIds(c).includes('iniciado-em-magia')) {
-      const fc = c.featChoices['iniciado-em-magia'] || { list: 'Mago', cantrips: [], spell: [] };
-      const list = W.DND_SPELLS.filter((s) => s.classes.includes(fc.list));
-      parts.push(html`<h3>Iniciado em Magia</h3>
-        <label class="field field--inline"><span>Lista</span><select data-ini-list>${['Clérigo', 'Druida', 'Mago'].map((l) => html`<option ${raw(fc.list === l ? 'selected' : '')}>${l}</option>`)}</select></label>
-        ${spellPicker('Dois truques', list.filter((s) => s.level === 0), fc.cantrips, 2, 'ini-cantrip')}
-        ${spellPicker('Uma magia de 1º círculo', list.filter((s) => s.level === 1), fc.spell, 1, 'ini-spell')}`);
-    }
+    if (want('iniciado'))
+      for (const fi of CH.featInstances(c).filter((x) => x.id === 'iniciado-em-magia')) {
+        const fc = c.featChoices[fi.key] || { cantrips: [], spell: [] };
+        // sem lista escolhida (fora do antecedente): "Escolha…" e nada de magias até escolher
+        const listName = CH.initiateList(c, fi);
+        const others = CH.featInstances(c).filter((x) => x.id === fi.id && x.key !== fi.key).map((x) => CH.initiateList(c, x)).filter(Boolean);
+        const list = listName ? W.DND_SPELLS.filter((s) => s.classes.includes(listName)) : [];
+        const ab = fc.ability || CH.INITIATE_LISTS[listName] || 'int';
+        const pre = fi.n === 1 ? 'ini' : 'ini' + fi.n;
+        parts.push(html`<h3>Iniciado em Magia${fi.n > 1 ? ' (' + fi.n + 'ª vez)' : ''} <small class="muted">${fi.from}</small></h3>
+          ${fi.fixed
+            ? html`<p class="muted">Lista de ${listName} (do antecedente).</p>`
+            : html`<label class="field field--inline"><span>Lista</span><select data-ini-list="${fi.key}">${listName ? '' : html`<option value="" selected>Escolha…</option>`}${Object.keys(CH.INITIATE_LISTS).map((l) => html`<option value="${l}" ${raw(listName === l ? 'selected' : '')} ${raw(others.includes(l) && listName !== l ? 'disabled' : '')}>${l}${others.includes(l) ? ' (já escolhida)' : ''}</option>`)}</select></label>`}
+          <label class="field field--inline"><span>Atributo de conjuração</span><select data-ini-ab="${fi.key}">${[['int', 'Inteligência'], ['sab', 'Sabedoria'], ['car', 'Carisma']].map(([k, n]) => html`<option value="${k}" ${raw(ab === k ? 'selected' : '')}>${n}</option>`)}</select></label>
+          ${listName
+            ? html`${spellPicker('Dois truques', list.filter((s) => s.level === 0), fc.cantrips || [], 2, pre + '-cantrip')}${spellPicker('Uma magia de 1º círculo', list.filter((s) => s.level === 1), fc.spell || [], 1, pre + '-spell')}`
+            : html`<p class="muted">Escolha a lista para ver as magias.</p>`}`);
+      }
     return parts;
   }
 
@@ -246,6 +292,8 @@
     if (/truques/.test(msgs)) out.push('cantrips');
     if (/Grimório/.test(msgs)) out.push('book');
     if (/Prepare/.test(msgs)) out.push('prepared');
+    if (issues.some((i) => i.step === 'opcoes' && /^Talento /.test(i.msg))) out.push('featChoices');
+    if (issues.some((i) => /^Talento Iniciado em Magia/.test(i.msg))) out.push('iniciado');
     return out;
   }
 
@@ -255,8 +303,9 @@
     const has = (k) => list.includes(k);
     if (has('subclasse')) parts.push(subclass(c));
     if (has('classChoices')) parts.push(classChoices(c));
-    const op = opcoes(c, list.filter((k) => ['asi', 'masteries', 'invocations', 'metamagic', 'maneuvers'].includes(k)));
-    if (op.length && list.some((k) => ['asi', 'masteries', 'invocations', 'metamagic', 'maneuvers'].includes(k))) parts.push(...op);
+    const opKeys = ['asi', 'featChoices', 'masteries', 'invocations', 'metamagic', 'maneuvers'];
+    const op = opcoes(c, list.filter((k) => opKeys.includes(k)));
+    if (op.length && list.some((k) => opKeys.includes(k))) parts.push(...op);
     if (has('pericias')) parts.push(html`<h3>Perícias</h3>${pericias(c)}`);
     const mg = list.filter((k) => ['cantrips', 'book', 'prepared', 'iniciado'].includes(k));
     if (mg.length) parts.push(html`<h3>Magias</h3>`, ...magias(c, mg));
@@ -319,13 +368,30 @@
       }
       return true;
     }
-    if (ds.iniList !== undefined) {
-      c.featChoices['iniciado-em-magia'] = { list: t.value, cantrips: [], spell: [] };
+    if (ds.featChoice) {
+      const ch = (c.featChoices[ds.featChoice] = { ...(c.featChoices[ds.featChoice] || {}) });
+      if (t.value) ch[ds.field] = t.value;
+      else delete ch[ds.field];
       return true;
     }
-    if (ds.iniCantrip || ds.iniSpell) {
-      const fc = (c.featChoices['iniciado-em-magia'] = c.featChoices['iniciado-em-magia'] || { list: 'Mago', cantrips: [], spell: [] });
-      toggle(ds.iniCantrip ? fc.cantrips : fc.spell, ds.iniCantrip || ds.iniSpell, t.checked);
+    if (ds.iniList !== undefined) {
+      const key = ds.iniList || 'iniciado-em-magia';
+      const old = c.featChoices[key] || {};
+      c.featChoices[key] = { list: t.value, cantrips: [], spell: [], ...(old.ability ? { ability: old.ability } : {}) };
+      return true;
+    }
+    if (ds.iniAb) {
+      c.featChoices[ds.iniAb] = { cantrips: [], spell: [], ...(c.featChoices[ds.iniAb] || {}), ability: t.value };
+      return true;
+    }
+    const iniKey = Object.keys(ds).map((k) => k.match(/^ini(\d*)(Cantrip|Spell)$/)).find(Boolean);
+    if (iniKey) {
+      const key = iniKey[1] ? 'iniciado-em-magia#' + iniKey[1] : 'iniciado-em-magia';
+      const fi = CH.featInstances(c).find((x) => x.key === key);
+      const fc = (c.featChoices[key] = { cantrips: [], spell: [], ...(c.featChoices[key] || {}) });
+      if (!fc.list && fi) fc.list = CH.initiateList(c, fi) || 'Mago';
+      const arr = iniKey[2] === 'Cantrip' ? (fc.cantrips = [...(fc.cantrips || [])]) : (fc.spell = [...(fc.spell || [])]);
+      toggle(arr, ds[iniKey[0]], t.checked);
       return true;
     }
     return false;
