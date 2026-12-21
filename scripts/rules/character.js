@@ -213,6 +213,32 @@
     return ch ? ch.options.find((o) => o.id === c.speciesChoices[choiceId]) || null : null;
   }
 
+  /** O que cada talento já faz sozinho na ficha (mostrado no talento, na Página 1). */
+  const FEAT_AUTO = {
+    alerta: 'Bônus de Proficiência somado à Iniciativa.',
+    vigoroso: '+2 Pontos de Vida máximos por nível.',
+    'valentao-de-taverna': 'Ataque Desarmado com 1d4 + Força (quando for melhor que o normal), dado 1 rolado de novo no dano desarmado e proficiência com armas improvisadas.',
+    'combate-desarmado': 'Ataque Desarmado com 1d6 + Força, ou 1d8 sem arma nem Escudo empunhados (quando for melhor que o normal).',
+    arquearia: '+2 nas jogadas de ataque com armas à distância.',
+    duelismo: '+2 no dano com arma corpo a corpo sem Duas Mãos.',
+    'combate-com-armas-grandes': '1 e 2 contam como 3 nos dados de dano com arma de Duas Mãos ou Versátil.',
+    'combate-com-armas-de-arremesso': '+2 no dano das armas de Arremesso (aviso no ataque das que são corpo a corpo).',
+    defensivo: '+1 na CA vestindo armadura.',
+    resiliente: 'Proficiência na salvaguarda do atributo aumentado.',
+    velocista: '+3 m de Deslocamento.',
+    atleta: 'Deslocamento de Escalada igual ao Deslocamento.',
+    'luta-as-cegas': 'Visão às Cegas de 3 m.',
+    sorrateiro: 'Visão às Cegas de 3 m.',
+    'especialista-em-armaduras-medias': 'Treinamento com Armadura Média.',
+    'especialista-em-armaduras-pesadas': 'Treinamento com Armadura Pesada.',
+    'mestre-em-armaduras-medias': 'Com Destreza 16 ou mais, armadura Média soma até +3 de Destreza na CA.',
+    'treinamento-com-armas-marciais': 'Proficiência com armas Marciais.',
+    'dadiva-da-fortitude': '+40 Pontos de Vida máximos.',
+    'dadiva-da-velocidade': '+9 m de Deslocamento.',
+    'dadiva-do-ataque-irresistivel': 'Golpe Devastador somado no 20 natural.',
+  };
+  const featAuto = (ids) => Object.fromEntries(ids.filter((id) => FEAT_AUTO[id]).map((id) => [id, FEAT_AUTO[id]]));
+
   /** Cada talento adquirido, com repetição (talentos "Repetível" podem vir mais de uma vez). */
   function featPicks(c) {
     const { backgrounds } = deps();
@@ -333,7 +359,9 @@
     let ac;
     let label;
     if (armor && armor.category !== 'escudo') {
-      const dex = armor.addDex ? (armor.maxDex != null && armor.maxDex > 0 ? Math.min(armor.maxDex, mod('des')) : mod('des')) : 0;
+      // Mestre em Armaduras Médias (Portador Ágil): com Destreza 16 ou mais, soma até 3 em vez de 2 na armadura Média
+      const maxDex = armor.category === 'media' && armor.maxDex === 2 && scores.des >= 16 && allFeatIds(c).includes('mestre-em-armaduras-medias') ? 3 : armor.maxDex;
+      const dex = armor.addDex ? (maxDex != null && maxDex > 0 ? Math.min(maxDex, mod('des')) : mod('des')) : 0;
       ac = armor.ac + dex;
       label = armor.name;
     } else {
@@ -478,11 +506,15 @@
     }
     if (spc.hpPerLevel) hpMax += spc.hpPerLevel * c.level;
     if (featIds.includes('vigoroso')) hpMax += 2 * c.level;
+    if (featIds.includes('dadiva-da-fortitude')) hpMax += 40; // Saúde Fortalecida
     hpMax = Math.max(c.level, hpMax);
 
     const effects = chosenOptions(c);
-    const armorTraining = [...new Set([...(cc ? cc.armor : []), ...effects.armor, ...c.extraProfs.armor])];
-    const weaponTraining = [...new Set([...(cc ? cc.weapons : []), ...effects.weapons, ...c.extraProfs.weapons])];
+    // talentos que dão treinamento: Especialista em Armaduras Médias/Pesadas, Treinamento com Armas Marciais, Valentão de Taverna
+    const featArmor = [featIds.includes('especialista-em-armaduras-medias') && 'media', featIds.includes('especialista-em-armaduras-pesadas') && 'pesada'].filter(Boolean);
+    const featWeapons = [featIds.includes('treinamento-com-armas-marciais') && 'marcial', featIds.includes('valentao-de-taverna') && 'improvisadas'].filter(Boolean);
+    const armorTraining = [...new Set([...(cc ? cc.armor : []), ...effects.armor, ...featArmor, ...c.extraProfs.armor])];
+    const weaponTraining = [...new Set([...(cc ? cc.weapons : []), ...effects.weapons, ...featWeapons, ...c.extraProfs.weapons])];
 
     let speed = spc.speed || 9;
     const lineage = speciesOption(c, 'linhagem');
@@ -495,6 +527,8 @@
       const armor = byId(d.equipment.armor, c.armorId);
       if (!armor || armor.category !== 'pesada') speed += 3;
     }
+    if (featIds.includes('velocista')) speed += 3; // Aumento de Deslocamento
+    if (featIds.includes('dadiva-da-velocidade')) speed += 9; // Agilidade
     const wornArmor = byId(d.equipment.armor, c.armorId);
     const armorIssues = [];
     if (wornArmor && wornArmor.strength && scores.for < wornArmor.strength) {
@@ -508,6 +542,8 @@
     let darkvision = spc.darkvision || 0;
     if (lineage && lineage.darkvision) darkvision = lineage.darkvision;
 
+    const climbSpeed = featIds.includes('atleta') ? speed : 0; // Atleta: Deslocamento de Escalada igual ao Deslocamento
+    const blindsight = featIds.some((id) => id === 'luta-as-cegas' || id === 'sorrateiro') ? 3 : 0;
     let initiative = mods.des + (featIds.includes('alerta') ? pb : 0);
     // Dádiva do Ataque Irresistível, Golpe Devastador: 20 no d20 de um ataque soma o valor do atributo aumentado por ela
     let devastating = null;
@@ -574,7 +610,11 @@
       ac: armorClass(c, scores),
       initiative,
       speed,
+      climbSpeed,
       darkvision,
+      blindsight,
+      featIds,
+      featAuto: featAuto(featIds),
       size: (c.speciesChoices.tamanho || (spc.sizes || ['medio'])[0]) === 'pequeno' ? 'Pequeno' : 'Médio',
       armorTraining,
       weaponTraining,

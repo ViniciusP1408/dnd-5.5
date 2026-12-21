@@ -289,6 +289,7 @@
     marcial: 'Armas Marciais',
     'marcial-acuidade-leve': 'Armas Marciais com Acuidade ou Leve',
     'marcial-leve': 'Armas Marciais com Leve',
+    improvisadas: 'Armas Improvisadas',
   };
 
   root.DND_CLASS_CORE = CLASS_CORE;

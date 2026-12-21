@@ -212,3 +212,44 @@ test('nível 20: Corpo e Mente / Campeão Primitivo e Dádiva do Ataque Irresist
   assert.equal(barb.scores.for, 20);
   assert.equal(barb.scores.con, 19);
 });
+
+test('talentos aplicados sozinhos na ficha (pedido de 21/12: "talentos automáticos na ficha")', () => {
+  const base = { classId: 'guerreiro', backgroundId: 'soldado', speciesId: 'humano', level: 4, baseScores: { for: 15, des: 14, con: 14, int: 10, sab: 12, car: 8 } };
+  const d0 = CH.derive(CH.normalize(base));
+  const at = (featId, over) => CH.derive(CH.normalize({ ...base, ...over, levelChoices: { 4: { featId } } }));
+  // Velocista: "Seu Deslocamento aumenta em 3 metros"
+  assert.equal(at('velocista').speed, d0.speed + 3);
+  // Atleta: Deslocamento de Escalada igual ao Deslocamento
+  assert.equal(at('atleta').climbSpeed, d0.speed);
+  assert.equal(d0.climbSpeed, 0);
+  // Sorrateiro: Visão às Cegas de 3 metros
+  assert.equal(at('sorrateiro').blindsight, 3);
+  // Treinamento com Armas Marciais e Especialista em Armaduras Pesadas
+  const mago = { classId: 'mago', backgroundId: 'sabio', level: 4 };
+  assert.ok(!CH.derive(CH.normalize({ ...base, ...mago })).weaponTraining.includes('marcial'));
+  assert.ok(at('treinamento-com-armas-marciais', mago).weaponTraining.includes('marcial'));
+  // Mestre em Armaduras Médias: Destreza 16 soma +3 na armadura Média (Peitoral 14 + 3)
+  const med = { classId: 'guerreiro', armorId: 'couraca-peitoral', baseScores: { for: 15, des: 16, con: 14, int: 10, sab: 12, car: 8 } };
+  const peitoral = window.DND_EQUIPMENT.armor.find((a) => a.id === 'couraca-peitoral');
+  assert.equal(CH.derive(CH.normalize({ ...base, ...med })).ac.value, peitoral.ac + 2);
+  assert.equal(at('mestre-em-armaduras-medias', med).ac.value, peitoral.ac + 3);
+  // Valentão de Taverna (talento de Origem do Humano): armas improvisadas e o texto do que já está na ficha
+  const v = CH.derive(CH.normalize({ ...base, originFeats: [null, 'valentao-de-taverna'] }));
+  assert.ok(v.featIds.includes('valentao-de-taverna'));
+  assert.ok(v.weaponTraining.includes('improvisadas'));
+  assert.match(v.featAuto['valentao-de-taverna'], /1d4 \+ Força/);
+});
+
+test('Dano Garantido: o 1 no dado rola de novo', () => {
+  const orig = globalThis.crypto.getRandomValues;
+  const seq = [0, 3]; // 1 e depois 4 num d4
+  globalThis.crypto.getRandomValues = (arr) => ((arr[0] = seq.length ? seq.shift() : 1), arr);
+  try {
+    const r = DICE.roll('1d4+2', { reroll1: true });
+    assert.deepEqual(r.parts[0].rolls, [1]);
+    assert.deepEqual(r.parts[0].counted, [4]);
+    assert.equal(r.total, 6);
+  } finally {
+    globalThis.crypto.getRandomValues = orig;
+  }
+});

@@ -311,8 +311,8 @@
     const mod = d.mods[ab];
     const prof = ov.prof === 'sim' ? true : ov.prof === 'nao' ? false : CH.weaponProficient(d.weaponTraining, w);
     const bonus = Number(item && item.bonus) || 0;
-    const style = c.classChoices['estilo-de-luta'];
-    const styleAtk = style === 'arquearia' && ranged ? 2 : 0;
+    const styles = d.featIds || [];
+    const styleAtk = styles.includes('arquearia') && ranged ? 2 : 0;
     const twoHanded = w.properties.some((p) => /^Duas Mãos/.test(p));
     const versatile = (w.properties.find((p) => /^Versátil/.test(p)) || '').match(/\((\d+d\d+)\)/);
     let die = w.damage;
@@ -322,8 +322,11 @@
       if (ma && versatile && Number(ma.split('d')[1]) > Number(versatile[1].split('d')[1])) versatile[1] = ma;
     }
     const rageDmg = c.state.raging && c.classId === 'barbaro' && ab === 'for' && !ranged ? Number(String(d.progression['Dano da Fúria'] || '+2').replace('+', '')) : 0;
-    const duel = style === 'duelismo' && !ranged && !twoHanded ? 2 : 0;
-    const gwf = style === 'combate-com-armas-grandes' && !ranged && (twoHanded || !!versatile);
+    const duel = styles.includes('duelismo') && !ranged && !twoHanded ? 2 : 0;
+    const gwf = styles.includes('combate-com-armas-grandes') && !ranged && (twoHanded || !!versatile);
+    // Combate com Armas de Arremesso: +2 no dano do ataque à distância com arma de Arremesso
+    const throwStyle = styles.includes('combate-com-armas-de-arremesso') && w.properties.some((p) => /^Arremesso/.test(p));
+    const thrown = throwStyle && ranged ? 2 : 0;
     if (ov.die) die = ov.die;
     const extraAtk = Number(ov.atkBonus) || 0;
     const extraDmg = Number(ov.dmgBonus) || 0;
@@ -332,7 +335,7 @@
       name: ov.name || (item && item.name) || w.name,
       type: ov.damageType || w.damageType,
       extra: ov.extraDice ? { dice: ov.extraDice, type: ov.extraType || '' } : null,
-      notes: ov.notes || '',
+      notes: [ov.notes, throwStyle && !ranged ? 'Arremesso: +2 no dano ao arremessar' : ''].filter(Boolean).join(' · '),
       edited: Object.values(ov).some((v) => v !== '' && v != null && v !== 0),
       w,
       item,
@@ -344,9 +347,10 @@
       atk: mod + (prof ? d.pb : 0) + bonus + styleAtk + extraAtk,
       die,
       versatile: versatile ? versatile[1] : null,
-      dmgFlat: mod + bonus + rageDmg + duel + extraDmg,
+      dmgFlat: mod + bonus + rageDmg + duel + thrown + extraDmg,
       extraDmg,
       duel,
+      thrown,
       gwf,
       rageDmg,
       ammo: INV.ammoFor(c, w),
@@ -394,13 +398,29 @@
   }
   const attackByKey = (d, key) => attackRows(d).find((a) => a.key === key) || null;
 
+  /**
+   * Ataque Desarmado: dano normal (1 + Força), Artes Marciais do Monge, Combate Desarmado (1d6 + For, 1d8 sem arma nem
+   * Escudo empunhados) e Valentão de Taverna (1d4 + For); fica o de maior média. Valentão também rola de novo o 1.
+   */
   function unarmedAttack(d) {
+    const has = (id) => (d.featIds || []).includes(id);
     const monk = c.classId === 'monge';
     const ab = monk && d.mods.des > d.mods.for ? 'des' : 'for';
     const rage = c.state.raging && c.classId === 'barbaro' && ab === 'for' ? Number(String(d.progression['Dano da Fúria'] || '+2').replace('+', '')) : 0;
-    const die = monk ? d.progression['Artes Marciais'] || '1d6' : null;
-    const flat = monk ? d.mods[ab] + rage : 1 + d.mods.for + rage;
-    return { name: 'Ataque Desarmado', ab, atk: d.mods[ab] + d.pb, die, expr: die ? die + plusFlat(flat) : String(Math.max(0, flat)) };
+    const avg = (die) => { const [n, s] = die.split('d').map(Number); return (n * (s + 1)) / 2; };
+    const armed = !!c.shield || INV.weapons(c).some((x) => x.item.equipped);
+    const opts = [];
+    if (monk) opts.push({ die: d.progression['Artes Marciais'] || '1d6', mod: d.mods[ab], src: 'Artes Marciais' });
+    if (has('combate-desarmado')) opts.push({ die: armed ? '1d6' : '1d8', mod: d.mods.for, src: 'Combate Desarmado' });
+    if (has('valentao-de-taverna')) opts.push({ die: '1d4', mod: d.mods.for, src: 'Valentão de Taverna' });
+    const best = opts.sort((x, y) => avg(y.die) + y.mod - (avg(x.die) + x.mod))[0] || null;
+    const die = best ? best.die : null;
+    const flat = best ? best.mod + rage : 1 + d.mods.for + rage;
+    const notes = [];
+    const used = (src) => (best && best.src === src ? best.die + ' + For; ' : '');
+    if (has('combate-desarmado')) notes.push('Combate Desarmado: ' + used('Combate Desarmado') + (armed ? '1d8 sem arma nem Escudo empunhados; ' : '') + '1d4 em quem você Imobiliza, no início do turno');
+    if (has('valentao-de-taverna')) notes.push('Valentão de Taverna: ' + used('Valentão de Taverna') + 'o 1 no dado de dano rola de novo; Empurrar 1,5 m (1×/turno, na ação Atacar)');
+    return { name: 'Ataque Desarmado', ab, atk: d.mods[ab] + d.pb, die, reroll1: !!die && has('valentao-de-taverna'), notes, expr: die ? die + plusFlat(flat) : String(Math.max(0, flat)) };
   }
 
   const damageExpr = (a, twoHands) => (twoHands && a.versatile ? a.versatile : a.die) + plusFlat(a.dmgFlat) + (a.extra ? '+' + a.extra.dice : '');
@@ -417,6 +437,7 @@
     let expr = devastate(d, crit, damageExpr(a, twoHands), notes);
     if (a.rageDmg) notes.push('Fúria +' + a.rageDmg);
     if (a.duel) notes.push('Duelismo +2');
+    if (a.thrown) notes.push('Armas de Arremesso +2');
     if (a.bonus) notes.push('Arma +' + a.bonus);
     if (a.extraDmg) notes.push('Bônus editado ' + plusFlat(a.extraDmg));
     if (a.extra) notes.push('Dano extra ' + a.extra.dice + (a.extra.type ? ' ' + a.extra.type : ''));
@@ -761,7 +782,9 @@
             <div class="bx bx--mini">${roll('data-roll="initiative"', html`<strong>${fmt(d.initiative)}</strong>`, 'Rolar Iniciativa')}<small>Iniciativa</small>${advTag(fx.cs.has('Invisível') ? ['Invisível'] : [], fx.incap ? ['Incapacitado'] : [])}</div>
             <div class="bx bx--mini ${fx.speed !== d.speed ? 'is-fx' : ''}"><strong class="${fx.speed < d.speed ? 'bad' : ''}">${m2(fx.speed)} m</strong><small>Deslocamento</small>
               ${fx.speed !== d.speed ? html`<span class="muted">normal ${m2(d.speed)} m</span>` : ''}${fx.speedWhy.map((w) => html`<span class="fx-line">${w}</span>`)}
-              ${d.darkvision ? html`<span class="mini-note">Visão no Escuro ${d.darkvision} m</span>` : ''}</div>
+              ${d.climbSpeed ? html`<span class="mini-note">Escalada ${m2(fx.speed)} m</span>` : ''}
+              ${d.darkvision ? html`<span class="mini-note">Visão no Escuro ${d.darkvision} m</span>` : ''}
+              ${d.blindsight ? html`<span class="mini-note">Visão às Cegas ${d.blindsight} m</span>` : ''}</div>
             <div class="bx bx--mini">${field(d.size || '—', 'Tamanho')}</div>
             <div class="bx bx--mini">${field(d.passivePerception, 'Percepção Passiva')}</div>
           </div>
@@ -769,7 +792,7 @@
           ${classBox(d)}
           <div class="p1-pair">
             ${box('Traços de Espécie', d.species ? d.species.traits.filter((t) => t.title).map((t) => html`<details class="acc" data-key="tr-${t.title}"><summary>${t.title}<span class="acc__level">${d.species.name}</span></summary><div class="acc__body prose"><p>${t.text}</p></div></details>`) : html`<p class="muted small">Sem espécie.</p>`, 'bx--traits')}
-            ${box('Talentos', d.feats.length ? d.feats.map((f) => html`<details class="acc" data-key="feat-${f.id}"><summary>${f.name}<span class="acc__level">${FEAT_CATS[f.category] || f.category}</span></summary><div class="acc__body prose">${f.benefits.map((b) => (b.title ? html`<p><span class="rule-title">${b.title}.</span> ${b.text}</p>` : html`<p>${b.text}</p>`))}</div></details>`) : html`<p class="muted small">Nenhum.</p>`, 'bx--feats')}
+            ${box('Talentos', d.feats.length ? d.feats.map((f) => html`<details class="acc" data-key="feat-${f.id}"><summary>${f.name}<span class="acc__level">${FEAT_CATS[f.category] || f.category}</span></summary><div class="acc__body prose">${d.featAuto[f.id] ? html`<p class="feat-auto"><strong>Já na ficha:</strong> ${d.featAuto[f.id]}</p>` : ''}${f.benefits.map((b) => (b.title ? html`<p><span class="rule-title">${b.title}.</span> ${b.text}</p>` : html`<p>${b.text}</p>`))}</div></details>`) : html`<p class="muted small">Nenhum.</p>`, 'bx--feats')}
           </div>
         </div>
 
@@ -862,7 +885,7 @@
             <td class="atk-notes"><small class="muted">Alcance ${s.range}${src !== 'classe' ? ' · ' + srcLabel({ src, extra: extraOf(src) }) : ''}</small></td>
             <td class="no-print"><button class="btn btn--sm btn--primary" type="button" data-cast="${i}" title="Conjura o truque e rola">Usar</button></td></tr>`;
         })}
-        <tr><td><strong>${ua.name}</strong></td><td>${roll('data-roll="unarmed"', html`<strong>${fmt(ua.atk)}</strong>`, 'Ataque Desarmado')}</td><td>${roll('data-roll="unarmed-dmg"', html`${ua.expr} Contundente`, 'Dano')}</td><td></td><td class="no-print"></td></tr>
+        <tr><td><strong>${ua.name}</strong></td><td>${roll('data-roll="unarmed"', html`<strong>${fmt(ua.atk)}</strong>`, 'Ataque Desarmado')}</td><td>${roll('data-roll="unarmed-dmg"', html`${ua.expr} Contundente`, 'Dano')}</td><td class="atk-notes">${ua.notes.length ? html`<small class="muted">${ua.notes.join(' · ')}</small>` : ''}</td><td class="no-print"></td></tr>
       </tbody></table></div>
       ${!rows.length ? html`<p class="muted small">Nenhuma arma consigo — adicione no Equipamento (Página 2) ou use <strong>Adicionar ataque</strong>.</p>` : ''}
       ${stored.length ? html`<p class="muted small">Guardadas (fora dos ataques): ${stored.map((x) => x.item.name).join(', ')}. Mude para "Carregando" ou "Em uso" no Equipamento para atacar com elas.</p>` : ''}
@@ -1795,10 +1818,10 @@
         }
         case 'unarmed': {
           const ua = unarmedAttack(d);
-          return rollTest(d, { label: 'Ataque Desarmado', base: ua.atk, kind: 'attack', ability: ua.ab, event: e, after: (r) => [{ label: r.nat20 ? 'Dano crítico' : 'Rolar dano', primary: true, run: () => { const notes = []; const expr = devastate(d, r.nat20, ua.expr, notes); R.damage({ label: 'Ataque Desarmado', expr, crit: r.nat20 && !!ua.die, kind: 'dano', type: 'Contundente', notes }); } }] });
+          return rollTest(d, { label: 'Ataque Desarmado', base: ua.atk, kind: 'attack', ability: ua.ab, event: e, after: (r) => [{ label: r.nat20 ? 'Dano crítico' : 'Rolar dano', primary: true, run: () => { const notes = []; const expr = devastate(d, r.nat20, ua.expr, notes); if (ua.reroll1) notes.push('Dano Garantido: 1 rola de novo'); R.damage({ label: 'Ataque Desarmado', expr, crit: r.nat20 && !!ua.die, reroll1: ua.reroll1, kind: 'dano', type: 'Contundente', notes }); } }] });
         }
         case 'unarmed-dmg':
-          return R.damage({ label: 'Ataque Desarmado', expr: unarmedAttack(d).expr, kind: 'dano', type: 'Contundente' });
+          return (({ expr, reroll1 }) => R.damage({ label: 'Ataque Desarmado', expr, reroll1, notes: reroll1 ? ['Dano Garantido: 1 rola de novo'] : [], kind: 'dano', type: 'Contundente' }))(unarmedAttack(d));
       }
       return;
     }

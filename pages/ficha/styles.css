@@ -725,6 +725,8 @@ body:has(.roll-dock) .site-footer { padding-bottom: 5rem; }
 .paper .attacks td { border-bottom: 1px solid var(--line); vertical-align: top; padding: 0.3rem 0.35rem; }
 .paper .attacks .roll { display: inline-flex; }
 .atk-notes { max-width: 16rem; }
+/* o que o talento já faz sozinho na ficha */
+.feat-auto { font-size: 0.85em; border-left: 3px solid var(--accent, currentColor); padding-left: 0.5rem; }
 .train-armor { display: grid; gap: 0.2rem; margin-bottom: 0.4rem; }
 .train-armor > small { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .train-armor > div { display: flex; flex-wrap: wrap; gap: 0.2rem 0.8rem; }

@@ -29,7 +29,8 @@
 
   /**
    * Rola uma expressão. opts.crit dobra a quantidade de dados; opts.min eleva resultados baixos
-   * (Combate com Armas Grandes: 1 e 2 contam como 3).
+   * (Combate com Armas Grandes: 1 e 2 contam como 3); opts.reroll1 joga de novo o dado que deu 1 e fica com a nova
+   * jogada (Valentão de Taverna, Dano Garantido).
    */
   function roll(expr, opts) {
     const o = opts || {};
@@ -40,7 +41,8 @@
       if (t.sides) {
         const n = t.count * (o.crit ? 2 : 1);
         const rolls = Array.from({ length: n }, () => rand(t.sides));
-        const counted = o.min ? rolls.map((r) => Math.max(r, o.min)) : rolls;
+        let counted = o.reroll1 ? rolls.map((r) => (r === 1 ? rand(t.sides) : r)) : rolls;
+        if (o.min) counted = counted.map((r) => Math.max(r, o.min));
         const sum = counted.reduce((a, b) => a + b, 0) * t.sign;
         total += sum;
         parts.push({ dice: `${n}d${t.sides}`, rolls, counted, sign: t.sign, sum });

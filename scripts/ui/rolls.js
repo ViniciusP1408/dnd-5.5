@@ -272,11 +272,11 @@
     return r;
   }
 
-  /** Dano/cura/rolagem livre. o: { label, expr, crit, min, notes:[], kind, type, after, step } */
+  /** Dano/cura/rolagem livre. o: { label, expr, crit, min, reroll1, notes:[], kind, type, after, step } */
   function damage(o) {
     let r;
     try {
-      r = DICE.roll(o.expr, { crit: o.crit, min: o.min });
+      r = DICE.roll(o.expr, { crit: o.crit, min: o.min, reroll1: o.reroll1 });
     } catch (_) {
       return null;
     }
@@ -290,7 +290,7 @@
       o.label,
       html`<div class="roll-block">
         <p class="roll-block__name">${step}</p>
-        <div class="roll-block__row"><div class="roll-card__dice">${r.parts.flatMap((p) => (p.rolls ? p.rolls.map((f, i) => html`<span class="die ${p.counted[i] !== f ? 'is-raised' : ''}" title="${p.dice}">${f}</span>`) : html`<span class="roll-card__bonus">${sgn(p.value)}</span>`))}</div>
+        <div class="roll-block__row"><div class="roll-card__dice">${r.parts.flatMap((p) => (p.rolls ? p.rolls.map((f, i) => html`<span class="die ${p.counted[i] !== f ? 'is-raised' : ''}" title="${p.dice}${o.reroll1 && f === 1 ? ': 1 rolado de novo' : ''}">${o.reroll1 && f === 1 ? '1→' + p.counted[i] : f}</span>`) : html`<span class="roll-card__bonus">${sgn(p.value)}</span>`))}</div>
         <p class="roll-card__total roll-card__total--seal ${o.kind === 'cura' ? 'is-heal' : ''}">${total}${o.type ? html`<small>${o.type}</small>` : ''}</p></div>
         <p class="roll-card__parts"><span>${o.crit ? DICE_LABEL(o.expr) : o.expr}</span></p>
         ${notes.length ? html`<p class="roll-card__notes">${notes.join(' · ')}</p>` : ''}</div>`,
