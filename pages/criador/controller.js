@@ -157,7 +157,7 @@
       <div class="panel">
         <h2>Espécie</h2>
         <div class="grid grid--cards">${W.DND_SPECIES.map((x) => html`<button type="button" class="card ${x.id === c.speciesId ? 'is-selected' : ''}" data-pick-species="${x.id}">
-          <span class="card__title">${x.name}</span><span class="card__meta">${x.size.split('(')[0]}· ${x.speed}</span>
+          <span class="card__title">${x.name}${x.homebrew ? html` <span class="chip chip--accent">Homebrew</span>` : ''}</span><span class="card__meta">${x.size.split('(')[0]}· ${x.speed}</span>
           <span class="card__meta">${x.traits.filter((t) => t.title).map((t) => t.title).slice(0, 4).join(', ')}</span></button>`)}</div>
         ${s
           ? html`<div class="species-detail">

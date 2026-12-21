@@ -172,3 +172,17 @@ test('normalize preenche campos ausentes de arquivos antigos', () => {
   assert.ok(Array.isArray(c.spells));
   assert.equal(c.state.deathSaves.ok, 0);
 });
+
+// espécie homebrew Asmodiano (20/12): scripts/content/homebrew.js
+test('Asmodiano (homebrew): visão no escuro, perícia extra e contadores na ficha', () => {
+  const CH = globalThis.DND_CHARACTER;
+  const sp = globalThis.DND_SPECIES.find((s) => s.id === 'asmodiano');
+  assert.ok(sp && sp.homebrew);
+  const c1 = makeChar({ classId: 'guerreiro', level: 1, speciesId: 'asmodiano', backgroundId: 'soldado' });
+  const d1 = CH.derive(c1);
+  assert.equal(d1.darkvision, 18);
+  assert.equal(CH.extraSkillCount(c1), 1);
+  assert.deepEqual(d1.resources.filter((r) => r.id.startsWith('asmodiano')).map((r) => [r.id, r.max]), [['asmodiano-pa', 2]]);
+  const d5 = CH.derive(makeChar({ classId: 'guerreiro', level: 5, speciesId: 'asmodiano', backgroundId: 'soldado' }));
+  assert.deepEqual(d5.resources.filter((r) => r.id.startsWith('asmodiano')).map((r) => [r.id, r.max]), [['asmodiano-pa', 3], ['asmodiano-forma', 1]]);
+});

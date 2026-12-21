@@ -220,11 +220,89 @@ const SPECS = [
       backstory: 'Criada pelas sacerdotisas da Ordem Prateada na Terra de Prata, Amy sempre sonhou com o estrelato e virou uma superstar. É a única que sabe que a profecia dos 12 Escolhidos foi escrita ao contrário.',
     },
   },
+  // Dio e Zero (20/12): "inclui +2 personagens o Dio e o Zero"; asmodianos, fora da profecia dos 12 (que são humanos)
+  {
+    id: 'gc-dio', name: 'Dio', titulo: 'O príncipe das trevas',
+    nota: 'Asmodiano da família Burning Canyon, de Elyos. Não está entre os 12 Escolhidos da profecia (que são humanos), mas luta ao lado da Grand Chase. Espécie Asmodiano: homebrew (regra da casa) do site.',
+    classId: 'paladino', subclassId: 'juramento-da-gloria', speciesId: 'asmodiano', speciesChoices: {}, backgroundId: 'nobre',
+    baseScores: STD({ for: 15, car: 14, con: 13, sab: 12, des: 10, int: 8 }), backgroundBonus: { for: 2, car: 1 },
+    classSkills: ['intimidacao', 'atletismo'], extraSkills: ['percepcao', 'arcanismo', 'enganacao', 'furtividade'],
+    classChoices: { 'estilo-de-luta': 'combate-com-armas-grandes' }, weaponMasteries: ['espada-grande', 'azagaia'],
+    spells: ['destruicao-colerica', 'comando', 'favor-divino', 'escudo-da-fe'],
+    languages: ['Abissal', 'Infernal'], alignment: 'LN',
+    details: {
+      appearance: 'Cabelo vinho espetado, orelhas pontudas, chifres pequenos e um braço com a Deathstar, uma arma demoníaca em forma de garra.',
+      personality: 'Arrogante, orgulhoso e de poucas palavras; parece rude porque mede tudo pelos costumes de Elyos.',
+      ideals: 'Equilíbrio: os portais entre os mundos devem continuar fechados para que não haja outra guerra.',
+      bonds: 'Alfred, seu mordomo fiel, e (sem admitir) os companheiros da Grand Chase.',
+      flaws: 'Despreza quem considera fraco, e Ley sabe exatamente como tirá-lo do sério.',
+      backstory: 'Na Primeira Guerra Mágica, a família Burning Canyon era contra o ataque das tribos demoníacas ao reino de Calnat. Dio foi mandado a Ernas para observar a batalha, mas os portais foram selados logo depois: ficou preso no mundo dos humanos e com os poderes selados. Desde então, por conta própria, vigia os portais dimensionais para que nunca mais se abram. É o rival declarado de Veigas, líder das famílias agressivas.',
+    },
+  },
+  {
+    id: 'gc-zero', name: 'Zero Zephyrum', titulo: 'O escolhido pela Grandark',
+    nota: 'Asmodiano artificial, criado por Oz para empunhar a espada sapiente Grandark. Não está entre os 12 Escolhidos da profecia (por não ser humano). Na ficha, Grandark é a patrona do Pacto (Bruxo do Grande Antigo com Pacto da Lâmina). Espécie Asmodiano: homebrew (regra da casa) do site.',
+    classId: 'bruxo', subclassId: 'patrono-grande-antigo', speciesId: 'asmodiano', speciesChoices: {}, backgroundId: 'andarilho',
+    baseScores: STD({ car: 15, con: 14, des: 13, sab: 12, for: 10, int: 8 }), backgroundBonus: { car: 2, des: 1 },
+    classSkills: ['intimidacao', 'historia'], extraSkills: ['percepcao'],
+    invocations: ['pacto-da-lamina', 'explosao-agonizante', 'visao-diabolica'],
+    cantrips: ['raio-mistico', 'talho-mental'],
+    spells: ['bracos-de-hadar', 'armadura-de-agathys', 'passo-nebuloso', 'espinho-mental'],
+    extraItems: [{ ref: 'arma:espada-grande', name: 'Grandark', notes: 'Espada mágica sapiente; arma do Pacto da Lâmina (ataca com Carisma).', attack: { ability: 'car', prof: 'sim' } }],
+    languages: ['Abissal', 'Élfico'], alignment: 'N',
+    details: {
+      appearance: 'Cabelo verde-claro preso, orelhas pontudas, uma venda sobre os olhos e uma espada enorme que ele arrasta pelo chão.',
+      personality: 'Calado e reservado; quase nunca diz o que sente. Gosta de lugares tranquilos.',
+      ideals: 'Provar o próprio valor: lutar não é o que ele quer, mas acha que é o único jeito.',
+      bonds: 'Grandark, a espada que fala com ele o tempo todo e tem muito mais personalidade que ele.',
+      flaws: 'Faz o que a Grandark quer, e ela só pensa em destruir Eclipse, a espada rival empunhada por Duel.',
+      backstory: 'O corpo de Zero era de um herói antigo, já morto, que Oz refez com essências demoníacas como um asmodiano artificial, só para que alguém pudesse empunhar a Grandark. Perdeu a visão no instante em que foi criado. Vaga pelo mundo arrastando a espada e, por algum motivo, conhece golpes que são marca da família Sieghart.',
+    },
+  },
+  // Lire e Ryan (20/12): "faça as fichas do Ryan e da Lire"; elfos, fora da profecia dos 12 (que são humanos)
+  {
+    id: 'gc-lire', name: 'Lire Eryuell', titulo: 'A enviada dos Elfos de Eryuell',
+    nota: 'Elfa da Ilha de Eryuell, uma das primeiras da Grand Chase. Não está entre os 12 Escolhidos da profecia (por não ser humana).',
+    classId: 'guardiao', subclassId: 'cacador', speciesId: 'elfo', speciesChoices: { linhagem: 'elfo-silvestre', sentidos: 'percepcao' }, backgroundId: 'fazendeiro',
+    baseScores: STD({ des: 15, sab: 14, con: 13, for: 12, int: 10, car: 8 }), backgroundBonus: { sab: 2, con: 1 },
+    classSkills: ['furtividade', 'sobrevivencia', 'intuicao'], expertise: ['percepcao'],
+    classChoices: { 'estilo-de-luta': 'arquearia' }, weaponMasteries: ['arco-longo', 'espada-curta'],
+    spells: ['saraivada-de-espinhos', 'curar-ferimentos', 'bom-fruto', 'passos-largos'],
+    languages: ['Élfico', 'Silvestre'], alignment: 'NB',
+    details: {
+      appearance: 'Elfa de cabelo loiro preso, orelhas compridas, roupa verde de caçadora e um arco longo nas costas.',
+      personality: 'Alegre, calma e prática; é quem separa as brigas da Arme com a Elesis.',
+      ideals: 'Liberdade: a natureza e as pessoas merecem viver em paz.',
+      bonds: 'A Ilha de Eryuell e o irmão mais velho, Ladmir, que não queria que ela partisse.',
+      flaws: 'Morre de medo de insetos e é perfeccionista demais nas tarefas de casa.',
+      backstory: 'Os elfos de Eryuell viviam isolados, longe das guerras de Vermécia. Quando o mal de Cazeaje ameaçou chegar até as florestas, os anciões enviaram a jovem Lire para se juntar à recém-formada Grand Chase e investigar o avanço das trevas, mesmo contra a vontade do irmão. Nas horas vagas, cuida das hortas e coleciona sementes.',
+    },
+  },
+  {
+    id: 'gc-ryan', name: 'Ryan Woodguard', titulo: 'O defensor das Florestas',
+    nota: 'Elfo da Floresta Élfica de Vermécia, druida que vira lobo (Forma Selvagem do Círculo da Lua). Não está entre os 12 Escolhidos da profecia (por não ser humano).',
+    classId: 'druida', subclassId: 'circulo-da-lua', speciesId: 'elfo', speciesChoices: { linhagem: 'elfo-silvestre', sentidos: 'percepcao' }, backgroundId: 'guia',
+    baseScores: STD({ sab: 15, con: 14, des: 13, for: 12, int: 10, car: 8 }), backgroundBonus: { sab: 2, con: 1 },
+    classSkills: ['lidar-com-animais', 'natureza'], classChoices: { 'ordem-primal': 'guardiao' },
+    featChoices: { 'iniciado-em-magia': { list: 'Druida', cantrips: ['orientacao', 'bordao-mistico'], spell: ['bom-fruto'] } },
+    cantrips: ['chicote-de-espinhos', 'arte-druidica'],
+    spells: ['curar-ferimentos', 'emaranhar', 'falar-com-animais', 'amizade-animal', 'pele-casca', 'passo-sem-rastro'],
+    languages: ['Élfico', 'Silvestre'], alignment: 'NB',
+    details: {
+      appearance: 'Elfo de cabelo laranja espetado, faixa verde na testa, roupa de folhas e um machado de lâmina dupla.',
+      personality: 'Gentil e prestativo; adora conversar com animais e cochilar na floresta.',
+      ideals: 'Proteger a natureza e tudo o que vive nela.',
+      bonds: 'O druida Satyr, que o adotou e o treinou na Ordem dos Druidas, e a irmã Lian.',
+      flaws: 'Não confia em cidades cheias de máquinas e perde a calma com quem destrói a floresta.',
+      backstory: 'Órfão, Ryan cresceu sozinho entre os animais até ser adotado pelo druida Satyr. Quando os monstros de Cazeaje destruíram lugares sagrados da Ordem dos Druidas, ele foi salvo por Elesis, Lire e Arme e se juntou à Grand Chase. A Mãe Natureza lhe deu o poder de se transformar num lobo para punir os inimigos da floresta.',
+    },
+  },
 ];
 
 const out = [];
 let bad = 0;
 for (const s of SPECS) {
+  const issues0 = [];
   const c = CH.normalize(Object.assign(CH.blank(), {
     id: s.id,
     createdAt: '2026-12-20T00:00:00.000Z',
@@ -249,23 +327,32 @@ for (const s of SPECS) {
     weaponMasteries: s.weaponMasteries || [],
     metamagic: s.metamagic || [],
     maneuvers: s.maneuvers || [],
+    invocations: s.invocations || [],
     cantrips: s.cantrips || [],
     spells: s.spells || [],
     spellbook: s.spellbook || [],
     alignment: s.alignment,
-    details: Object.assign({}, s.details, { notes: `Nº ${s.n} dos 12 Escolhidos da profecia: "${s.titulo}". Ficha de exemplo do site: pode mexer à vontade; em Personagens, "Restaurar fichas de exemplo" volta ao original.` }),
+    details: Object.assign({}, s.details, { notes: (s.n ? `Nº ${s.n} dos 12 Escolhidos da profecia: "${s.titulo}".` : `"${s.titulo}". ${s.nota}`) + ' Ficha de exemplo do site: pode mexer à vontade; em Personagens, "Restaurar fichas de exemplo" volta ao original.' }),
   }));
   const bg = W.DND_BACKGROUNDS.find((b) => b.id === s.backgroundId);
   c.originFeats = [CH.featIdFromName(bg.feat), s.extraFeat || null];
   // equipamento inicial já convertido em itens (como a ficha faz na primeira abertura), com ids fixos
   const se = INV.startingEquipment(c);
   c.items = se.items;
-  for (const ref of s.extraItems || []) c.items.push(typeof ref === 'string' ? INV.makeItem(ref, { equipped: true, source: 'Exemplo' }) : INV.makeItem(null, Object.assign({ source: 'Exemplo' }, ref)));
-  if (s.extraItems) for (const it of c.items) if (it.kind === 'arma' && !s.extraItems.includes(it.ref)) it.equipped = false;
+  for (const ref of s.extraItems || []) c.items.push(typeof ref === 'string' ? INV.makeItem(ref, { equipped: true, source: 'Exemplo' }) : (({ ref: r, ...over }) => INV.makeItem(r || null, Object.assign({ source: 'Exemplo', equipped: !!r }, over)))(ref));
+  if (s.extraItems) {
+    const keep = s.extraItems.map((r) => (typeof r === 'string' ? r : r.ref)).filter(Boolean);
+    for (const it of c.items) if (it.kind === 'arma' && it.source !== 'Exemplo' && keep.length) it.equipped = false;
+  }
   c.items.forEach((it, i) => (it.uid = s.id + '-' + i));
   c.coins.po = se.coins;
   c.itemsInit = true;
-  const issues = CH.validate(c).map((i) => i.msg);
+  // retrato: images/exemplos/<id>.jpg (feito por tools/exemplos-retratos.ps1), embutido como data URL
+  const pic = path.join(ROOT, 'images/exemplos', s.id + '.jpg');
+  if (fs.existsSync(pic)) c.portrait = 'data:image/jpeg;base64,' + fs.readFileSync(pic).toString('base64');
+  else console.log('   (sem retrato: ' + path.relative(ROOT, pic) + ')');
+  if (c.portrait && c.portrait.length > 340000) issues0.push('retrato grande demais');
+  const issues = issues0.concat(CH.validate(c).map((i) => i.msg));
   // nomes de magia que não existem no catálogo
   const ids = new Set(W.DND_SPELLS.map((x) => x.id));
   for (const k of ['cantrips', 'spells', 'spellbook']) for (const id of c[k]) if (!ids.has(id)) issues.push('magia inexistente: ' + id);
@@ -285,7 +372,7 @@ const file = path.join(ROOT, 'scripts/content/exemplos.js');
 fs.writeFileSync(
   file,
   `/* Gerado por tools/exemplos-grand-chase.cjs — não editar à mão.
- * Fichas de exemplo (nível 3): os 12 Escolhidos da profecia de Grand Chase ("Os Doze Discípulos"). */
+ * Fichas de exemplo (nível 3): os 12 Escolhidos da profecia de Grand Chase ("Os Doze Discípulos"), mais Dio, Zero, Lire e Ryan. */
 (function (root) {
   'use strict';
   root.DND_EXAMPLES = ${JSON.stringify(out, null, 1)};

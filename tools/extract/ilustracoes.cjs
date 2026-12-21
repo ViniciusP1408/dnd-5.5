@@ -100,4 +100,33 @@ function applyClassFigures(classes) {
   return figure(all.find((x) => x.target === 'capitulo'), 'classes');
 }
 
-module.exports = { applySpellFigures, applyCreatureFigures, applyClassFigures };
+/*
+ * Ilustrações das espécies (capítulo 4, ilustracoes-especies.json; pedido de 20/12: "vamos colocar imagens das especies
+ * como fizemos com as classes"): especie.figure (a arte da página da espécie) e especie.scenes (as outras artes).
+ * A legenda impressa junto de uma arte (inText) tinha vazado para o texto da espécie e sai de lá.
+ */
+function applySpeciesFigures(species) {
+  const all = list('ilustracoes-especies.json');
+  for (const f of all.filter((x) => x.inText)) {
+    let hits = 0;
+    for (const sp of species) {
+      const fix = (t) => {
+        if (!t.includes(f.caption)) return t;
+        hits += t.split(f.caption).length - 1;
+        return t.split(f.caption).join(' ').replace(/ {2,}/g, ' ').trim();
+      };
+      sp.lore = sp.lore.map(fix);
+      for (const t of sp.traits) t.text = fix(t.text);
+    }
+    if (hits !== 1) throw new Error('legenda "' + f.caption + '" em ' + hits + ' lugares');
+  }
+  for (const f of all) {
+    const sp = species.find((x) => x.id === f.target);
+    if (!sp) throw new Error('espécie da ilustração não existe: ' + f.id);
+    if (!f.place) sp.figure = figure(f, 'especies');
+    else if (f.place === 'scene') (sp.scenes = sp.scenes || []).push(figure(f, 'especies'));
+    else throw new Error('lugar desconhecido: ' + f.place);
+  }
+}
+
+module.exports = { applySpellFigures, applyCreatureFigures, applyClassFigures, applySpeciesFigures };

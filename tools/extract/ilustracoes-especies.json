@@ -1,0 +1,16 @@
+[
+  {"id":"aasimar","pdf":192,"page":186,"images":[[8740,8739,682,439]],"target":"aasimar","caption":null,"alt":"Aasimares de asas luminosas entre ruínas de pedra"},
+  {"id":"anao","pdf":193,"page":187,"images":[[8763,8762,817,548]],"target":"anao","caption":null,"alt":"Anões trabalhando numa forja"},
+  {"id":"draconato","pdf":194,"page":188,"images":[[8788,8787,717,468]],"target":"draconato","caption":null,"alt":"Draconatos reunidos com outros aventureiros"},
+  {"id":"elfo","pdf":195,"page":189,"images":[[8833,8832,788,514]],"target":"elfo","caption":null,"alt":"Elfos de várias linhagens num jardim"},
+  {"id":"elfo-cena-190","pdf":196,"page":190,"images":[[8859,8858,822,549]],"target":"elfo","place":"scene","inText":true,"caption":"Um navio parte de uma cidade construída pelos altos elfos."},
+  {"id":"gnomo","pdf":197,"page":191,"images":[[8923,8922,682,446]],"target":"gnomo","caption":null,"alt":"Gnomos numa oficina, ao redor de um grande autômato"},
+  {"id":"golias","pdf":198,"page":192,"images":[[8948,8947,682,446]],"target":"golias","caption":null,"alt":"Golias erguendo uma enorme coluna de pedra"},
+  {"id":"humano","pdf":199,"page":193,"images":[[8968,8967,749,477]],"target":"humano","caption":null,"alt":"Uma multidão de humanos comemorando sob bandeirolas"},
+  {"id":"humano-cena-193","pdf":199,"page":193,"images":[[8970,8969,454,264]],"target":"humano","place":"scene","caption":null,"alt":"Uma adaga, um pingente e cartas de baralho"},
+  {"id":"orc","pdf":200,"page":194,"images":[[8995,8994,749,484]],"target":"orc","caption":null,"alt":"Orcs e companheiros atravessando um desfiladeiro"},
+  {"id":"pequenino","pdf":201,"page":195,"images":[[9015,9014,749,493]],"target":"pequenino","caption":null,"alt":"Pequeninos reunidos à mesa num banquete"},
+  {"id":"tiferino","pdf":203,"page":197,"images":[[9079,9078,788,526]],"target":"tiferino","caption":null,"alt":"Tiferinos jogando cartas ao redor de uma mesa"},
+  {"id":"tiferino-legados","pdf":202,"page":196,"images":[[9042,9041,355,216]],"target":"tiferino","place":"scene","caption":"Tiferino Infernal, Tiferino Ctônico e Tiferino Abissal"},
+  {"id":"tiferino-cena-196","pdf":202,"page":196,"images":[[9040,9039,396,1069]],"target":"tiferino","place":"scene","caption":null,"alt":"Um tiferino de armadura"}
+]

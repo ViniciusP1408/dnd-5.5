@@ -79,23 +79,34 @@
    * Fichas de exemplo (scripts/content/exemplos.js): entram uma vez em cada navegador.
    * SEED_KEY guarda os ids já colocados, para que uma ficha de exemplo excluída não volte sozinha.
    * restore = true devolve todas ao original (substitui as cópias editadas).
+   * PIC_KEY: ficha de exemplo já salva e sem imagem recebe a imagem nova uma vez (o resto do que a pessoa mudou fica);
+   * se depois a pessoa tirar a imagem, ela não volta sozinha.
    */
   const SEED_KEY = 'dnd55.examples.v1';
+  const PIC_KEY = 'dnd55.examples.pics.v1';
   function seedExamples(examples, opts) {
     const st = (opts && opts.storage) || (typeof localStorage !== 'undefined' ? localStorage : null);
     if (!st || !Array.isArray(examples) || !examples.length) return 0;
     const restore = !!(opts && opts.restore);
     let seeded = [];
     let list = [];
+    let pics = [];
     try {
       seeded = JSON.parse(st.getItem(SEED_KEY) || '[]');
       list = JSON.parse(st.getItem(KEY) || '[]');
+      pics = JSON.parse(st.getItem(PIC_KEY) || '[]');
     } catch (_) {
       return 0;
     }
     if (!Array.isArray(seeded)) seeded = [];
     if (!Array.isArray(list)) list = [];
+    if (!Array.isArray(pics)) pics = [];
     let added = 0;
+    for (const ex of examples) {
+      if (!ex.portrait || pics.includes(ex.id)) continue;
+      const cur = list.find((c) => c.id === ex.id);
+      if (cur && !cur.portrait) cur.portrait = ex.portrait;
+    }
     for (const ex of examples) {
       if (!restore && seeded.includes(ex.id)) continue;
       const copy = JSON.parse(JSON.stringify(ex));
@@ -107,11 +118,12 @@
     }
     st.setItem(KEY, JSON.stringify(list));
     st.setItem(SEED_KEY, JSON.stringify([...new Set([...seeded, ...examples.map((e) => e.id)])]));
+    st.setItem(PIC_KEY, JSON.stringify([...new Set([...pics, ...examples.filter((e) => e.portrait).map((e) => e.id)])]));
     return added;
   }
   const isExample = (c) => !!c && typeof c.id === 'string' && Array.isArray(root.DND_EXAMPLES) && root.DND_EXAMPLES.some((e) => e.id === c.id);
 
-  const api = { KEY, SEED_KEY, createLocalAdapter, createStore, memoryStorage, seedExamples, isExample };
+  const api = { KEY, SEED_KEY, PIC_KEY, createLocalAdapter, createStore, memoryStorage, seedExamples, isExample };
   root.DND_STORE = api;
   root.dndStore = createStore();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

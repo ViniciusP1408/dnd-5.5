@@ -10,7 +10,7 @@ const shell = fs.readFileSync(path.join(ROOT, 'templates', 'site-shell.html'), '
 const CORE = ['scripts/core/dom.js', 'scripts/ui/vfx.js'];
 // fichas de exemplo (Grand Chase): só nas telas que listam ou abrem personagens
 const EXAMPLES = 'scripts/content/exemplos.js';
-const RULES = ['scripts/rules/core.js', 'scripts/rules/class-core.js', 'scripts/rules/species-core.js', 'scripts/rules/inventory.js', 'scripts/rules/dice.js', 'scripts/rules/spell-auto.js', 'scripts/rules/summon.js', 'scripts/rules/character.js', 'scripts/core/store.js'];
+const RULES = ['scripts/rules/core.js', 'scripts/rules/class-core.js', 'scripts/rules/species-core.js', 'scripts/content/homebrew.js', 'scripts/rules/inventory.js', 'scripts/rules/dice.js', 'scripts/rules/spell-auto.js', 'scripts/rules/summon.js', 'scripts/rules/character.js', 'scripts/core/store.js'];
 const CAT = (names) => names.map((n) => `scripts/catalogs/${n}.js`);
 const ALL_CATS = CAT(['classes', 'species', 'backgrounds', 'feats', 'spells', 'equipment']);
 

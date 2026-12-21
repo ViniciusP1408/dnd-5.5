@@ -419,6 +419,9 @@
         if (L >= 20) add('golpe-de-sorte', 'Golpe de Sorte', 1, 'all');
         break;
     }
+    // espécies com contadores próprios (hoje só o Asmodiano, homebrew em scripts/content/homebrew.js)
+    const spc = deps().speciesCore[c.speciesId];
+    if (spc && typeof spc.resources === 'function') for (const r of spc.resources(c, pb) || []) if (r) add(r.id, r.label, r.max, r.short, r.note ? { note: r.note } : null);
     const man = cc && cc.maneuvers && cc.maneuvers[c.subclassId];
     if (man && man.dice[L - 1]) add('superioridade', 'Dados de Superioridade', man.dice[L - 1], 'all', { die: man.die[L - 1] });
     return out.map((r) => ({ ...r, used: Math.min(r.max, Number(c.state.resources[r.id]) || 0) }));

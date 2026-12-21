@@ -292,6 +292,8 @@
     const sp = S.find((s) => s.id === item) || S[0];
     const core = W.DND_SPECIES_CORE[sp.id] || {};
     const detail = html`<h2>${sp.name}</h2>
+      ${sp.homebrew ? html`<p class="chips"><span class="chip chip--accent">Homebrew</span><span class="chip">${sp.source}</span></p>` : ''}
+      ${bookFigure(sp.figure)}
       <div class="prose">${paragraphs(sp.lore)}</div>
       <table class="traits"><tbody>
         <tr><th scope="row">Tipo de Criatura</th><td>${sp.creatureType}</td></tr>
@@ -300,8 +302,9 @@
       </tbody></table>
       <h3>Traços de ${sp.name}</h3>
       <div class="prose">${sp.traits.map((t) => (t.title ? html`<p><span class="rule-title">${t.title}.</span> ${t.text}</p>` : html`<p>${t.text}</p>`))}</div>
-      ${(core.choices || []).filter((c) => c.table).map((c) => html`<h4>${c.label}</h4>${choiceTable(c)}`)}`;
-    $('#view').innerHTML = String(split(listNav(S.map((s) => ({ id: s.id, name: s.name })), 'especies', sp.id), detail));
+      ${(core.choices || []).filter((c) => c.table).map((c) => html`<h4>${c.label}</h4>${choiceTable(c)}`)}
+      ${sp.scenes && sp.scenes.length ? html`<div class="scenes">${sp.scenes.map((f) => bookFigure(f))}</div>` : ''}`;
+    $('#view').innerHTML = String(split(listNav(S.map((s) => ({ id: s.id, name: s.homebrew ? s.name + ' (homebrew)' : s.name })), 'especies', sp.id), detail));
   }
 
   // ---------- ANTECEDENTES ----------

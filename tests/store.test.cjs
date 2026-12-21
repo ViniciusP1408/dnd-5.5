@@ -35,11 +35,11 @@ test('exportar e importar JSON (ids repetidos ganham novo id)', async () => {
 });
 
 // fichas de exemplo dos 12 Escolhidos de Grand Chase (20/12)
-test('fichas de exemplo: 12, nível 3, sem escolhas pendentes', () => {
+test('fichas de exemplo: 16 (12 Escolhidos + Dio, Zero, Lire e Ryan), nível 3, sem escolhas pendentes', () => {
   require('../scripts/content/exemplos.js');
   const ex = G.DND_EXAMPLES;
-  assert.equal(ex.length, 12);
-  assert.equal(new Set(ex.map((c) => c.id)).size, 12);
+  assert.equal(ex.length, 16);
+  assert.equal(new Set(ex.map((c) => c.id)).size, 16);
   for (const c of ex) {
     assert.equal(c.level, 3, c.name);
     assert.deepEqual(G.DND_CHARACTER.validate(c).map((i) => i.msg), [], c.name);
@@ -50,16 +50,34 @@ test('fichas de exemplo entram uma vez; excluída não volta; restaurar devolve'
   const mem = G.DND_STORE.memoryStorage();
   const s = G.DND_STORE.createStore(G.DND_STORE.createLocalAdapter(mem));
   const ex = G.DND_EXAMPLES;
-  assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem }), 12);
-  assert.equal((await s.list()).length, 12);
+  assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem }), 16);
+  assert.equal((await s.list()).length, 16);
   const first = await s.get(ex[0].id);
   first.state.hp = 1;
   await s.save(first);
   await s.remove(ex[1].id);
   assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem }), 0);
-  assert.equal((await s.list()).length, 11);
+  assert.equal((await s.list()).length, 15);
   assert.equal((await s.get(ex[0].id)).state.hp, 1);
-  assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem, restore: true }), 12);
-  assert.equal((await s.list()).length, 12);
+  assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem, restore: true }), 16);
+  assert.equal((await s.list()).length, 16);
   assert.equal((await s.get(ex[0].id)).state.hp, null);
+});
+
+test('ficha de exemplo já salva sem imagem recebe a imagem nova uma vez, sem perder o que mudou', async () => {
+  const mem = G.DND_STORE.memoryStorage();
+  const s = G.DND_STORE.createStore(G.DND_STORE.createLocalAdapter(mem));
+  const ex = G.DND_EXAMPLES[0];
+  G.DND_STORE.seedExamples([{ ...ex, portrait: '' }], { storage: mem });
+  const old = await s.get(ex.id);
+  old.state.hp = 3;
+  await s.save(old);
+  G.DND_STORE.seedExamples([ex], { storage: mem });
+  const now = await s.get(ex.id);
+  assert.equal(now.portrait, ex.portrait);
+  assert.equal(now.state.hp, 3);
+  now.portrait = '';
+  await s.save(now);
+  G.DND_STORE.seedExamples([ex], { storage: mem });
+  assert.equal((await s.get(ex.id)).portrait, '');
 });

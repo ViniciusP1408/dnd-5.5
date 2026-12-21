@@ -1,5 +1,6 @@
 'use strict';
 const { loadLines, cleanSlice, findLine, writeCatalog, slug, reflow, splitTitle } = require('./source.cjs');
+const { applySpeciesFigures } = require('./ilustracoes.cjs');
 
 const BACKGROUNDS = ['Acólito', 'Andarilho', 'Artesão', 'Artista', 'Charlatão', 'Criminoso', 'Eremita', 'Escriba', 'Fazendeiro', 'Guarda', 'Guia', 'Marinheiro', 'Mercador', 'Nobre', 'Sábio', 'Soldado'];
 const SPECIES = ['Aasimar', 'Anão', 'Draconato', 'Elfo', 'Gnomo', 'Golias', 'Humano', 'Orc', 'Pequenino', 'Tiferino'];
@@ -67,6 +68,7 @@ function run() {
     return { id: slug(name), name, creatureType: hm ? hm[1] : 'Humanoide', size: hm ? hm[2].trim() : '', speed: hm ? hm[3] : '9 metros', lore, traits };
   });
   writeCatalog('backgrounds.js', 'DND_BACKGROUNDS', backgrounds.filter(Boolean));
+  applySpeciesFigures(species);
   writeCatalog('species.js', 'DND_SPECIES', species);
   console.log(`Antecedentes: ${backgrounds.filter(Boolean).length}; Espécies: ${species.length}`);
 }

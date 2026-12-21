@@ -19,7 +19,7 @@
           ${EXAMPLES.length ? html`<button class="btn" type="button" data-act="restore-examples" title="Devolve as fichas de exemplo (Grand Chase) ao original e traz de volta as que foram excluídas">Restaurar fichas de exemplo</button>` : ''}
         </div>
       </div>
-      ${chars.some(isExample) ? html`<p class="muted examples-note">As fichas marcadas como <span class="chip chip--accent">Exemplo</span> são os 12 Escolhidos de Grand Chase, prontos no nível 3 para você ver como a ficha funciona. Pode mexer à vontade: "Restaurar fichas de exemplo" volta tudo ao original.</p>` : ''}
+      ${chars.some(isExample) ? html`<p class="muted examples-note">As fichas marcadas como <span class="chip chip--accent">Exemplo</span> são personagens de Grand Chase (os 12 Escolhidos da profecia, mais Dio, Zero, Lire e Ryan), prontos no nível 3 para você ver como a ficha funciona. Pode mexer à vontade: "Restaurar fichas de exemplo" volta tudo ao original.</p>` : ''}
       ${chars.length
         ? html`<div class="grid grid--cards">${chars.map((c) => {
             const d = CH.derive(c);
@@ -67,7 +67,7 @@
         await store.save(copy);
         toast('Personagem duplicado.', 'ok');
       } else if (act === 'restore-examples') {
-        if (!confirm('Restaurar as 12 fichas de exemplo? As que foram excluídas voltam e as mudanças feitas nelas são desfeitas. Seus outros personagens não mudam.')) return;
+        if (!confirm(`Restaurar as ${EXAMPLES.length} fichas de exemplo? As que foram excluídas voltam e as mudanças feitas nelas são desfeitas. Seus outros personagens não mudam.`)) return;
         window.DND_STORE.seedExamples(EXAMPLES, { restore: true });
         toast('Fichas de exemplo restauradas.', 'ok');
       } else if (act === 'del') {

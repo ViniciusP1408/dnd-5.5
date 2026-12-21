@@ -43,7 +43,20 @@ window.DND_SPECIES = [
     "title": "Transfiguração Radiante",
     "text": "Luz abrasadora irradia temporariamente de seus olhos e boca. Pela duração da transformação, você emite Luz Plena em um raio de 3 metros e Meia-luz por mais 3 metros, e no fim de cada um de seus turnos, cada criatura a até 3 metros de você sofre dano Radiante igual ao seu Bônus de Proficiência."
    }
-  ]
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Aasimares de asas luminosas entre ruínas de pedra",
+   "page": 186,
+   "images": [
+    {
+     "src": "images/especies/aasimar-1.jpg",
+     "mask": "images/especies/aasimar-1-mascara.jpg",
+     "width": 682,
+     "height": 439
+    }
+   ]
+  }
  },
  {
   "id": "anao",
@@ -71,7 +84,20 @@ window.DND_SPECIES = [
     "title": "Conhecimento de Pedras",
     "text": "Como uma Ação Bônus, você adquire Sismiconsciência com um alcance de 18 metros por 10 minutos. Você deve estar em, ou tocar, uma superfície de pedra para usar a Sismiconsciência. A pedra pode ser natural ou trabalhada. Você pode usar essa Ação Bônus um número de vezes igual ao seu Bônus de Proficiência, e você restaura todos os usos gastos quando completa um Descanso Longo."
    }
-  ]
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Anões trabalhando numa forja",
+   "page": 187,
+   "images": [
+    {
+     "src": "images/especies/anao-1.jpg",
+     "mask": "images/especies/anao-1-mascara.jpg",
+     "width": 817,
+     "height": 548
+    }
+   ]
+  }
  },
  {
   "id": "draconato",
@@ -103,7 +129,20 @@ window.DND_SPECIES = [
     "title": "Voo Dracônico",
     "text": "No nível 5 do personagem, você pode canalizar magia dracônica para beneficiar de um voo temporário. Como uma Ação Bônus, você cria asas espectrais nas costas que duram 10 minutos ou até que você as retraia (nenhuma ação é necessária) ou tem a condição Incapacitado. Pela duração, você tem um Deslocamento de Voo igual ao seu Deslocamento. Suas asas parecem feitas da mesma energia que o seu Ataque de Sopro. Após usar esse traço, você não pode usá-lo novamente até completar um Descanso Longo."
    }
-  ]
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Draconatos reunidos com outros aventureiros",
+   "page": 188,
+   "images": [
+    {
+     "src": "images/especies/draconato-1.jpg",
+     "mask": "images/especies/draconato-1-mascara.jpg",
+     "width": 717,
+     "height": 468
+    }
+   ]
+  }
  },
  {
   "id": "elfo",
@@ -112,7 +151,7 @@ window.DND_SPECIES = [
   "size": "Médio (cerca de 1,50-1,80 metro de altura)",
   "speed": "9 metros",
   "lore": [
-   "Criados por Corellon, os primeiros elfos podiam mudar de forma à vontade. Essa habilidade foi perdida quando Corellon os amaldiçoou por conspirarem com Lolth, que falhou em usurpar seu domínio. Após a queda de Lolth no Abismo, a maioria dos elfos a renunciou e recebeu o perdão de Corellon, mas o que ele havia tomado deles se perdeu para sempre. Impossibilitados de mudar de forma à vontade, os elfos recuaram para Faéria, onde sua tristeza aumentou sob a influência daquele plano. Com o tempo, a curiosidade levou muitos a explorar outros planos de existência, incluindo mundos do Plano Material. Elfos possuem orelhas pontudas e não têm pelos faciais ou corporais. Vivem cerca de 750 anos e não dormem, mas entram em transe para descansar, mantendo a consciência do ambiente enquanto revisitam memórias e meditações. Um ambiente transforma sutilmente os elfos depois que eles o habitam por um milênio ou mais, e lhes concede certos tipos de magia. Altos elfos, drow e elfos silvestres são exemplos de elfos transformados assim. Altos elfos receberam magia das encruzilhadas entre Faéria e o Plano Material. Em alguns mundos, esses elfos são conhecidos por outros nomes, como elfos solares ou lunares em Reinos Esquecidos, Silvanesti e Qualinesti em Dragonlance, e Aereni em Eberron. Os drow normalmente residem em Umbraeterna, que os moldou. Embora alguns indivíduos e sociedades drow evitem essa região, eles ainda carregam sua magia. No cenário de Eberron, os drow habitam florestas tropicais e ruínas ciclópicas no continente de Xen’drik. Elfos silvestres, também conhecidos como elfos selvagens, elfos verdes e elfos dos bosques, carregam a magia das florestas primitivas. Grugach são elfos silvestres reclusos de Greyhawk, enquanto Kagonesti e Tairnadal são elfos silvestres de Dragonlance e Eberron, respectivamente. Um navio parte de uma cidade construída pelos altos elfos."
+   "Criados por Corellon, os primeiros elfos podiam mudar de forma à vontade. Essa habilidade foi perdida quando Corellon os amaldiçoou por conspirarem com Lolth, que falhou em usurpar seu domínio. Após a queda de Lolth no Abismo, a maioria dos elfos a renunciou e recebeu o perdão de Corellon, mas o que ele havia tomado deles se perdeu para sempre. Impossibilitados de mudar de forma à vontade, os elfos recuaram para Faéria, onde sua tristeza aumentou sob a influência daquele plano. Com o tempo, a curiosidade levou muitos a explorar outros planos de existência, incluindo mundos do Plano Material. Elfos possuem orelhas pontudas e não têm pelos faciais ou corporais. Vivem cerca de 750 anos e não dormem, mas entram em transe para descansar, mantendo a consciência do ambiente enquanto revisitam memórias e meditações. Um ambiente transforma sutilmente os elfos depois que eles o habitam por um milênio ou mais, e lhes concede certos tipos de magia. Altos elfos, drow e elfos silvestres são exemplos de elfos transformados assim. Altos elfos receberam magia das encruzilhadas entre Faéria e o Plano Material. Em alguns mundos, esses elfos são conhecidos por outros nomes, como elfos solares ou lunares em Reinos Esquecidos, Silvanesti e Qualinesti em Dragonlance, e Aereni em Eberron. Os drow normalmente residem em Umbraeterna, que os moldou. Embora alguns indivíduos e sociedades drow evitem essa região, eles ainda carregam sua magia. No cenário de Eberron, os drow habitam florestas tropicais e ruínas ciclópicas no continente de Xen’drik. Elfos silvestres, também conhecidos como elfos selvagens, elfos verdes e elfos dos bosques, carregam a magia das florestas primitivas. Grugach são elfos silvestres reclusos de Greyhawk, enquanto Kagonesti e Tairnadal são elfos silvestres de Dragonlance e Eberron, respectivamente."
   ],
   "traits": [
    {
@@ -134,6 +173,33 @@ window.DND_SPECIES = [
    {
     "title": "Transe",
     "text": "Você pode completar um Descanso Longo em 4 horas ao meditar, sem a necessidade de dormir, mantendo a consciência, e magia não pode forçá-lo a dormir."
+   }
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Elfos de várias linhagens num jardim",
+   "page": 189,
+   "images": [
+    {
+     "src": "images/especies/elfo-1.jpg",
+     "mask": "images/especies/elfo-1-mascara.jpg",
+     "width": 788,
+     "height": 514
+    }
+   ]
+  },
+  "scenes": [
+   {
+    "caption": "Um navio parte de uma cidade construída pelos altos elfos.",
+    "page": 190,
+    "images": [
+     {
+      "src": "images/especies/elfo-cena-190-1.jpg",
+      "mask": "images/especies/elfo-cena-190-1-mascara.jpg",
+      "width": 822,
+      "height": 549
+     }
+    ]
    }
   ]
  },
@@ -167,7 +233,20 @@ window.DND_SPECIES = [
     "title": "Gnomo do Bosque",
     "text": "Você conhece o truque Ilusão Menor. Você também sempre tem a magia Falar com Animais preparada. É possível conjurá-la sem um espaço de magia um número de vezes igual ao seu Bônus de Proficiência, e você restaura todos os usos gastos quando completa um Descanso Longo. Você também pode usar qualquer espaço de magia que tiver para conjurá-la."
    }
-  ]
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Gnomos numa oficina, ao redor de um grande autômato",
+   "page": 191,
+   "images": [
+    {
+     "src": "images/especies/gnomo-1.jpg",
+     "mask": "images/especies/gnomo-1-mascara.png",
+     "width": 682,
+     "height": 446
+    }
+   ]
+  }
  },
  {
   "id": "golias",
@@ -215,7 +294,20 @@ window.DND_SPECIES = [
     "title": "Porte Poderoso",
     "text": "Você tem Vantagem em qualquer teste de atributo que realizar para encerrar a condição Imobilizado. Você também conta como um tamanho maior ao determinar sua capacidade de carga."
    }
-  ]
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Golias erguendo uma enorme coluna de pedra",
+   "page": 192,
+   "images": [
+    {
+     "src": "images/especies/golias-1.jpg",
+     "mask": "images/especies/golias-1-mascara.png",
+     "width": 682,
+     "height": 446
+    }
+   ]
+  }
  },
  {
   "id": "humano",
@@ -238,6 +330,34 @@ window.DND_SPECIES = [
    {
     "title": "Versátil",
     "text": "Você adquire um talento de Origem à sua escolha (veja o capítulo 5). Habilidoso é recomendado."
+   }
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Uma multidão de humanos comemorando sob bandeirolas",
+   "page": 193,
+   "images": [
+    {
+     "src": "images/especies/humano-1.jpg",
+     "mask": "images/especies/humano-1-mascara.png",
+     "width": 749,
+     "height": 477
+    }
+   ]
+  },
+  "scenes": [
+   {
+    "caption": null,
+    "alt": "Uma adaga, um pingente e cartas de baralho",
+    "page": 193,
+    "images": [
+     {
+      "src": "images/especies/humano-cena-193-1.jpg",
+      "mask": "images/especies/humano-cena-193-1-mascara.png",
+      "width": 454,
+      "height": 264
+     }
+    ]
    }
   ]
  },
@@ -263,7 +383,20 @@ window.DND_SPECIES = [
     "title": "Vigor Implacável",
     "text": "Ao ser reduzido a 0 Pontos de Vida, mas não morto imediatamente, você fica com 1 Ponto de Vida. Após usar este traço, você não pode fazê-lo novamente até completar um Descanso Longo."
    }
-  ]
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Orcs e companheiros atravessando um desfiladeiro",
+   "page": 194,
+   "images": [
+    {
+     "src": "images/especies/orc-1.jpg",
+     "mask": "images/especies/orc-1-mascara.jpg",
+     "width": 749,
+     "height": 484
+    }
+   ]
+  }
  },
  {
   "id": "pequenino",
@@ -291,7 +424,20 @@ window.DND_SPECIES = [
     "title": "Furtividade Natural",
     "text": "Você pode executar a ação Esconder mesmo quando estiver encoberto apenas por uma criatura que seja pelo menos um tamanho maior que você."
    }
-  ]
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Pequeninos reunidos à mesa num banquete",
+   "page": 195,
+   "images": [
+    {
+     "src": "images/especies/pequenino-1.jpg",
+     "mask": "images/especies/pequenino-1-mascara.jpg",
+     "width": 749,
+     "height": 493
+    }
+   ]
+  }
  },
  {
   "id": "tiferino",
@@ -314,6 +460,46 @@ window.DND_SPECIES = [
    {
     "title": "Presença Sobrenatural",
     "text": "Você conhece o truque Taumaturgia. Ao conjurar com este traço, a magia usa o mesmo atributo de conjuração que você usa para sua Característica Legado Ínfero."
+   }
+  ],
+  "figure": {
+   "caption": null,
+   "alt": "Tiferinos jogando cartas ao redor de uma mesa",
+   "page": 197,
+   "images": [
+    {
+     "src": "images/especies/tiferino-1.jpg",
+     "mask": "images/especies/tiferino-1-mascara.jpg",
+     "width": 788,
+     "height": 526
+    }
+   ]
+  },
+  "scenes": [
+   {
+    "caption": "Tiferino Infernal, Tiferino Ctônico e Tiferino Abissal",
+    "page": 196,
+    "images": [
+     {
+      "src": "images/especies/tiferino-legados-1.jpg",
+      "mask": "images/especies/tiferino-legados-1-mascara.png",
+      "width": 355,
+      "height": 216
+     }
+    ]
+   },
+   {
+    "caption": null,
+    "alt": "Um tiferino de armadura",
+    "page": 196,
+    "images": [
+     {
+      "src": "images/especies/tiferino-cena-196-1.jpg",
+      "mask": "images/especies/tiferino-cena-196-1-mascara.jpg",
+      "width": 396,
+      "height": 1069
+     }
+    ]
    }
   ]
  }

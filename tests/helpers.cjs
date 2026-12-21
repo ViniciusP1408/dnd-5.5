@@ -9,6 +9,7 @@ global.window = globalThis;
 }
 for (const f of ['classes', 'species', 'backgrounds', 'feats', 'spells', 'equipment', 'rules']) require(path.join(ROOT, 'scripts/catalogs', f + '.js'));
 for (const f of ['core', 'class-core', 'species-core', 'inventory', 'dice', 'spell-auto', 'summon', 'character']) require(path.join(ROOT, 'scripts/rules', f + '.js'));
+require(path.join(ROOT, 'scripts/content/homebrew.js'));
 require(path.join(ROOT, 'scripts/core/store.js'));
 
 function makeChar(over) {

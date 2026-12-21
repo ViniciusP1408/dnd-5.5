@@ -9,7 +9,7 @@ const uniq = (arr) => new Set(arr).size === arr.length;
 test('contagens dos catálogos batem com o Livro do Jogador', () => {
   assert.equal(G.DND_CLASSES.length, 12);
   assert.equal(G.DND_CLASSES.reduce((n, c) => n + c.subclasses.length, 0), 48);
-  assert.equal(G.DND_SPECIES.length, 10);
+  assert.equal(G.DND_SPECIES.filter((s) => !s.homebrew).length, 10); // homebrew (scripts/content/homebrew.js) fora da conta do livro
   assert.equal(G.DND_BACKGROUNDS.length, 16);
   assert.equal(G.DND_FEATS.length, 75);
   assert.ok(G.DND_SPELLS.length >= 390, 'magias: ' + G.DND_SPELLS.length);
@@ -298,7 +298,7 @@ test('diferenças 5.0 → 5.5 da página inicial: links existem e os números ba
   assert.ok(uniq(G.DND_DIFFERENCES.map((g) => g.id)));
   // espécies: as 10 do livro de 2024 aparecem uma vez e cada traço citado existe
   const S = G.DND_DIFFERENCES_SPECIES;
-  assert.deepEqual(S.filter((x) => x.to).map((x) => x.to).sort(), G.DND_SPECIES.map((x) => x.id).sort());
+  assert.deepEqual(S.filter((x) => x.to).map((x) => x.to).sort(), G.DND_SPECIES.filter((x) => !x.homebrew).map((x) => x.id).sort());
   for (const x of S.filter((y) => y.to)) for (const ch of x.changes) if (ch.trait) assert.ok(G.DND_SPECIES.find((y) => y.id === x.to).traits.some((t) => t.title === ch.name), x.to + ': ' + ch.name);
   // condições: as 15 de 2024 cobertas uma vez (mudadas + iguais)
   const CD = G.DND_DIFFERENCES_CONDITIONS;

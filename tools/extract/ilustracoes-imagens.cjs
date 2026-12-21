@@ -3,7 +3,8 @@
  * Tira do PDF as ilustrações de criaturas listadas em ilustracoes.json (pedido de 18/12/2026: "trazer a imagem das
  * criaturas que tem no livro") para images/criaturas/: <id>-<n>.jpg (a arte) e <id>-<n>-mascara.jpg (o recorte em tons
  * de cinza que o PDF usa como transparência; a tela usa como máscara de luminância). Precisa do PDF; roda uma vez só:
- *   node tools/extract/ilustracoes-imagens.cjs "<caminho do PDF>"
+ *   node tools/extract/ilustracoes-imagens.cjs "<caminho do PDF>" [pasta]
+ * Com [pasta] (criaturas, classes ou especies), tira só as ilustrações dessa pasta.
  * Usa pdf-imagens.cjs para extrair cada página e confere o tamanho de cada imagem com o JSON.
  */
 const { execFileSync } = require('child_process');
@@ -16,7 +17,9 @@ const pdf = process.argv[2];
 if (!pdf) throw new Error('uso: node tools/extract/ilustracoes-imagens.cjs "<PDF do Livro do Jogador>"');
 const read = (f, pasta) => JSON.parse(fs.readFileSync(path.join(__dirname, f), 'utf8')).map((x) => ({ ...x, pasta }));
 // criaturas (Entrega 17) em images/criaturas/ e classes (Entrega 18) em images/classes/
-const list = [...read('ilustracoes.json', 'criaturas'), ...read('ilustracoes-classes.json', 'classes')];
+// espécies (Entrega 46) em images/especies/
+const only = process.argv[3];
+const list = [...read('ilustracoes.json', 'criaturas'), ...read('ilustracoes-classes.json', 'classes'), ...read('ilustracoes-especies.json', 'especies')].filter((f) => !only || f.pasta === only);
 const images = path.join(__dirname, '..', '..', 'images');
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ilustracoes-'));
 const done = new Map();
