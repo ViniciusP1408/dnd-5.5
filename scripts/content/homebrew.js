@@ -398,7 +398,7 @@
       { id: 'impacto-de-alma', level: 3, title: 'Impacto de Alma', cost: 1, when: 'Ação de Magia', dice: S4('2d8', '3d8', '4d8', '5d8'), type: 'Trovejante', save: 'Constituição', text: 'Você crava as lâminas no chão e solta uma onda de choque. Cada criatura em uma Emanação de 3 metros originada de você faz uma salvaguarda de Constituição: na falha, sofre 2d8 de dano Trovejante e é empurrada 3 metros; no sucesso, sofre metade do dano.' },
       { id: 'frenesi', level: 5, title: 'Frenesi da Natureza', cost: 1, when: 'Ação Bônus', text: 'Você assume a Forma Selvagem sem gastar um uso dela. Se não tiver Forma Selvagem, ganha PV temporários iguais ao seu nível.' },
       { id: 'asa-de-corvo', level: 11, title: 'Asa de Corvo', cost: 2, when: 'Ação Bônus', text: 'Asas de corvo brotam das suas costas por 1 minuto: você tem Deslocamento de Voo igual ao seu Deslocamento.' },
-      { id: 'lanca-xenocida', level: 17, title: 'Lança Xenocida', cost: 3, when: 'Ação de Magia', dice: '8d10', type: 'Elétrico', save: 'Destreza', text: 'Você arremessa a Lança da Tempestade, que vira um raio numa Linha de 30 metros de comprimento e 1,5 metro de largura e volta para a sua mão. Cada criatura na Linha faz uma salvaguarda de Destreza: sofre 8d10 de dano Elétrico na falha, ou metade no sucesso.' },
+      { id: 'lanca-xenocida', level: 17, title: 'Lança da Tempestade', cost: 3, when: 'Ação de Magia', dice: '8d10', type: 'Elétrico', save: 'Destreza', text: 'Você arremessa a Lança da Tempestade, que vira um raio numa Linha de 30 metros de comprimento e 1,5 metro de largura e volta para a sua mão. Cada criatura na Linha faz uma salvaguarda de Destreza: sofre 8d10 de dano Elétrico na falha, ou metade no sucesso.' },
     ],
   });
 
