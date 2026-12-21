@@ -8,16 +8,18 @@ const ROOT = path.join(__dirname, '..');
 const shell = fs.readFileSync(path.join(ROOT, 'templates', 'site-shell.html'), 'utf8');
 
 const CORE = ['scripts/core/dom.js', 'scripts/ui/vfx.js'];
+// fichas de exemplo (Grand Chase): só nas telas que listam ou abrem personagens
+const EXAMPLES = 'scripts/content/exemplos.js';
 const RULES = ['scripts/rules/core.js', 'scripts/rules/class-core.js', 'scripts/rules/species-core.js', 'scripts/rules/inventory.js', 'scripts/rules/dice.js', 'scripts/rules/spell-auto.js', 'scripts/rules/summon.js', 'scripts/rules/character.js', 'scripts/core/store.js'];
 const CAT = (names) => names.map((n) => `scripts/catalogs/${n}.js`);
 const ALL_CATS = CAT(['classes', 'species', 'backgrounds', 'feats', 'spells', 'equipment']);
 
 const PAGES = [
-  { file: 'index.html', id: 'inicio', title: 'Início', desc: 'Grimório D&D 5.5 — criação de personagens e compêndio de regras.', scripts: [...CORE, ...CAT(['classes', 'species', 'backgrounds', 'feats', 'equipment']), ...RULES] },
+  { file: 'index.html', id: 'inicio', title: 'Início', desc: 'Grimório D&D 5.5 — criação de personagens e compêndio de regras.', scripts: [...CORE, ...CAT(['classes', 'species', 'backgrounds', 'feats', 'equipment']), ...RULES, EXAMPLES] },
   { file: 'compendio.html', id: 'compendio', title: 'Compêndio', desc: 'Regras, classes, subclasses, espécies, antecedentes, talentos, magias e equipamento do D&D 5.5.', scripts: [...CORE, ...ALL_CATS, ...CAT(['rules']), ...RULES, 'scripts/content/diferencas.js'] },
-  { file: 'personagens.html', id: 'personagens', title: 'Personagens', desc: 'Seus personagens salvos.', scripts: [...CORE, ...CAT(['classes', 'species', 'backgrounds', 'feats', 'equipment']), ...RULES, 'scripts/ui/portrait.js'] },
+  { file: 'personagens.html', id: 'personagens', title: 'Personagens', desc: 'Seus personagens salvos.', scripts: [...CORE, ...CAT(['classes', 'species', 'backgrounds', 'feats', 'equipment']), ...RULES, EXAMPLES, 'scripts/ui/portrait.js'] },
   { file: 'criador.html', id: 'criador', title: 'Criar Personagem', desc: 'Assistente de criação de personagem D&D 5.5.', scripts: [...CORE, ...ALL_CATS, ...RULES, 'scripts/ui/choices.js'] },
-  { file: 'ficha.html', id: 'ficha', title: 'Ficha', desc: 'Ficha de personagem D&D 5.5.', scripts: [...CORE, ...ALL_CATS, 'scripts/catalogs/rules.js', ...RULES, 'scripts/ui/choices.js', 'scripts/ui/rolls.js', 'scripts/ui/portrait.js'] },
+  { file: 'ficha.html', id: 'ficha', title: 'Ficha', desc: 'Ficha de personagem D&D 5.5.', scripts: [...CORE, ...ALL_CATS, 'scripts/catalogs/rules.js', ...RULES, EXAMPLES, 'scripts/ui/choices.js', 'scripts/ui/rolls.js', 'scripts/ui/portrait.js'] },
 ];
 
 function build() {

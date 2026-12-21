@@ -33,3 +33,33 @@ test('exportar e importar JSON (ids repetidos ganham novo id)', async () => {
   assert.equal(single[0].name, 'Solto');
   await assert.rejects(() => s.importJSON('{"foo":1}'));
 });
+
+// fichas de exemplo dos 12 Escolhidos de Grand Chase (20/12)
+test('fichas de exemplo: 12, nível 3, sem escolhas pendentes', () => {
+  require('../scripts/content/exemplos.js');
+  const ex = G.DND_EXAMPLES;
+  assert.equal(ex.length, 12);
+  assert.equal(new Set(ex.map((c) => c.id)).size, 12);
+  for (const c of ex) {
+    assert.equal(c.level, 3, c.name);
+    assert.deepEqual(G.DND_CHARACTER.validate(c).map((i) => i.msg), [], c.name);
+  }
+});
+
+test('fichas de exemplo entram uma vez; excluída não volta; restaurar devolve', async () => {
+  const mem = G.DND_STORE.memoryStorage();
+  const s = G.DND_STORE.createStore(G.DND_STORE.createLocalAdapter(mem));
+  const ex = G.DND_EXAMPLES;
+  assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem }), 12);
+  assert.equal((await s.list()).length, 12);
+  const first = await s.get(ex[0].id);
+  first.state.hp = 1;
+  await s.save(first);
+  await s.remove(ex[1].id);
+  assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem }), 0);
+  assert.equal((await s.list()).length, 11);
+  assert.equal((await s.get(ex[0].id)).state.hp, 1);
+  assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem, restore: true }), 12);
+  assert.equal((await s.list()).length, 12);
+  assert.equal((await s.get(ex[0].id)).state.hp, null);
+});

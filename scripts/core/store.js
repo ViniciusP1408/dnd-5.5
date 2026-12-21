@@ -75,7 +75,43 @@
     };
   }
 
-  const api = { KEY, createLocalAdapter, createStore, memoryStorage };
+  /*
+   * Fichas de exemplo (scripts/content/exemplos.js): entram uma vez em cada navegador.
+   * SEED_KEY guarda os ids já colocados, para que uma ficha de exemplo excluída não volte sozinha.
+   * restore = true devolve todas ao original (substitui as cópias editadas).
+   */
+  const SEED_KEY = 'dnd55.examples.v1';
+  function seedExamples(examples, opts) {
+    const st = (opts && opts.storage) || (typeof localStorage !== 'undefined' ? localStorage : null);
+    if (!st || !Array.isArray(examples) || !examples.length) return 0;
+    const restore = !!(opts && opts.restore);
+    let seeded = [];
+    let list = [];
+    try {
+      seeded = JSON.parse(st.getItem(SEED_KEY) || '[]');
+      list = JSON.parse(st.getItem(KEY) || '[]');
+    } catch (_) {
+      return 0;
+    }
+    if (!Array.isArray(seeded)) seeded = [];
+    if (!Array.isArray(list)) list = [];
+    let added = 0;
+    for (const ex of examples) {
+      if (!restore && seeded.includes(ex.id)) continue;
+      const copy = JSON.parse(JSON.stringify(ex));
+      const i = list.findIndex((c) => c.id === ex.id);
+      if (i >= 0 && !restore) continue;
+      if (i >= 0) list[i] = copy;
+      else list.push(copy);
+      added++;
+    }
+    st.setItem(KEY, JSON.stringify(list));
+    st.setItem(SEED_KEY, JSON.stringify([...new Set([...seeded, ...examples.map((e) => e.id)])]));
+    return added;
+  }
+  const isExample = (c) => !!c && typeof c.id === 'string' && Array.isArray(root.DND_EXAMPLES) && root.DND_EXAMPLES.some((e) => e.id === c.id);
+
+  const api = { KEY, SEED_KEY, createLocalAdapter, createStore, memoryStorage, seedExamples, isExample };
   root.DND_STORE = api;
   root.dndStore = createStore();
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

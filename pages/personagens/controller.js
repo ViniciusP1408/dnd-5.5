@@ -4,6 +4,8 @@
   const { html, $, mountHeader, download, pickFile, toast, slug } = window.DND_DOM;
   const store = window.dndStore;
   const CH = window.DND_CHARACTER;
+  const EXAMPLES = Array.isArray(window.DND_EXAMPLES) ? window.DND_EXAMPLES : [];
+  const isExample = (c) => window.DND_STORE.isExample(c);
 
   async function render() {
     const chars = await store.list();
@@ -14,14 +16,17 @@
           <a class="btn btn--primary" href="criador.html">✦ Novo personagem</a>
           <button class="btn" type="button" data-act="import">Importar JSON</button>
           <button class="btn" type="button" data-act="export-all" ${chars.length ? '' : 'disabled'}>Exportar todos</button>
+          ${EXAMPLES.length ? html`<button class="btn" type="button" data-act="restore-examples" title="Devolve as fichas de exemplo (Grand Chase) ao original e traz de volta as que foram excluídas">Restaurar fichas de exemplo</button>` : ''}
         </div>
       </div>
+      ${chars.some(isExample) ? html`<p class="muted examples-note">As fichas marcadas como <span class="chip chip--accent">Exemplo</span> são os 12 Escolhidos de Grand Chase, prontos no nível 3 para você ver como a ficha funciona. Pode mexer à vontade: "Restaurar fichas de exemplo" volta tudo ao original.</p>` : ''}
       ${chars.length
         ? html`<div class="grid grid--cards">${chars.map((c) => {
             const d = CH.derive(c);
             return html`<article class="card char-card" data-id="${c.id}">
               <span class="char-card__pic" aria-hidden="true">${c.portrait ? html`<img src="${c.portrait}" alt="" />` : window.DND_PORTRAIT.initials(c.name)}</span>
               <a class="card__title" href="ficha.html?id=${encodeURIComponent(c.id)}">${c.name || 'Sem nome'}</a>
+              ${isExample(c) ? html`<span class="chip chip--accent char-card__tag">Exemplo</span>` : ''}
               <span class="card__meta">${[d.species && d.species.name, d.cls && d.cls.name + (d.subclass ? ' (' + d.subclass.name + ')' : ''), 'Nível ' + c.level].filter(Boolean).join(' · ')}</span>
               <span class="card__meta">${d.background ? 'Antecedente: ' + d.background.name : ''}</span>
               <div class="char-card__stats"><span>PV ${d.hpMax}</span><span>CA ${d.ac.value}</span><span>BP +${d.pb}</span></div>
@@ -61,6 +66,10 @@
         const copy = { ...c, id: CH.uid(), name: (c.name || 'Personagem') + ' (cópia)', createdAt: new Date().toISOString() };
         await store.save(copy);
         toast('Personagem duplicado.', 'ok');
+      } else if (act === 'restore-examples') {
+        if (!confirm('Restaurar as 12 fichas de exemplo? As que foram excluídas voltam e as mudanças feitas nelas são desfeitas. Seus outros personagens não mudam.')) return;
+        window.DND_STORE.seedExamples(EXAMPLES, { restore: true });
+        toast('Fichas de exemplo restauradas.', 'ok');
       } else if (act === 'del') {
         const c = await store.get(id);
         if (!confirm(`Excluir "${c.name || 'Sem nome'}" deste navegador? Esta ação não pode ser desfeita (exporte antes se quiser guardar).`)) return;
