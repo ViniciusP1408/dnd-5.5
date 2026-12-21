@@ -442,25 +442,30 @@
    * Ataque Desarmado: dano normal (1 + Força), Artes Marciais do Monge, Combate Desarmado (1d6 + For, 1d8 sem arma nem
    * Escudo empunhados) e Valentão de Taverna (1d4 + For); fica o de maior média. Valentão também rola de novo o 1.
    */
+  /** Arma que desperta vestida nas mãos (Vembrassa) ou que vale também para socos (Vajra): só quando empunhada. */
+  const unarmedArts = (d) => (d.artifacts || []).filter((a) => a.def.unarmed && a.item.equipped);
   function unarmedAttack(d) {
+    const gear = unarmedArts(d).filter((a) => a.def.unarmed === 'bonus');
+    const magic = Math.max(0, ...gear.map((a) => a.bonus));
     const has = (id) => (d.featIds || []).includes(id);
     const monk = c.classId === 'monge';
     const ab = monk && d.mods.des > d.mods.for ? 'des' : 'for';
     const rage = c.state.raging && c.classId === 'barbaro' && ab === 'for' ? Number(String(d.progression['Dano da Fúria'] || '+2').replace('+', '')) : 0;
     const avg = (die) => { const [n, s] = die.split('d').map(Number); return (n * (s + 1)) / 2; };
-    const armed = !!c.shield || INV.weapons(c).some((x) => x.item.equipped);
+    const armed = !!c.shield || INV.weapons(c).some((x) => x.item.equipped && !gear.some((a) => a.item.uid === x.item.uid));
     const opts = [];
     if (monk) opts.push({ die: d.progression['Artes Marciais'] || '1d6', mod: d.mods[ab], src: 'Artes Marciais' });
     if (has('combate-desarmado')) opts.push({ die: armed ? '1d6' : '1d8', mod: d.mods.for, src: 'Combate Desarmado' });
     if (has('valentao-de-taverna')) opts.push({ die: '1d4', mod: d.mods.for, src: 'Valentão de Taverna' });
     const best = opts.sort((x, y) => avg(y.die) + y.mod - (avg(x.die) + x.mod))[0] || null;
     const die = best ? best.die : null;
-    const flat = best ? best.mod + rage : 1 + d.mods.for + rage;
+    const flat = (best ? best.mod : 1 + d.mods.for) + rage + magic;
     const notes = [];
+    if (magic) notes.push(gear[0].def.name + ' +' + magic);
     const used = (src) => (best && best.src === src ? best.die + ' + For; ' : '');
     if (has('combate-desarmado')) notes.push('Combate Desarmado: ' + used('Combate Desarmado') + (armed ? '1d8 sem arma nem Escudo empunhados; ' : '') + '1d4 em quem você Imobiliza, no início do turno');
     if (has('valentao-de-taverna')) notes.push('Valentão de Taverna: ' + used('Valentão de Taverna') + 'o 1 no dado de dano rola de novo; Empurrar 1,5 m (1×/turno, na ação Atacar)');
-    return { name: 'Ataque Desarmado', ab, atk: d.mods[ab] + d.pb, die, reroll1: !!die && has('valentao-de-taverna'), notes, expr: die ? die + plusFlat(flat) : String(Math.max(0, flat)) };
+    return { name: 'Ataque Desarmado', ab, atk: d.mods[ab] + d.pb + magic, die, reroll1: !!die && has('valentao-de-taverna'), notes, expr: die ? die + plusFlat(flat) : String(Math.max(0, flat)) };
   }
 
   const damageExpr = (a, twoHands) => (twoHands && a.versatile ? a.versatile : a.die) + plusFlat(a.dmgFlat) + (a.extra ? '+' + a.extra.dice : '');
@@ -1478,7 +1483,7 @@
               <details class="menu item__menu no-print"><summary class="btn btn--sm btn--ghost" aria-label="Ações do item">⋯</summary><div class="menu__list">
                 <button type="button" class="btn btn--sm btn--ghost" data-item-edit="${i}">Editar item (nome, peso, tipo…)</button>
                 ${isKit ? html`<button type="button" class="btn btn--sm btn--ghost" data-item-unpack="${i}">Abrir kit (separar itens)</button>` : ''}
-                ${art ? html`<p class="small muted">Bônus mágico pelo estágio da ${art.def.name}: +${art.bonus}.</p>` : equippable ? html`<label class="field field--inline"><span>Bônus mágico</span><select data-item-bonus="${i}">${[0, 1, 2, 3].map((n) => html`<option value="${n}" ${raw(Number(it.bonus) === n ? 'selected' : '')}>+${n}</option>`)}</select></label>` : ''}
+                ${art ? html`<p class="small muted">Bônus mágico pelo estágio (${art.def.name}): +${art.bonus}.</p>` : equippable ? html`<label class="field field--inline"><span>Bônus mágico</span><select data-item-bonus="${i}">${[0, 1, 2, 3].map((n) => html`<option value="${n}" ${raw(Number(it.bonus) === n ? 'selected' : '')}>+${n}</option>`)}</select></label>` : ''}
                 <label class="field"><span>Anotação</span><input type="text" data-item-note="${i}" value="${it.notes || ''}" maxlength="80" /></label>
                 <button type="button" class="btn btn--sm btn--danger" data-item-del="${i}">Remover</button>
               </div></details>
@@ -2345,7 +2350,7 @@
         }
         case 'unarmed': {
           const ua = unarmedAttack(d);
-          return rollTest(d, { label: 'Ataque Desarmado', base: ua.atk, kind: 'attack', ability: ua.ab, event: e, after: (r) => [{ label: r.nat20 ? 'Dano crítico' : 'Rolar dano', primary: true, run: () => { const notes = []; const expr = devastate(d, r.nat20, ua.expr, notes); if (ua.reroll1) notes.push('Dano Garantido: 1 rola de novo'); notes.push(...featDamageNotes(d, 'Contundente', r.nat20, true, true)); R.damage({ label: 'Ataque Desarmado', expr, crit: r.nat20 && !!ua.die, reroll1: ua.reroll1, kind: 'dano', type: 'Contundente', notes }); } }, ...smiteButton(d, r)] });
+          return rollTest(d, { label: 'Ataque Desarmado', base: ua.atk, kind: 'attack', ability: ua.ab, event: e, after: (r) => [{ label: r.nat20 ? 'Dano crítico' : 'Rolar dano', primary: true, run: () => { const notes = []; const expr = devastate(d, r.nat20, ua.expr, notes); if (ua.reroll1) notes.push('Dano Garantido: 1 rola de novo'); notes.push(...featDamageNotes(d, 'Contundente', r.nat20, true, true)); R.damage({ label: 'Ataque Desarmado', expr, crit: r.nat20 && !!ua.die, reroll1: ua.reroll1, kind: 'dano', type: 'Contundente', notes }); } }, ...unarmedArts(d).flatMap((a) => a.powers.filter((p) => p.onHit).map((p) => ({ label: p.title + ' (' + p.cost + ' Energia)', run: () => gdUse(CH.derive(c), a.def.id + ':' + p.id) }))), ...smiteButton(d, r)] });
         }
         case 'unarmed-dmg':
           return (({ expr, reroll1 }) => R.damage({ label: 'Ataque Desarmado', expr, reroll1, notes: reroll1 ? ['Dano Garantido: 1 rola de novo'] : [], kind: 'dano', type: 'Contundente' }))(unarmedAttack(d));

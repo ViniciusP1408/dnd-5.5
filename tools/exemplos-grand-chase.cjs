@@ -24,7 +24,7 @@ const SPECS = [
     classChoices: { 'estilo-de-luta': 'combate-com-armas-grandes' }, weaponMasteries: ['espada-grande', 'mangual', 'azagaia'],
     languages: ['Gigante', 'Orc'], alignment: 'CN',
     details: {
-      appearance: 'Cabelo branco comprido, sorriso de quem já viu tudo e uma espada grande que parece leve demais nas mãos dele.',
+      appearance: 'Cabelo preto espetado, sorriso de quem já viu tudo e uma espada grande que parece leve demais nas mãos dele.',
       personality: 'Preguiçoso e debochado fora da luta; dentro dela, o mais perigoso da sala.',
       ideals: 'Liberdade: viveu séculos demais para obedecer a regras que não fazem sentido.',
       bonds: 'Protege Elesis, a herdeira da família Sieghart, mesmo que ela não queira.',
@@ -148,7 +148,7 @@ const SPECS = [
     spells: ['bencao', 'curar-ferimentos', 'palavra-curativa', 'escudo-da-fe', 'auxilio', 'arma-espiritual'],
     languages: ['Celestial', 'Élfico'], alignment: 'NB',
     details: {
-      appearance: 'Cabelo longo e escuro, vestes de sacerdotisa e uma luz suave que parece segui-la.',
+      appearance: 'Cabelo branco preso, com enfeites dourados, olhos azuis, vestes de sacerdotisa e uma luz suave que parece segui-la.',
       personality: 'Doce, corajosa e serena, mesmo sabendo o peso que carrega.',
       ideals: 'Equilíbrio: manter selado o mal que a deusa prendeu.',
       bonds: 'A Vila de Gaon, que cuidou dela desde que nasceu.',
@@ -176,12 +176,12 @@ const SPECS = [
     classId: 'paladino', subclassId: 'juramento-da-devocao', speciesId: 'humano', backgroundId: 'acolito',
     baseScores: STD({ for: 15, car: 14, con: 13, sab: 12, des: 10, int: 8 }), backgroundBonus: { car: 2, sab: 1 },
     classSkills: ['atletismo', 'persuasao'], extraSkills: ['medicina'], extraFeat: 'curandeiro',
-    classChoices: { 'estilo-de-luta': 'defensivo' }, weaponMasteries: ['espada-longa', 'azagaia'],
+    classChoices: { 'estilo-de-luta': 'defensivo' }, weaponMasteries: ['martelo-de-guerra', 'azagaia'],
     featChoices: { 'iniciado-em-magia': { list: 'Clérigo', cantrips: ['orientacao', 'chama-sagrada'], spell: ['santuario'] } },
     spells: ['bencao', 'comando', 'curar-ferimentos', 'heroismo'], // Escudo da Fé vem sempre preparada pelo Juramento da Devoção
     languages: ['Celestial', 'Anão'], alignment: 'LB',
     details: {
-      appearance: 'Pequena, armadura branca e dourada e um escudo quase do tamanho dela.',
+      appearance: 'Pequena, armadura branca e dourada, um escudo quase do tamanho dela e um martelo maior ainda.',
       personality: 'Pura, apaixonada pela justiça e um pouco infantil.',
       ideals: 'Devoção: a luz protege quem está ao lado dela.',
       bonds: 'A Ordem da Luz do Reino Sagrado de Roose.',

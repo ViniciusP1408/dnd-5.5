@@ -510,3 +510,15 @@ test('quadro de Resistências e Imunidades: espécie, Fúria, escolha e condicio
   assert.deepEqual(CH.derive(t).defenses.resist, ['Gélido']);
   assert.deepEqual(CH.derive(t).defenses.immune, ['Envenenado']);
 });
+
+test('armas de Lin, Holy e Azin seguem a arte: leque, martelo e braçadeiras', () => {
+  const H = G.DND_HOMEBREW;
+  const [leque, vemb, mart] = ['cetro-aurora', 'bastao-raposa', 'luz-de-serdin'].map((id) => H.items[id]);
+  assert.deepEqual([leque.name, leque.base, leque.focus], ['Leque da Aurora', 'arma:adaga', true]);
+  assert.deepEqual([vemb.name, vemb.base, vemb.unarmed], ['Vembrassa da Raposa', 'arma:clava', 'bonus']);
+  assert.deepEqual([mart.name, mart.base], ['Martelo de Roose', 'arma:martelo-de-guerra']);
+  assert.equal(H.items['vajra'].unarmed, 'hit');
+  // nenhum resto das armas antigas nos textos
+  for (const it of [leque, vemb, mart]) assert.doesNotMatch(JSON.stringify(it), /cetro\b(?!-)|bastão|\bespada\b/i);
+  assert.equal(H.artifact('bastao-raposa', 5).bonus, 1);
+});

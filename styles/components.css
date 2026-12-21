@@ -916,9 +916,12 @@ input:disabled, select:disabled, textarea:disabled { opacity: 0.6; cursor: not-a
 
 /* Arte das armas homebrew (images/armas/<id>.webp|png|jpg); some quando o arquivo não existe */
 .art-fig { float: right; margin: 0 0 0.6rem 0.9rem; padding: 0.3rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2, transparent); }
-.art-fig img { display: block; width: 100%; height: auto; object-fit: contain; }
-.art-fig--item { width: 200px; }
-.art-fig--sheet { width: 110px; }
+/* tamanho natural até o limite: arte pequena não borra e espada comprida não estica o quadro */
+.art-fig img { display: block; width: auto; height: auto; margin: 0 auto; }
+.art-fig--item img { max-width: 200px; max-height: 280px; }
+.art-fig--sheet img { max-width: 110px; max-height: 130px; }
 .art-fig:not(.is-loaded), .art-fig[hidden] { display: none; }
-@media (max-width: 560px) { .art-fig--item { float: none; width: auto; max-width: 240px; margin: 0 auto 0.6rem; } .art-fig--sheet { width: 84px; } }
+@media (max-width: 560px) { .art-fig--item { float: none; width: fit-content; margin: 0 auto 0.6rem; } .art-fig--sheet img { max-width: 84px; max-height: 110px; } }
 .hb-item, .bx--artifact { display: flow-root; }
+/* as linhas de poderes encolhem ao lado da imagem em vez de passar por baixo dela */
+.art-fig--sheet.is-loaded ~ .acc { display: flow-root; }

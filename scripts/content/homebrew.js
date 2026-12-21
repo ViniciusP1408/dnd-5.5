@@ -261,6 +261,7 @@
       dcAbilities: dcAb,
       focus: !!o.focus,
       proficient: !!o.proficient,
+      unarmed: o.unarmed || null, // 'hit': golpes "ao atingir" também no Ataque Desarmado; 'bonus': e o bônus do estágio também
       stages: o.stages.map(([name, text], i) => ({
         id: name.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]+/g, '-'),
         name,
@@ -333,10 +334,11 @@
   });
 
   const ARCO_ERYUELL = weapon({
-    id: 'arco-eryuell', name: 'Arco de Eryuell', of: 'do Arco de Eryuell', owner: 'gc-lire', base: 'arma:arco-longo', dc: ['des', 'sab'],
+    // id antigo mantido: é a chave do item nas fichas salvas (nome trocado em 21/12 a pedido do usuário)
+    id: 'arco-eryuell', name: 'Gakkung', of: 'do Gakkung', owner: 'gc-lire', base: 'arma:arco-longo', dc: ['des', 'sab'],
     type: 'Arma (Arco Longo), artefato élfico, requer Sintonização',
     lore: [
-      'Nome criado para a mesa: no jogo, a arma de Lire muda a cada classe (arco, besta, arco grande e arco composto) e não tem nome próprio. Aqui é um único arco da Ilha de Eryuell, que se transforma com a arqueira.',
+      'Gakkung é o arco de Lire, verde e dourado, com lâminas nas pontas. No jogo, a arma dela muda a cada classe; aqui é um único arco da Ilha de Eryuell, que se transforma com a arqueira.',
       'Feito de madeira da árvore mais velha da ilha, ele vira besta nas mãos de uma caçadora, ganha corda de luz nas de uma patrulheira e dispara flechas de pura energia quando chega ao estágio Nova.',
     ],
     stages: [['Arqueira', 'Adormecido. Um arco élfico leve e preciso.'], ['Besteira', ''], ['Patrulheira Arcana', ''], ['Nova', 'As flechas viram energia pura.']],
@@ -439,7 +441,7 @@
   });
 
   const VAJRA = weapon({
-    id: 'vajra', name: 'Vajra', of: 'do Vajra', owner: 'gc-jin', base: 'arma:cajado', dc: ['des', 'sab'],
+    id: 'vajra', name: 'Vajra', of: 'do Vajra', owner: 'gc-jin', base: 'arma:cajado', dc: ['des', 'sab'], unarmed: 'hit',
     type: 'Arma (Cajado, bastão de monge), artefato, requer Sintonização',
     lore: [
       'O Vajra é a arma do Rama, o último estágio do lutador Jin; antes dele vieram as soqueiras, as tonfas e o bastão Chamma do Asura. Aqui é um único bastão que guarda todos esses estilos.',
@@ -474,57 +476,59 @@
     ],
   });
 
-  const CETRO_AURORA = weapon({
-    id: 'cetro-aurora', name: 'Cetro da Aurora', of: 'do Cetro da Aurora', owner: 'gc-lin', base: 'arma:maca', dc: ['sab'], focus: true,
-    type: 'Arma (Maça) e símbolo sagrado, artefato, requer Sintonização',
+  // Lin, Holy e Azin (21/12: "Trocar as três"): a arma segue a arte posta pelo usuário (leque, martelo, braçadeiras).
+  // Os ids antigos (cetro-aurora, luz-de-serdin, bastao-raposa) ficam: são a chave do item nas fichas salvas e da imagem.
+  const LEQUE_AURORA = weapon({
+    id: 'cetro-aurora', name: 'Leque da Aurora', of: 'do Leque da Aurora', owner: 'gc-lin', base: 'arma:adaga', dc: ['sab'], focus: true,
+    type: 'Arma (leque de guerra, usa as regras de Adaga) e símbolo sagrado, artefato, requer Sintonização',
     lore: [
-      'Item criado para a mesa: não encontrei as classes de Lin no Grand Chase. O nome e os estágios saem da ficha dela, uma sacerdotisa seguida por uma luz suave.',
-      'O cetro guarda a luz do amanhecer e serve de símbolo sagrado para as magias de clériga. Cura os aliados e queima quem vive nas sombras.',
+      'O leque é a arma de Lin no Grand Chase; o nome e os golpes daqui foram criados para a mesa. As varetas têm ponta de lâmina: ele corta de perto e, arremessado, gira no ar.',
+      'Aberto, guarda a luz do amanhecer e serve de símbolo sagrado para as magias de clériga. Um aceno cura os aliados; outro levanta um vento claro que queima quem vive nas sombras.',
     ],
-    stages: [['Sacerdotisa', 'Adormecido. Uma luz morna na ponta do cetro.'], ['Guardiã da Luz', ''], ['Arauta da Aurora', ''], ['Santa', 'A aurora inteira responde a ela.']],
+    stages: [['Sacerdotisa', 'Adormecido. Um leque de cerimônia que nunca se suja.'], ['Dançarina da Luz', ''], ['Arauta da Aurora', ''], ['Voz da Deusa', 'A aurora inteira cabe em um aceno.']],
     powers: [
-      { id: 'toque-de-luz', title: 'Toque de Luz', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Radiante', text: 'Quando você atinge uma criatura com o cetro, pode gastar 1 Energia: o alvo sofre 1d6 de dano Radiante extra.' },
-      { id: 'luz-que-cura', title: 'Luz que Cura', cost: 1, when: 'Ação Bônus', kind: 'cura', dice: S4('1d8+SAB', '2d8+SAB', '3d8+SAB', '4d8+SAB'), label: 'Luz que Cura', text: 'Uma criatura que você possa ver a até 18 metros recupera 1d8 Pontos de Vida + seu modificador de Sabedoria.' },
-      { id: 'raio-de-aurora', level: 3, title: 'Raio de Aurora', cost: 1, when: 'Ação de Magia', dice: S4('2d8', '3d8', '4d8', '5d8'), type: 'Radiante', save: 'Destreza', text: 'Um feixe de luz cruza uma Linha de 9 metros de comprimento e 1,5 metro de largura. Cada criatura na Linha faz uma salvaguarda de Destreza: sofre 2d8 de dano Radiante na falha, ou metade no sucesso.' },
-      { id: 'veu', level: 5, title: 'Véu de Luz', cost: 1, when: 'Reação', dice: [[1, '1d10+BP']], kind: 'livre', label: 'Véu de Luz (dano evitado)', text: 'Quando uma criatura que você possa ver a até 9 metros sofre dano, um véu de luz a protege: o dano diminui 1d10 + seu Bônus de Proficiência.' },
-      { id: 'santuario', level: 11, title: 'Santuário do Amanhecer', cost: 2, when: 'Ação de Magia', dice: [[1, '6d8'], [17, '8d8']], type: 'Radiante', save: 'Constituição', text: 'A luz explode numa Emanação de 4,5 metros originada de você. Cada inimigo na área faz uma salvaguarda de Constituição e sofre 6d8 de dano Radiante na falha, ou metade no sucesso; cada aliado na área recupera Pontos de Vida iguais ao seu nível.' },
-      { id: 'aurora', level: 17, title: 'Aurora', cost: 3, when: 'Ação de Magia', dice: '8d8', type: 'Radiante', save: 'Constituição', text: 'Por um instante é dia. Cada criatura à sua escolha em uma Emanação de 9 metros originada de você faz uma salvaguarda de Constituição: na falha, sofre 8d8 de dano Radiante e fica Cega até o fim do seu próximo turno; no sucesso, sofre metade do dano.' },
+      { id: 'toque-de-luz', title: 'Corte de Luz', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Radiante', text: 'Quando você atinge uma criatura com o leque, de perto ou arremessado, pode gastar 1 Energia: a borda se acende e o alvo sofre 1d6 de dano Radiante extra.' },
+      { id: 'luz-que-cura', title: 'Brisa que Cura', cost: 1, when: 'Ação Bônus', kind: 'cura', dice: S4('1d8+SAB', '2d8+SAB', '3d8+SAB', '4d8+SAB'), label: 'Brisa que Cura', text: 'Você abana o leque e uma brisa morna alcança uma criatura que você possa ver a até 18 metros: ela recupera 1d8 Pontos de Vida + seu modificador de Sabedoria.' },
+      { id: 'raio-de-aurora', level: 3, title: 'Vento da Aurora', cost: 1, when: 'Ação de Magia', dice: S4('2d8', '3d8', '4d8', '5d8'), type: 'Radiante', save: 'Destreza', text: 'Um vento de luz sai do leque num Cone de 4,5 metros. Cada criatura no Cone faz uma salvaguarda de Destreza: sofre 2d8 de dano Radiante na falha, ou metade no sucesso.' },
+      { id: 'veu', level: 5, title: 'Véu do Leque', cost: 1, when: 'Reação', dice: [[1, '1d10+BP']], kind: 'livre', label: 'Véu do Leque (dano evitado)', text: 'Quando uma criatura que você possa ver a até 9 metros sofre dano, o desenho do leque se abre na frente dela como um véu de luz: o dano diminui 1d10 + seu Bônus de Proficiência.' },
+      { id: 'santuario', level: 11, title: 'Dança do Amanhecer', cost: 2, when: 'Ação de Magia', dice: [[1, '6d8'], [17, '8d8']], type: 'Radiante', save: 'Constituição', text: 'Você gira com o leque aberto e a luz se espalha numa Emanação de 4,5 metros originada de você. Cada inimigo na área faz uma salvaguarda de Constituição e sofre 6d8 de dano Radiante na falha, ou metade no sucesso; cada aliado na área recupera Pontos de Vida iguais ao seu nível.' },
+      { id: 'aurora', level: 17, title: 'Aurora', cost: 3, when: 'Ação de Magia', dice: '8d8', type: 'Radiante', save: 'Constituição', text: 'O leque se fecha com um estalo e, por um instante, é dia. Cada criatura à sua escolha em uma Emanação de 9 metros originada de você faz uma salvaguarda de Constituição: na falha, sofre 8d8 de dano Radiante e fica Cega até o fim do seu próximo turno; no sucesso, sofre metade do dano.' },
     ],
   });
 
-  const BASTAO_RAPOSA = weapon({
-    id: 'bastao-raposa', name: 'Bastão da Raposa', of: 'do Bastão da Raposa', owner: 'gc-azin', base: 'arma:cajado', dc: ['des', 'sab'],
-    type: 'Arma (Cajado, bastão de monge), artefato, requer Sintonização',
+  const VEMBRASSA = weapon({
+    id: 'bastao-raposa', name: 'Vembrassa da Raposa', owner: 'gc-azin', base: 'arma:clava', dc: ['des', 'sab'], unarmed: 'bonus',
+    type: 'Arma (par de braçadeiras, usa as regras de Clava), artefato, requer Sintonização',
     lore: [
-      'Item criado para a mesa: não encontrei as classes de Azin no Grand Chase. A ficha dele fala em movimentos rápidos como os de uma raposa, então o bastão guarda o espírito de uma raposa de nove caudas, que ganha caudas conforme ele cresce.',
-      'Fogo-fátuo, ilusões e passos pelas sombras: os golpes combinam com o Monge Combatente das Sombras.',
+      'A Vembrassa é o par de braçadeiras de combate de Azin no Grand Chase; os golpes daqui foram criados para a mesa. Vestidas, elas deixam as mãos livres: socos e chutes são a própria arma.',
+      'Nas joias azuis mora o espírito de uma raposa de nove caudas, que ganha caudas conforme Azin cresce. Fogo-fátuo, ilusões e passos pelas sombras combinam com o Monge Combatente das Sombras.',
     ],
-    stages: [['Raposa Jovem', 'Adormecido. Uma cauda só.'], ['Raposa de Três Caudas', ''], ['Raposa de Seis Caudas', ''], ['Raposa de Nove Caudas', 'As nove caudas acordam.']],
+    stages: [['Raposa Jovem', 'Adormecida. Uma cauda só. Os poderes também valem com o seu Ataque Desarmado.'], ['Raposa de Três Caudas', 'O bônus também vale para o seu Ataque Desarmado.'], ['Raposa de Seis Caudas', 'O bônus também vale para o seu Ataque Desarmado.'], ['Raposa de Nove Caudas', 'As nove caudas acordam. O bônus também vale para o seu Ataque Desarmado.']],
     powers: [
-      { id: 'mordida', title: 'Mordida da Raposa', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Psíquico', text: 'Quando você atinge uma criatura com o bastão ou com um Ataque Desarmado, pode gastar 1 Energia: o alvo sofre 1d6 de dano Psíquico extra.' },
-      { id: 'fogo-fatuo', title: 'Fogo-Fátuo', cost: 1, when: 'Ação Bônus', dice: S4('1d10', '2d10', '3d10', '4d10'), type: 'Ígneo', save: 'Destreza', text: 'Uma chama azul voa até uma criatura que você possa ver a até 18 metros. Ela faz uma salvaguarda de Destreza: sofre 1d10 de dano Ígneo na falha, ou metade no sucesso.' },
+      { id: 'mordida', title: 'Mordida da Raposa', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Psíquico', text: 'Quando você atinge uma criatura com a Vembrassa ou com um Ataque Desarmado, pode gastar 1 Energia: presas de luz azul se fecham no alvo, que sofre 1d6 de dano Psíquico extra.' },
+      { id: 'fogo-fatuo', title: 'Fogo-Fátuo', cost: 1, when: 'Ação Bônus', dice: S4('1d10', '2d10', '3d10', '4d10'), type: 'Ígneo', save: 'Destreza', text: 'Você soca o ar e uma chama azul voa das joias até uma criatura que você possa ver a até 18 metros. Ela faz uma salvaguarda de Destreza: sofre 1d10 de dano Ígneo na falha, ou metade no sucesso.' },
       { id: 'ilusao', level: 3, title: 'Ilusão da Raposa', cost: 1, when: 'Ação Bônus', text: 'Cópias suas confundem os inimigos: até o início do seu próximo turno, as jogadas de ataque contra você têm Desvantagem.' },
       { id: 'passo-das-caudas', level: 5, title: 'Passo das Caudas', cost: 1, when: 'Ação Bônus', text: 'Você se teletransporta até 9 metros para um espaço na Penumbra ou na Escuridão que possa ver, e a próxima jogada de ataque que fizer neste turno tem Vantagem.' },
-      { id: 'tempestade-raposa', level: 11, title: 'Tempestade de Fogo-Fátuo', cost: 2, when: 'Ação de Magia', dice: [[1, '6d8'], [17, '8d8']], type: 'Ígneo', save: 'Destreza', text: 'Chamas azuis giram numa Emanação de 4,5 metros originada de você. Cada criatura à sua escolha na área faz uma salvaguarda de Destreza: sofre 6d8 de dano Ígneo na falha, ou metade no sucesso.' },
+      { id: 'tempestade-raposa', level: 11, title: 'Punhos de Fogo-Fátuo', cost: 2, when: 'Ação de Magia', dice: [[1, '6d8'], [17, '8d8']], type: 'Ígneo', save: 'Destreza', text: 'Uma sequência de socos em todas as direções solta chamas azuis numa Emanação de 4,5 metros originada de você. Cada criatura à sua escolha na área faz uma salvaguarda de Destreza: sofre 6d8 de dano Ígneo na falha, ou metade no sucesso.' },
       { id: 'nove-caudas', level: 17, title: 'Nove Caudas', cost: 3, when: 'Ação de Magia', dice: '8d8', type: 'Psíquico', save: 'Sabedoria', text: 'A raposa de nove caudas aparece atrás de você. Cada criatura à sua escolha em uma Emanação de 9 metros originada de você faz uma salvaguarda de Sabedoria: na falha, sofre 8d8 de dano Psíquico e fica Amedrontada até o fim do seu próximo turno; no sucesso, sofre metade do dano.' },
     ],
   });
 
-  const LUZ_DE_SERDIN = weapon({
-    id: 'luz-de-serdin', name: 'Luz de Serdin', of: 'da Luz de Serdin', owner: 'gc-holy', base: 'arma:espada-longa', dc: ['for', 'car'],
-    type: 'Arma (Espada Longa), artefato sagrado, requer Sintonização',
+  const MARTELO_ROOSE = weapon({
+    id: 'luz-de-serdin', name: 'Martelo de Roose', of: 'do Martelo de Roose', owner: 'gc-holy', base: 'arma:martelo-de-guerra', dc: ['for', 'car'],
+    type: 'Arma (Martelo de Guerra), artefato sagrado, requer Sintonização',
     lore: [
-      'Item criado para a mesa: não encontrei as classes de Holy no Grand Chase. Os estágios Cavaleira Sagrada e Santa aparecem numa lista de classes do jogo e foram aproveitados aqui.',
-      'A espada é de Serdin, o reino dos cavaleiros, e sua luz cresce junto com o escudo enorme da pequena paladina.',
+      'No Grand Chase, Holy luta com um martelo maior do que ela, primeiro como Cavaleira Sagrada e depois como Santa. Este foi abençoado no Reino Sagrado de Roose, terra da Ordem da Luz; o nome foi criado para a mesa.',
+      'Leve nas mãos dela e pesado para todo o resto, ele deixa um braço livre para o escudo. Os golpes seguem os do jogo: Golpe Poderoso, Martelo Demolidor, Justiça, Esmagamento Sagrado e Libertação.',
     ],
-    stages: [['Escudeira', 'Adormecida. Uma espada de treino abençoada.'], ['Cavaleira Sagrada', ''], ['Paladina', ''], ['Santa', 'A luz de Serdin inteira.']],
+    stages: [['Escudeira', 'Adormecido. Um martelo de treino abençoado.'], ['Cavaleira Sagrada', ''], ['Paladina', ''], ['Santa', 'O martelo vira ouro quando ela o ergue.']],
     powers: [
-      { id: 'golpe-de-luz', title: 'Golpe de Luz', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Radiante', text: 'Quando você atinge uma criatura com a espada, pode gastar 1 Energia: o alvo sofre 1d6 de dano Radiante extra.' },
+      { id: 'golpe-de-luz', title: 'Golpe Poderoso', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Radiante', text: 'Quando você atinge uma criatura com o martelo, pode gastar 1 Energia: você gira o corpo junto com o golpe e o alvo sofre 1d6 de dano Radiante extra.' },
       { id: 'escudo-protetor', title: 'Escudo Protetor', cost: 1, when: 'Reação', dice: [[1, '1d10+BP']], kind: 'livre', label: 'Escudo Protetor (dano evitado)', text: 'Quando uma criatura a até 1,5 metro de você sofre dano de um ataque, você se põe na frente com o escudo: o dano diminui 1d10 + seu Bônus de Proficiência.' },
-      { id: 'onda-sagrada', level: 3, title: 'Onda Sagrada', cost: 1, when: 'Ação de Magia', dice: S4('2d8', '3d8', '4d8', '5d8'), type: 'Radiante', save: 'Constituição', text: 'Uma onda de luz sai da espada num Cone de 4,5 metros. Cada criatura no Cone faz uma salvaguarda de Constituição: sofre 2d8 de dano Radiante na falha, ou metade no sucesso.' },
-      { id: 'aura-de-serdin', level: 5, title: 'Aura de Serdin', cost: 1, when: 'Ação Bônus', text: 'Por 1 minuto, você e os aliados a até 3 metros de você têm +1 na CA.' },
-      { id: 'julgamento', level: 11, title: 'Julgamento', cost: 2, when: 'Ação de Magia', dice: [[1, '6d8'], [17, '8d8']], type: 'Radiante', save: 'Destreza', text: 'Uma lança de luz desce numa Linha de 18 metros de comprimento e 1,5 metro de largura. Cada criatura na Linha faz uma salvaguarda de Destreza: sofre 6d8 de dano Radiante na falha, ou metade no sucesso.' },
-      { id: 'milagre', level: 17, title: 'Milagre da Santa', cost: 3, when: 'Ação de Magia', kind: 'cura', dice: '6d8', label: 'Milagre da Santa (cura)', text: 'Cada aliado à sua escolha em uma Emanação de 9 metros originada de você recupera 6d8 Pontos de Vida e termina uma das condições Amedrontado, Cego, Envenenado ou Surdo.' },
+      { id: 'onda-sagrada', level: 3, title: 'Martelo Demolidor', cost: 1, when: 'Ação de Magia', dice: S4('2d8', '3d8', '4d8', '5d8'), type: 'Radiante', save: 'Constituição', text: 'Uma sequência de marteladas termina com uma pancada no chão, e a luz racha o solo num Cone de 4,5 metros. Cada criatura no Cone faz uma salvaguarda de Constituição: sofre 2d8 de dano Radiante na falha, ou metade no sucesso.' },
+      { id: 'aura-de-serdin', level: 5, title: 'Justiça', cost: 1, when: 'Ação Bônus', text: 'Você ergue o martelo e, por 1 minuto, você e os aliados a até 3 metros de você têm +1 na CA.' },
+      { id: 'julgamento', level: 11, title: 'Esmagamento Sagrado', cost: 2, when: 'Ação de Magia', dice: [[1, '6d8'], [17, '8d8']], type: 'Radiante', save: 'Força', text: 'O martelo cresce até ficar do tamanho de uma casa e desce: a terra treme numa Esfera de 4,5 metros de raio centrada num ponto a até 9 metros. Cada criatura na área faz uma salvaguarda de Força: na falha, sofre 6d8 de dano Radiante e fica Caída; no sucesso, sofre metade do dano.' },
+      { id: 'milagre', level: 17, title: 'Libertação', cost: 3, when: 'Ação de Magia', dice: '8d8', type: 'Radiante', save: 'Constituição', text: 'Você joga o martelo para o alto; ele vira ouro e cai soltando ondas de luz numa Emanação de 9 metros originada de você. Cada inimigo na área faz uma salvaguarda de Constituição e sofre 8d8 de dano Radiante na falha, ou metade no sucesso. Cada aliado na área recupera Pontos de Vida iguais ao seu nível e termina uma das condições Amedrontado, Cego, Envenenado ou Surdo.' },
     ],
   });
 
@@ -546,7 +550,7 @@
     ],
   });
 
-  const OUTRAS_ARMAS = [SOLUNA, SSANGGEOM, ARCO_ERYUELL, CAJADO_VIOLETA, NODACHI, LAMINAS_TEMPESTADE, TYRFING, CHAKRANI, VAJRA, MAVERICK, CETRO_AURORA, BASTAO_RAPOSA, LUZ_DE_SERDIN, GEADA];
+  const OUTRAS_ARMAS = [SOLUNA, SSANGGEOM, ARCO_ERYUELL, CAJADO_VIOLETA, NODACHI, LAMINAS_TEMPESTADE, TYRFING, CHAKRANI, VAJRA, MAVERICK, LEQUE_AURORA, VEMBRASSA, MARTELO_ROOSE, GEADA];
 
   /** Estado de um artefato para o nível do personagem: estágio, próximo estágio, poderes liberados e bloqueados. */
   function artifact(id, level) {
