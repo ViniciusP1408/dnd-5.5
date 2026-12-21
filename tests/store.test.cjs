@@ -81,3 +81,26 @@ test('ficha de exemplo já salva sem imagem recebe a imagem nova uma vez, sem pe
   G.DND_STORE.seedExamples([ex], { storage: mem });
   assert.equal((await s.get(ex.id)).portrait, '');
 });
+
+test('ficha de exemplo com revisão nova se atualiza sozinha (sem Restaurar); a mesma revisão mantém o que foi mexido', async () => {
+  const mem = G.DND_STORE.memoryStorage();
+  const s = G.DND_STORE.createStore(G.DND_STORE.createLocalAdapter(mem));
+  const ex = G.DND_EXAMPLES.find((c) => c.id === 'gc-zero');
+  assert.ok(ex.exampleRev);
+  // cópia antiga, de antes das revisões (sem exampleRev): é trocada
+  G.DND_STORE.seedExamples([{ ...ex, exampleRev: undefined, classId: 'bruxo' }], { storage: mem });
+  assert.equal((await s.get(ex.id)).classId, 'bruxo');
+  assert.equal(G.DND_STORE.seedExamples([ex], { storage: mem }), 1);
+  assert.equal((await s.get(ex.id)).classId, 'guerreiro');
+  // jogando com a ficha: salvar mantém a revisão, e recarregar o site não apaga o que mudou
+  const cur = await s.get(ex.id);
+  cur.state.hp = 5;
+  await s.save(cur);
+  assert.equal((await s.get(ex.id)).exampleRev, ex.exampleRev);
+  assert.equal(G.DND_STORE.seedExamples([ex], { storage: mem }), 0);
+  assert.equal((await s.get(ex.id)).state.hp, 5);
+  // excluída continua excluída mesmo com revisão nova
+  await s.remove(ex.id);
+  G.DND_STORE.seedExamples([{ ...ex, exampleRev: 'outra' }], { storage: mem });
+  assert.equal(await s.get(ex.id), null);
+});

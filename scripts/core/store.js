@@ -79,6 +79,9 @@
    * Fichas de exemplo (scripts/content/exemplos.js): entram uma vez em cada navegador.
    * SEED_KEY guarda os ids já colocados, para que uma ficha de exemplo excluída não volte sozinha.
    * restore = true devolve todas ao original (substitui as cópias editadas).
+   * exampleRev (21/12): quando o site traz uma versão nova de uma ficha de exemplo (revisão diferente da salva),
+   * a cópia salva é trocada sozinha pela nova, sem precisar de "Restaurar"; o que foi mexido nela se perde.
+   * Ficha de exemplo excluída continua excluída.
    * PIC_KEY: ficha de exemplo já salva e sem imagem recebe a imagem nova uma vez (o resto do que a pessoa mudou fica);
    * se depois a pessoa tirar a imagem, ela não volta sozinha.
    */
@@ -106,6 +109,14 @@
       if (!ex.portrait || pics.includes(ex.id)) continue;
       const cur = list.find((c) => c.id === ex.id);
       if (cur && !cur.portrait) cur.portrait = ex.portrait;
+    }
+    for (const ex of examples) {
+      if (restore || !ex.exampleRev) continue;
+      const i = list.findIndex((c) => c.id === ex.id);
+      if (i >= 0 && list[i].exampleRev !== ex.exampleRev) {
+        list[i] = JSON.parse(JSON.stringify(ex));
+        added++;
+      }
     }
     for (const ex of examples) {
       if (!restore && seeded.includes(ex.id)) continue;

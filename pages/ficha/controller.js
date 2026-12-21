@@ -169,6 +169,18 @@
     return { has: (n) => all.has(n), list: CONDITIONS.filter((n) => all.has(n)), implied };
   }
 
+  // ================= Grandark (item homebrew que desperta com o nível, scripts/content/homebrew.js) =================
+  const artOf = (d, item) => (item && d.artifacts ? d.artifacts.find((a) => a.item.uid === item.uid) : null) || null;
+  // item com posturas e armadura (Grandark); os outros itens que despertam (Ceifadora do Dio) não têm
+  const gdArt = (d) => (d.artifacts || []).find((a) => a.stances.length || a.powers.some((p) => p.armor)) || null;
+  const gdState = () => (c.state.grandark && typeof c.state.grandark === 'object' ? c.state.grandark : (c.state.grandark = { stance: '', armor: false }));
+  const gdStance = (d) => { const a = gdArt(d); const s = c.state.grandark; return a && s && s.stance ? a.stances.find((x) => x.id === s.stance) || null : null; };
+  const gdArmor = (d) => !!(gdArt(d) && c.state.grandark && c.state.grandark.armor);
+  const gdDominion = (d) => gdArmor(d) && gdArt(d).powers.some((p) => p.id === 'dominio');
+  const gdAc = (d) => (gdStance(d) ? gdStance(d).ac : 0) + (gdArmor(d) ? 2 : 0);
+  // CD dos golpes de cada item: 8 + BP + o maior dos atributos do item (Grandark: Força ou Carisma)
+  const artDc = (d, a) => 8 + d.pb + Math.max(...((a && a.def.dcAbilities) || ['for', 'car']).map((k) => d.mods[k]));
+
   /** O que as condições, a exaustão e a carga fazem com a ficha agora (para mostrar e para as rolagens). */
   function condFx(d) {
     const cs = condState();
@@ -179,6 +191,15 @@
     if (exh) {
       speed = Math.max(0, speed - 1.5 * exh);
       speedWhy.push(`Exaustão ${exh}: −${m2(1.5 * exh)} m`);
+    }
+    const gs = gdStance(d);
+    if (gs && gs.speed) {
+      speed = Math.max(0, speed + gs.speed);
+      speedWhy.push(gs.name + ': −' + m2(-gs.speed) + ' m');
+    }
+    if (gdDominion(d)) {
+      speed += 3;
+      speedWhy.push('Domínio da Grandark: +3 m');
     }
     if (d.load && d.load.over && speed > 1.5) {
       speed = 1.5;
@@ -313,8 +334,11 @@
     if (pact && d.mods.car >= d.mods[ab]) ab = 'car';
     if (ov.ability) ab = ov.ability;
     const mod = d.mods[ab];
-    const prof = ov.prof === 'sim' ? true : ov.prof === 'nao' ? false : pact || CH.weaponProficient(d.weaponTraining, w);
-    const bonus = Number(item && item.bonus) || 0;
+    const prof = ov.prof === 'sim' ? true : ov.prof === 'nao' ? false : pact || !!(artOf(d, item) && artOf(d, item).def.proficient) || CH.weaponProficient(d.weaponTraining, w);
+    // Grandark: o bônus mágico vem do estágio (nível do personagem); a Postura Ofensiva soma no dano
+    const art = artOf(d, item);
+    const bonus = Math.max(Number(item && item.bonus) || 0, art ? art.bonus : 0);
+    const stanceDmg = art && gdStance(d) ? gdStance(d).dmg : 0;
     const styles = d.featIds || [];
     const styleAtk = styles.includes('arquearia') && ranged ? 2 : 0;
     const twoHanded = w.properties.some((p) => /^Duas Mãos/.test(p));
@@ -352,8 +376,10 @@
       atk: mod + (prof ? d.pb : 0) + bonus + styleAtk + extraAtk,
       die,
       versatile: versatile ? versatile[1] : null,
-      dmgFlat: mod + bonus + rageDmg + duel + thrown + extraDmg,
+      dmgFlat: mod + bonus + rageDmg + duel + thrown + extraDmg + stanceDmg,
       extraDmg,
+      stanceDmg,
+      art,
       duel,
       thrown,
       gwf,
@@ -470,6 +496,8 @@
     if (a.thrown) notes.push('Armas de Arremesso +2');
     if (a.bonus) notes.push('Arma +' + a.bonus);
     if (a.extraDmg) notes.push('Bônus editado ' + plusFlat(a.extraDmg));
+    if (a.stanceDmg) notes.push((gdStance(d) ? gdStance(d).name : 'Postura') + ' +' + a.stanceDmg);
+    if (a.art && gdArmor(d)) notes.push('Armadura de Grandark ativa' + (gdDominion(d) ? ': ataque extra com Grandark como Ação Bônus (Domínio)' : ''));
     if (a.extra) notes.push('Dano extra ' + a.extra.dice + (a.extra.type ? ' ' + a.extra.type : ''));
     if (a.notes) notes.push(a.notes);
     let rerender = false;
@@ -524,6 +552,7 @@
         ...(a.versatile ? [{ label: 'Dano (duas mãos)', run: () => rollWeaponDamage(d, a, r.nat20, true) }] : []),
         ...sneakButtons(d, a, r),
         ...(a.w.range === 'corpo' ? smiteButton(d, r) : []),
+        ...(a.art ? a.art.powers.filter((p) => p.onHit).map((p) => ({ label: p.title + ' (' + p.cost + ' Energia)', run: () => gdUse(CH.derive(c), a.art.def.id + ':' + p.id) })) : []),
         ...(a.mastery ? [{ label: 'Maestria: ' + a.mastery, run: () => R.info(a.mastery, html`<p><strong>${a.mastery}.</strong> ${masteryText(a.mastery)}</p>`) }] : []),
       ],
     });
@@ -742,6 +771,8 @@
       fx.againstProne && !fx.against.adv.length ? html`<span class="fx-line bad">Caído: Vantagem contra você a até 1,5 m; Desvantagem de longe</span>` : '',
       fx.against.dis.length ? html`<span class="fx-line ok">Ataques contra você: Desvantagem (Invisível)</span>` : '',
       fx.crit.length ? html`<span class="fx-line bad">Acerto a até 1,5 m é crítico (${fx.crit.join(', ')})</span>` : '',
+      gdStance(d) && gdStance(d).ac ? html`<span class="fx-line ${gdStance(d).ac > 0 ? 'ok' : 'bad'}">${gdStance(d).name}: CA ${plusFlat(gdStance(d).ac)}</span>` : '',
+      gdArmor(d) ? html`<span class="fx-line ok">Armadura de Grandark: CA +2 <button class="btn btn--sm btn--ghost no-print" type="button" data-act="gd-armor-end">Encerrar</button></span>` : '',
       st.parry ? html`<span class="fx-line ok">Aparar: CA +${d.pb} até o início do seu turno <button class="btn btn--sm btn--ghost no-print" type="button" data-act="parry-end">Encerrar</button></span>` : '',
     ].filter(Boolean);
     const status = st.concentration || fx.cs.list.length || st.exhaustion || acFx.length;
@@ -762,6 +793,8 @@
             ${c.portrait ? html`<button class="btn btn--ghost" type="button" data-act="portrait-toggle">${picHidden() ? 'Mostrar imagem na ficha' : 'Ocultar imagem na ficha'}</button>` : ''}
             <button class="btn btn--ghost" type="button" data-act="export">Exportar JSON</button>
             <button class="btn btn--ghost" type="button" data-act="print">Imprimir</button>
+            <button class="btn btn--ghost" type="button" data-act="bx-collapse-all">Recolher todos os quadros</button>
+            <button class="btn btn--ghost" type="button" data-act="bx-expand-all">Expandir todos os quadros</button>
             ${W.DND_VFX ? html`<div class="menu__group" role="group" aria-label="Efeitos visuais"><small>Efeitos visuais</small><div class="seg">${W.DND_VFX.LEVELS.slice().reverse().map((m) => html`<button type="button" class="seg__btn ${W.DND_VFX.mode() === m ? 'is-on' : ''}" data-act="vfx" data-level="${m}" aria-pressed="${W.DND_VFX.mode() === m}">${W.DND_VFX.LABEL[m]}</button>`)}</div></div>` : ''}
           </div></details>
         </div>
@@ -799,7 +832,34 @@
   }
 
   /** Quadro da ficha do livro: rótulo em versalete no topo, botões à direita. */
-  const box = (title, body, cls, actions) => html`<section class="bx ${cls || ''}"><div class="bx__head"><h2>${title}</h2>${actions ? html`<div class="btn-row no-print">${actions}</div>` : ''}</div>${body}</section>`;
+  // ===== quadros recolhíveis (21/12): seta no título, estado salvo por ficha, resumo no título quando recolhido =====
+  // "acho que as abas podiam ter colapsar para expandir e retrair para ganhar espaço de leitura" → "Pode implementar"
+  const FIXED_BOXES = ['Armas e Truques de Dano']; // usado a cada rodada: sempre aberto
+  const collapseKey = () => 'dnd55.collapsed.' + c.id;
+  const collapsedSet = () => {
+    try {
+      const v = JSON.parse(localStorage.getItem(collapseKey()) || '[]');
+      return new Set(Array.isArray(v) ? v : []);
+    } catch (_) {
+      return new Set();
+    }
+  };
+  const saveCollapsed = (set) => {
+    try {
+      if (set.size) localStorage.setItem(collapseKey(), JSON.stringify([...set]));
+      else localStorage.removeItem(collapseKey());
+    } catch (_) {}
+  };
+  const box = (title, body, cls, actions, opts) => {
+    const o = opts || {};
+    const fixed = FIXED_BOXES.includes(title);
+    const key = o.key || W.DND_DOM.slug(title);
+    const shut = !fixed && collapsedSet().has(key);
+    const head = fixed
+      ? html`<h2>${title}</h2>`
+      : html`<h2 class="bx__title"><button type="button" class="bx__toggle" data-bx-toggle="${key}" aria-expanded="${!shut}" title="${shut ? 'Expandir' : 'Recolher'}"><span class="bx__arrow" aria-hidden="true">▸</span>${title}</button>${shut && o.summary ? html`<small class="bx__sum">${o.summary}</small>` : ''}</h2>`;
+    return html`<section class="bx ${cls || ''} ${shut ? 'is-collapsed' : ''}" ${raw(fixed ? '' : 'data-bx="' + key + '"')}><div class="bx__head">${head}${actions ? html`<div class="btn-row no-print">${actions}</div>` : ''}</div>${body}</section>`;
+  };
   const field = (value, label, cls) => html`<div class="fld ${cls || ''}"><strong>${value}</strong><small>${label}</small></div>`;
 
   // ================= página 1 =================
@@ -844,7 +904,7 @@
         <div class="p1-emblems">
           <div class="lvl"><small>Nível</small><strong>${c.level}</strong>
             <label class="lvl__xp"><input type="text" inputmode="numeric" data-field="xp" value="${c.xp || ''}" placeholder="0" aria-label="Pontos de Experiência (XP)" /><small>XP</small></label></div>
-          <div class="ac ${acFx.length ? 'is-fx' : ''}" title="${d.ac.label}"><small>Classe de Armadura</small><strong>${d.ac.value + (c.state.parry ? d.pb : 0)}</strong><span class="ac__label">${d.ac.label.replace(/ \+ Escudo$/, '')}</span>
+          <div class="ac ${acFx.length ? 'is-fx' : ''}" title="${d.ac.label}"><small>Classe de Armadura</small><strong>${d.ac.value + (c.state.parry ? d.pb : 0) + gdAc(d)}</strong><span class="ac__label">${d.ac.label.replace(/ \+ Escudo$/, '')}</span>
             <span class="ac__shield ${shield ? 'is-on' : ''}"><strong>${shield ? '+2' : '—'}</strong><small>Escudo</small></span></div>
         </div>
         <section class="bx bx--vitals" aria-label="Pontos de Vida, Dados de Vida e Salvaguardas contra Morte">
@@ -897,12 +957,13 @@
           </div>
           ${attacksBox(d, roll)}
           ${reactionsBox(d)}
+          ${grandarkBox(d)}
           ${classBox(d)}
           ${wildShapeBox(d)}
           ${companionsBox(d)}
           <div class="p1-pair">
-            ${box('Traços de Espécie', d.species ? d.species.traits.filter((t) => t.title).map((t) => html`<details class="acc" data-key="tr-${t.title}"><summary>${t.title}<span class="acc__level">${d.species.name}</span></summary><div class="acc__body prose"><p>${t.text}</p></div></details>`) : html`<p class="muted small">Sem espécie.</p>`, 'bx--traits')}
-            ${box('Talentos', d.feats.length ? d.feats.map((f) => html`<details class="acc" data-key="feat-${f.id}"><summary>${f.name}<span class="acc__level">${FEAT_CATS[f.category] || f.category}</span></summary><div class="acc__body prose">${d.featAuto[f.id] ? html`<p class="feat-auto"><strong>Já na ficha:</strong> ${d.featAuto[f.id]}</p>` : ''}${featChoiceNote(d, f.id)}${f.benefits.map((b) => (b.title ? html`<p><span class="rule-title">${b.title}.</span> ${b.text}</p>` : html`<p>${b.text}</p>`))}</div></details>`) : html`<p class="muted small">Nenhum.</p>`, 'bx--feats')}
+            ${box('Traços de Espécie', d.species ? d.species.traits.filter((t) => t.title).map((t) => html`<details class="acc" data-key="tr-${t.title}"><summary>${t.title}<span class="acc__level">${d.species.name}</span></summary><div class="acc__body prose"><p>${t.text}</p></div></details>`) : html`<p class="muted small">Sem espécie.</p>`, 'bx--traits', null, { summary: d.species ? d.species.name + ' · ' + d.species.traits.filter((t) => t.title).length + ' traços' : '' })}
+            ${box('Talentos', d.feats.length ? d.feats.map((f) => html`<details class="acc" data-key="feat-${f.id}"><summary>${f.name}<span class="acc__level">${FEAT_CATS[f.category] || f.category}</span></summary><div class="acc__body prose">${d.featAuto[f.id] ? html`<p class="feat-auto"><strong>Já na ficha:</strong> ${d.featAuto[f.id]}</p>` : ''}${featChoiceNote(d, f.id)}${f.benefits.map((b) => (b.title ? html`<p><span class="rule-title">${b.title}.</span> ${b.text}</p>` : html`<p>${b.text}</p>`))}</div></details>`) : html`<p class="muted small">Nenhum.</p>`, 'bx--feats', null, { summary: d.feats.map((f) => f.name).join(', ') || 'nenhum' })}
           </div>
         </div>
 
@@ -950,7 +1011,9 @@
                 return m ? html`<li><span class="rule-title">${m[1]}.</span> ${m[2]}</li>` : html`<li>${line}</li>`;
               })}</ul></div>`)}</div>`
             : ''}</div>`,
-      'bx--conds'
+      'bx--conds',
+      null,
+      { summary: [condState().list.join(', ') || 'nenhuma', Number(c.state.exhaustion) ? 'Exaustão ' + c.state.exhaustion : ''].filter(Boolean).join(' · ') }
     );
   }
 
@@ -1050,7 +1113,9 @@
       ${c.customFeatures.length
         ? html`<div class="two-col">${c.customFeatures.map((f) => html`<details class="acc" data-key="cf-${f.uid}"><summary>${f.name}<span class="acc__level">${f.source || 'adicional'}${Number(f.max) > 0 ? ' · ' + (f.max - (f.used || 0)) + '/' + f.max : ''}</span></summary><div class="acc__body prose">${paragraphs(String(f.text || '').split(/\n+/))}${Number(f.max) > 0 ? html`<p class="muted">${f.max} uso(s), recupera em ${RECHARGE[f.recharge || '']}. O contador fica no alto deste quadro.</p>` : ''}<p class="no-print"><button class="btn btn--sm" type="button" data-feature-edit="${f.uid}">Editar</button></p></div></details>`)}</div>`
         : html`<p class="muted small">Nenhuma. Use para algo que o personagem descobriu ou recebeu de um NPC.</p>`}`,
-      'bx--class'
+      'bx--class',
+      null,
+      { summary: d.resources.map((r) => r.label.replace(/ \(.*\)$/, '') + ' ' + (r.max - r.used) + '/' + r.max).join(' · ') }
     );
   }
 
@@ -1072,7 +1137,66 @@
   function reactionsBox(d) {
     const list = REACTIONS.filter((r) => d.featIds.includes(r.id));
     if (!list.length) return '';
-    return box('Reações e Lembretes', html`<div class="btn-row">${list.map((r) => html`<button class="btn btn--sm" type="button" data-act="reaction" data-id="${r.id}">${r.label}</button>`)}</div>`, 'bx--reactions no-print');
+    return box('Reações e Lembretes', html`<div class="btn-row">${list.map((r) => html`<button class="btn btn--sm" type="button" data-act="reaction" data-id="${r.id}">${r.label}</button>`)}</div>`, 'bx--reactions no-print', null, { summary: list.length + (list.length > 1 ? ' lembretes' : ' lembrete') });
+  }
+
+  /** Quadro do item que desperta com o nível: estágio, posturas, armadura e golpes que gastam Energia. */
+  function grandarkBox(d) {
+    return (d.artifacts || []).map((a) => artifactBox(d, a));
+  }
+  function artifactBox(d, a) {
+    const st = c.state.grandark || {};
+    const withStances = a === gdArt(d);
+    const res = d.resources.find((r) => r.id === a.def.energy.id);
+    const left = res ? res.max - res.used : 0;
+    const stance = withStances ? gdStance(d) : null;
+    const power = (p) => html`<details class="acc" data-key="gd-${p.id}"><summary>${p.title}<span class="acc__level">${p.when || 'nível ' + p.level}${p.cost ? ' · ' + p.cost + ' Energia' : ''}</span></summary>
+      <div class="acc__body prose"><p>${p.text}</p>${p.roll || p.armor || p.cost
+        ? html`<p class="no-print"><button class="btn btn--sm btn--primary" type="button" data-gd-use="${a.def.id}:${p.id}" ${raw(p.cost && left < p.cost ? 'disabled' : '')}>${p.cost ? 'Usar (' + p.cost + ' Energia)' : 'Rolar'}</button></p>`
+        : ''}</div></details>`;
+    const body = html`<p class="small"><strong>Estágio ${a.stage.name}</strong> (a partir do nível ${a.stage.level}): ${a.stage.text}${a.next ? html` <span class="muted">Próximo estágio: ${a.next.name}, no nível ${a.next.level}.</span>` : ''}</p>
+      <p class="small">Energia <strong>${left}/${res ? res.max : 0}</strong> · CD ${artDc(d, a)}${a.blindsight ? ' · Visão às Cegas ' + a.blindsight + ' m' : ''}${a.bonus ? ' · Arma +' + a.bonus : ''}</p>
+      ${a.stances.length ? html`<div class="gd-row no-print"><span class="small muted">${a.def.stanceLabel || 'Postura'} (Ação Bônus):</span>
+        <div class="seg" role="group" aria-label="${(a.def.stanceLabel || 'Postura') + ' ' + (a.def.energy.label || '').replace(/^Energia /, '')}">${[{ id: '', name: 'Nenhuma' }, ...a.stances].map((x) => html`<button type="button" class="seg__btn ${(st.stance || '') === x.id ? 'is-on' : ''}" aria-pressed="${(st.stance || '') === x.id}" data-gd-stance="${x.id}" title="${x.text || 'Sem postura'}">${x.name.replace(/^(Postura|Fase) (d[ao] )?/, '')}</button>`)}</div></div>` : ''}
+      ${stance ? html`<p class="small ok">${stance.name}: ${stance.text}</p>` : ''}
+      ${withStances && gdArmor(d) ? html`<p class="small ok">Envolvido pela Armadura de Grandark: CA +2${gdDominion(d) ? ', Deslocamento +3 m e ataque extra como Ação Bônus' : ''}. <button class="btn btn--sm btn--ghost no-print" type="button" data-act="gd-armor-end">Encerrar</button></p>` : ''}
+      ${a.powers.map(power)}
+      ${a.locked.length ? html`<p class="muted small">Ainda adormecido: ${a.locked.map((p) => p.title + ' (nível ' + p.level + ')').join(' · ')}.</p>` : ''}`;
+    const sum = 'Energia ' + left + '/' + (res ? res.max : 0) + (stance ? ' · ' + stance.name : '') + (withStances && gdArmor(d) ? ' · Armadura' : '');
+    return box(a.def.name + ' · ' + a.stage.name, body, 'bx--artifact', html`<a class="btn btn--sm btn--ghost no-print" href="compendio.html#equipamento/homebrew/${a.def.id}" target="_blank" rel="noopener">Compêndio</a>`, { key: 'item-' + a.def.id, summary: sum });
+  }
+
+  /** Usa um poder da Grandark: gasta Energia, liga a armadura e rola o dano (com a CD e a cura nas notas). */
+  function gdUse(d, key) {
+    const [artId, id] = String(key).split(':');
+    const a = (d.artifacts || []).find((x) => x.def.id === artId);
+    const p = a && a.powers.find((x) => x.id === id);
+    if (!p) return;
+    const res = d.resources.find((r) => r.id === a.def.energy.id);
+    if (p.cost) {
+      const left = res ? res.max - res.used : 0;
+      if (left < p.cost) return toast('Energia insuficiente: ' + p.title + ' custa ' + p.cost + '.', 'err');
+      c.state.resources[res.id] = (Number(c.state.resources[res.id]) || 0) + p.cost;
+    }
+    if (p.armor) gdState().armor = true;
+    persist();
+    render();
+    if (!p.roll) return R.info(p.title, html`<p>${p.text}</p>`);
+    const r = p.roll(c.level, d.pb, d);
+    const notes = [];
+    if (p.cost) notes.push('Gastou ' + p.cost + ' ' + a.def.energy.label);
+    if (r.save) notes.push('Salvaguarda de ' + r.save + ' CD ' + artDc(d, a) + (r.half ? ' · metade do dano no sucesso' : ''));
+    if (p.armor) {
+      notes.unshift('Armadura ativa por 1 minuto: CA +2');
+      return R.info(p.title, html`<p>Armadura de Grandark ativa por 1 minuto: CA +2${gdDominion(CH.derive(c)) ? ', Deslocamento +3 m e ataque extra com Grandark como Ação Bônus' : ''}.</p><p>Espinhos: ${r.expr} de dano ${r.type} em quem o atingir com um ataque corpo a corpo a até 1,5 m.</p>`, [
+        { label: 'Rolar espinhos (' + r.expr + ')', primary: true, run: () => R.damage({ label: r.label || 'Espinhos', expr: r.expr, type: r.type, kind: 'dano' }) },
+      ]);
+    }
+    if (r.kind === 'cura') return R.damage({ label: r.label || p.title, expr: r.expr, kind: 'cura', notes: notes.concat(r.note ? [r.note] : []) });
+    const heal = r.heal ? (total) => [{ label: r.heal === 'all' ? 'Curar a mim (' + total + ')' : 'Curar a mim (metade)', primary: true, run: () => healSelf(CH.derive(c), r.heal === 'all' ? total : Math.floor(total / 2)) }] : null;
+    if (r.heal === 'all') notes.push('Você recupera PV iguais a esse dano');
+    if (r.heal === 'half') notes.push('Você recupera PV iguais à metade do dano causado (o botão usa metade do rolado; ajuste se o alvo resistiu)');
+    R.damage({ label: r.label || p.title, expr: r.expr, type: r.type, kind: r.kind || 'dano', notes, after: heal });
   }
 
   // ================= Forma Selvagem e companheiros =================
@@ -1103,7 +1227,7 @@
         ${ws.chosen.length
           ? html`<div class="btn-row no-print">${ws.chosen.map((n) => html`<button class="btn btn--sm btn--primary" type="button" data-wild-go="${n}" ${raw(left > 0 ? '' : 'disabled')} title="Ação Bônus: gasta um uso de Forma Selvagem">Assumir ${n}</button>`)}</div>`
           : html`<p class="muted small">Nenhuma forma escolhida ainda.</p>`}`;
-    return box('Forma Selvagem', body, 'bx--wild', html`<button class="btn btn--sm no-print" type="button" data-act="wild-pick" title="Você pode trocar uma forma ao completar um Descanso Longo">Escolher formas</button>`);
+    return box('Forma Selvagem', body, 'bx--wild', html`<button class="btn btn--sm no-print" type="button" data-act="wild-pick" title="Você pode trocar uma forma ao completar um Descanso Longo">Escolher formas</button>`, { summary: cur ? 'Em forma de ' + cur.name : 'Usos ' + left + '/' + (res ? res.max : 0) });
   }
 
   /** Companheiros e criaturas: PV da fera do Companheiro Primal, do familiar, das invocações ou de qualquer criatura. */
@@ -1119,7 +1243,8 @@
             <button class="btn btn--sm btn--ghost no-print" type="button" data-comp-del="${x.uid}" aria-label="Tirar ${x.name}">Tirar</button></div></div>`)}</div>`
         : html`<p class="muted small">Acompanhe aqui os PV da fera do Companheiro Primal, do familiar ou das criaturas invocadas (ao conjurar, ou com Adicionar).</p>`,
       'bx--companions',
-      html`<button class="btn btn--sm no-print" type="button" data-act="comp-add">Adicionar</button>`
+      html`<button class="btn btn--sm no-print" type="button" data-act="comp-add">Adicionar</button>`,
+      { summary: c.companions.map((x) => x.name + ' ' + x.hp + '/' + x.hpMax + ' PV').join(' · ') || 'nenhum' }
     );
   }
   function addCompanion(name, hpMax, source) {
@@ -1148,9 +1273,10 @@
           html`${inventoryBox(d)}
             <div class="attuned"><h3>Itens Mágicos Sintonizados</h3>${[0, 1, 2].map((i) => html`<input type="text" data-attune="${i}" value="${attuned[i] || ''}" maxlength="60" aria-label="Item sintonizado ${i + 1}" />`)}</div>`,
           'bx--equip',
-          html`<button class="btn btn--sm btn--primary" type="button" data-act="catalog">Catálogo de itens</button>`
+          html`<button class="btn btn--sm btn--primary" type="button" data-act="catalog">Catálogo de itens</button>`,
+          { summary: c.items.length + ' itens' + (d.load ? ' · ' + m2(d.load.weight) + ' kg' : '') }
         )}
-        ${box('Moedas', html`<div class="coins">${['pc', 'pp', 'pe', 'po', 'pl'].map((k) => html`<label><small>${k.toUpperCase()}</small><input type="number" min="0" data-coin="${k}" value="${c.coins[k] || 0}" /></label>`)}</div>`, 'bx--coins')}
+        ${box('Moedas', html`<div class="coins">${['pc', 'pp', 'pe', 'po', 'pl'].map((k) => html`<label><small>${k.toUpperCase()}</small><input type="number" min="0" data-coin="${k}" value="${c.coins[k] || 0}" /></label>`)}</div>`, 'bx--coins', null, { summary: ['pl', 'po', 'pe', 'pp', 'pc'].filter((k) => Number(c.coins[k])).map((k) => c.coins[k] + ' ' + k.toUpperCase()).join(' · ') || 'sem moedas' })}
         ${box('Anotações', det('notes', 'Anotações', 4), 'bx--plain')}
       </div>
     </div>`;
@@ -1166,7 +1292,7 @@
       <section class="bx bx--cast">
         ${field(sc.abilityName, 'Atributo de conjuração', 'cast-ab')}
         <div class="cast-grid">
-          ${field(fmt(sc.attack - d.pb), 'Mod. de atributo de conjuração')}
+          ${field(fmt(sc.attack - d.pb - (sc.itemBonus || 0)), 'Mod. de atributo de conjuração')}
           ${field(sc.saveDC, 'CD para evitar magia')}
           <div class="fld">${roll('data-roll="spell-attack"', html`<strong>${fmt(sc.attack)}</strong>`, 'Ataque mágico')}<small>Bônus de ataque mágico</small></div>
           ${field(c.spells.length + '/' + sc.prepared, 'Preparadas')}
@@ -1232,7 +1358,8 @@
       })}
       ${bookOnly.length ? html`<h3>Grimório <small class="muted">(${c.spellbook.length} magias; ${bookOnly.length} não preparadas)</small></h3>${bookOnly.map((s) => html`<details class="acc spell-acc sp-row" data-key="bk-${s.id}"><summary><span class="sp-lv">${s.level}º</span><span class="spell-name">${s.name}${s._edited ? html` <small class="chip">editada</small>` : ''}</span><span class="sp-time">${s.castingTime}</span><span class="sp-range">${s.range}</span>${crm(s)}<span class="sp-notes"></span>${s.ritual ? html`<button class="btn btn--sm no-print" type="button" data-ritual="${s.id}">Ritual</button>` : html`<span></span>`}</summary>${body(s, 'classe')}</div></details>`)}` : ''}`,
       'bx--spells',
-      actions
+      actions,
+      { summary: c.cantrips.length + ' truques · ' + castable(d).filter((x) => x.s.level > 0).length + ' magias' }
     );
   }
 
@@ -1258,9 +1385,11 @@
             const isKit = info && info.type === 'equip' && /^kit-de-/.test(info.data.id) && !INV.consumable(it);
             const cons = INV.consumable(it);
             const state = itemState(it);
+            const art = artOf(d, it);
+            const shownBonus = art ? Math.max(art.bonus, Number(it.bonus) || 0) : it.bonus;
             return html`<li class="item ${it.equipped ? 'is-equipped' : ''} ${state === 'guardado' ? 'is-stowed' : ''} ${it.qty ? '' : 'is-empty'}" data-item-name="${INV.fold(it.name + ' ' + (it.notes || '') + ' ' + (KIND_LABEL[it.kind] || '') + ' ' + ITEM_STATES[state])}">
-              <div class="item__main"><strong>${it.name}${it.bonus ? ' +' + it.bonus : ''}</strong>
-                <small class="muted">${KIND_LABEL[it.kind] || it.kind}${it.weight ? ' · ' + m2(it.weight * it.qty) + ' kg' : ''}${cons && cons.charges ? ' · ' + (it.charges == null ? cons.charges : it.charges) + ' usos' : ''}${it.notes ? ' · ' + it.notes : ''}${it.source ? ' · ' + it.source : ''}</small>
+              <div class="item__main"><strong>${it.name}${shownBonus ? ' +' + shownBonus : ''}</strong>
+                <small class="muted">${KIND_LABEL[it.kind] || it.kind}${it.weight ? ' · ' + m2(it.weight * it.qty) + ' kg' : ''}${cons && cons.charges ? ' · ' + (it.charges == null ? cons.charges : it.charges) + ' usos' : ''}${art ? ' · Estágio ' + art.stage.name : ''}${it.notes ? ' · ' + it.notes : ''}${it.source ? ' · ' + it.source : ''}</small>
                 <div class="seg no-print" role="group" aria-label="Estado de ${it.name}">${Object.entries(ITEM_STATES).map(([k, l]) => html`<button type="button" class="seg__btn ${state === k ? 'is-on' : ''}" aria-pressed="${state === k}" data-item-state="${i}" data-to="${k}" title="${ITEM_STATE_HELP[k](it)}">${k === 'uso' ? useLabel(it) : l}</button>`)}</div>
                 <small class="print-only">${state === 'uso' ? useLabel(it) : ITEM_STATES[state]} · ${it.qty}×</small></div>
               ${cons ? html`<button type="button" class="btn btn--sm item__use no-print" data-item-use="${i}" ${raw(it.qty > 0 ? '' : 'disabled')}>Usar</button>` : html`<span></span>`}
@@ -1268,7 +1397,7 @@
               <details class="menu item__menu no-print"><summary class="btn btn--sm btn--ghost" aria-label="Ações do item">⋯</summary><div class="menu__list">
                 <button type="button" class="btn btn--sm btn--ghost" data-item-edit="${i}">Editar item (nome, peso, tipo…)</button>
                 ${isKit ? html`<button type="button" class="btn btn--sm btn--ghost" data-item-unpack="${i}">Abrir kit (separar itens)</button>` : ''}
-                ${equippable ? html`<label class="field field--inline"><span>Bônus mágico</span><select data-item-bonus="${i}">${[0, 1, 2, 3].map((n) => html`<option value="${n}" ${raw(Number(it.bonus) === n ? 'selected' : '')}>+${n}</option>`)}</select></label>` : ''}
+                ${art ? html`<p class="small muted">Bônus mágico pelo estágio da ${art.def.name}: +${art.bonus}.</p>` : equippable ? html`<label class="field field--inline"><span>Bônus mágico</span><select data-item-bonus="${i}">${[0, 1, 2, 3].map((n) => html`<option value="${n}" ${raw(Number(it.bonus) === n ? 'selected' : '')}>+${n}</option>`)}</select></label>` : ''}
                 <label class="field"><span>Anotação</span><input type="text" data-item-note="${i}" value="${it.notes || ''}" maxlength="80" /></label>
                 <button type="button" class="btn btn--sm btn--danger" data-item-del="${i}">Remover</button>
               </div></details>
@@ -2218,6 +2347,34 @@
       return render();
     }
 
+    if (ds.bxToggle) {
+      const set = collapsedSet();
+      if (set.has(ds.bxToggle)) set.delete(ds.bxToggle);
+      else set.add(ds.bxToggle);
+      saveCollapsed(set);
+      render();
+      const b = document.querySelector('[data-bx-toggle="' + ds.bxToggle + '"]');
+      if (b) b.focus();
+      return;
+    }
+    if (ds.act === 'bx-collapse-all' || ds.act === 'bx-expand-all') {
+      const set = collapsedSet();
+      for (const el of document.querySelectorAll('[data-bx]')) {
+        if (ds.act === 'bx-collapse-all') set.add(el.dataset.bx);
+        else set.delete(el.dataset.bx);
+      }
+      saveCollapsed(set);
+      const menu = t.closest('details');
+      if (menu) menu.open = false;
+      return render();
+    }
+    if (ds.gdStance !== undefined) {
+      gdState().stance = ds.gdStance;
+      persist();
+      return render();
+    }
+    if (ds.gdUse) return gdUse(d, ds.gdUse);
+
     if (ds.wildGo) {
       const ws = d.wildShape;
       const r = d.resources.find((x) => x.id === 'forma-selvagem');
@@ -2253,6 +2410,11 @@
       case 'sneak-reset':
         sneakUsed = false;
         return render();
+      case 'gd-armor-end':
+        if (c.state.grandark) c.state.grandark.armor = false;
+        persist();
+        render();
+        return;
       case 'parry-end':
         st.parry = false;
         break;
@@ -2335,6 +2497,7 @@
         st.wildShape = null;
         st.freeSmiteUsed = false;
         st.parry = false;
+        if (st.grandark) st.grandark = { stance: '', armor: false };
         for (const f of c.customFeatures) if (f.recharge) f.used = 0;
         for (const x of c.extraSpells) x.used = 0;
         toast('Descanso Longo: PV, Dados de Vida, espaços, recursos e usos restaurados; −1 de Exaustão.', 'ok');

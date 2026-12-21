@@ -75,6 +75,7 @@
     E.tools.forEach((t) => add(t.name, 'Ferramenta', 'equipamento', 'ferramentas', t.id));
     E.gear.forEach((g) => add(g.name, 'Equipamento de Aventura', 'equipamento', 'aventura', g.id));
     E.masteries.forEach((m) => add(m.name, 'Propriedade de Maestria', 'equipamento', 'propriedades', m.id));
+    Object.values((W.DND_HOMEBREW && W.DND_HOMEBREW.items) || {}).forEach((it) => add(it.name, 'Item homebrew', 'equipamento', 'homebrew', it.id));
     E.properties.forEach((m) => add(m.name, 'Propriedade de Arma', 'equipamento', 'propriedades', m.id));
     W.DND_RULES.glossary.forEach((g) => add(g.term, g.tag ? 'Glossário · ' + g.tag : 'Glossário', g.tag === 'Condição' ? 'condicoes' : 'regras', g.tag === 'Condição' ? g.id : 'glossario', g.tag === 'Condição' ? '' : g.id));
     W.DND_RULES.chapters.forEach((c) => c.sections.forEach((s) => s.title && add(s.title, 'Regra · ' + c.title + (s.context ? ' · em ' + s.context : ''), 'regras', c.id, s.id)));
@@ -421,6 +422,8 @@
       { id: 'ferramentas', label: 'Ferramentas' },
       { id: 'aventura', label: 'Equipamento de Aventura' },
     ];
+    const HB = (W.DND_HOMEBREW && W.DND_HOMEBREW.items) || {};
+    if (Object.keys(HB).length) groups.push({ id: 'homebrew', label: 'Itens Homebrew' });
     const g = groups.find((x) => x.id === item) || groups[0];
     const tabs = html`<div class="subtabs">${groups.map((x) => html`<a href="#equipamento/${x.id}" class="${x.id === g.id ? 'is-active' : ''}">${x.label}</a>`)}</div>`;
     let body;
@@ -442,6 +445,18 @@
     } else if (g.id === 'ferramentas') {
       body = html`<div class="grid grid--2">${E.tools.map((t) => html`<div class="def panel" id="${t.id}"><h4>${t.name} <small class="muted">(${t.cost})</small></h4>
         <dl class="stat-block">${Object.entries(t.fields).map(([k, v]) => html`<dt>${k}:</dt> <dd>${v}</dd>`)}</dl>${paragraphs(t.text)}</div>`)}</div>`;
+    } else if (g.id === 'homebrew') {
+      // itens da casa que despertam com o nível (scripts/content/homebrew.js)
+      body = html`${Object.values(HB).map((it) => html`<article class="hb-item" id="${it.id}">
+        <h3>${it.name}</h3>
+        <p class="chips"><span class="chip chip--accent">Homebrew</span><span class="chip">${it.source}</span></p>
+        <p><em>${it.type}</em></p>
+        <div class="prose">${it.lore.map((t) => html`<p>${t}</p>`)}</div>
+        <h4>Estágios</h4>
+        <div class="table-wrap"><table><thead><tr><th>Nível</th><th>Estágio</th><th>Bônus</th><th>O que desperta</th></tr></thead>
+        <tbody>${it.stages.map((st, i) => { const until = it.stages[i + 1] ? it.stages[i + 1].level : 21; const inRange = (x) => x.level >= st.level && x.level < until; const got = [...it.powers.filter(inRange), ...it.stances.filter((x) => i > 0 && inRange(x)).map((x) => ({ title: x.name, level: x.level }))]; return html`<tr><td>${st.level}+</td><td><strong>${st.name}</strong></td><td>+${st.bonus}</td><td>${got.map((p) => p.title + (p.level !== st.level ? ' (nível ' + p.level + ')' : '')).join(', ') || '—'}</td></tr>`; })}</tbody></table></div>
+        <div class="prose">${it.powers.map((p) => html`<p><span class="rule-title">${p.title}</span> <small class="muted">(nível ${p.level}${p.when ? ' · ' + p.when : ''}${p.cost ? ' · ' + p.cost + ' Energia' : ''})</small>. ${p.text}</p>`)}</div>
+      </article>`)}`;
     } else {
       body = html`<div class="list-filter"><input type="search" id="gear-filter" placeholder="Filtrar itens…" /></div>
         <div class="gear-list">${E.gear.map((t) => html`<div class="def" id="${t.id}" data-name="${t.name}"><h4>${t.name} <small class="muted">(${t.cost})</small></h4>${paragraphs(t.text, t.tables)}</div>`)}</div>`;

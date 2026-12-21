@@ -611,9 +611,22 @@
     // espécies com contadores próprios (hoje só o Asmodiano, homebrew em scripts/content/homebrew.js)
     const spc = deps().speciesCore[c.speciesId];
     if (spc && typeof spc.resources === 'function') for (const r of spc.resources(c, pb) || []) if (r) add(r.id, r.label, r.max, r.short, r.note ? { note: r.note } : null);
+    // itens homebrew com energia própria (Grandark: Energia = Bônus de Proficiência)
+    const seen = new Set();
+    for (const a of artifacts(c)) if (a.def.energy && !seen.has(a.def.id)) { seen.add(a.def.id); add(a.def.energy.id, a.def.energy.label, pb, 0, { note: a.def.energy.note }); }
     const man = cc && cc.maneuvers && cc.maneuvers[c.subclassId];
     if (man && man.dice[L - 1]) add('superioridade', 'Dados de Superioridade', man.dice[L - 1], 'all', { die: man.die[L - 1] });
     return out.map((r) => ({ ...r, used: Math.min(r.max, Number(c.state.resources[r.id]) || 0) }));
+  }
+
+  /** Itens homebrew que crescem com o nível (hoje só a Grandark): um por item do inventário com `artifact`. */
+  function artifacts(c) {
+    const hb = root.DND_HOMEBREW;
+    if (!hb || !hb.artifact) return [];
+    return (c.items || [])
+      .filter((it) => it.artifact && (Number(it.qty) || 0) > 0)
+      .map((it) => { const a = hb.artifact(it.artifact, c.level); return a && { ...a, item: it }; })
+      .filter(Boolean);
   }
 
   /** Calcula tudo o que a ficha mostra. */
@@ -705,7 +718,8 @@
     if (lineage && lineage.darkvision) darkvision = lineage.darkvision;
 
     const climbSpeed = featIds.includes('atleta') ? speed : 0; // Atleta: Deslocamento de Escalada igual ao Deslocamento
-    const blindsight = featIds.some((id) => id === 'luta-as-cegas' || id === 'sorrateiro') ? 3 : 0;
+    const arts = artifacts(c);
+    const blindsight = Math.max(featIds.some((id) => id === 'luta-as-cegas' || id === 'sorrateiro') ? 3 : 0, ...arts.map((a) => a.blindsight || 0));
     let initiative = mods.des + (featIds.includes('alerta') ? pb : 0);
     // Dádiva do Ataque Irresistível, Golpe Devastador: 20 no d20 de um ataque soma o valor do atributo aumentado por ela
     let devastating = null;
@@ -753,6 +767,13 @@
 
     const toolProfs = [...new Set([...(cc ? cc.tools : []), ...(bg ? [bg.tool] : []), ...c.extraProfs.tools])];
 
+    // arma que desperta e serve de foco (Arme, Mari, Amy...): o bônus do estágio soma na CD e no ataque de magia
+    const focusBonus = Math.max(0, ...arts.filter((a) => a.def.focus).map((a) => a.bonus));
+    if (spellcasting && focusBonus) {
+      spellcasting.saveDC += focusBonus;
+      spellcasting.attack += focusBonus;
+      spellcasting.itemBonus = focusBonus;
+    }
     return {
       character: c,
       cls,
@@ -780,6 +801,7 @@
       subclassSpells: subclassSpells(c),
       wildShape: wildShape(c),
       wornArmor: wornArmor || null,
+      artifacts: arts,
       size: (c.speciesChoices.tamanho || (spc.sizes || ['medio'])[0]) === 'pequeno' ? 'Pequeno' : 'Médio',
       armorTraining,
       weaponTraining,
@@ -874,7 +896,7 @@
     return issues;
   }
 
-  const api = { featInstances, initiateList, featSkills, INITIATE_LISTS, ELEMENTAL_TYPES, KEEN_MIND_SKILLS, FEAT_FIXED_SPELL, FEAT_SPELL_SCHOOLS, subclassSpells, wildShape, bookCreatures, creatureCR, CAPSTONES, SCHEMA_VERSION, expertiseCount, extraSkillCount, allFeatIds, featPicks, levelSlots, featAsiOptions, featPrereq, classOptions, spellcastingDef, weaponProficient, blank, normalize, derive, validate, finalScores, featIdFromName, spellSlots, features, uid };
+  const api = { artifacts, featInstances, initiateList, featSkills, INITIATE_LISTS, ELEMENTAL_TYPES, KEEN_MIND_SKILLS, FEAT_FIXED_SPELL, FEAT_SPELL_SCHOOLS, subclassSpells, wildShape, bookCreatures, creatureCR, CAPSTONES, SCHEMA_VERSION, expertiseCount, extraSkillCount, allFeatIds, featPicks, levelSlots, featAsiOptions, featPrereq, classOptions, spellcastingDef, weaponProficient, blank, normalize, derive, validate, finalScores, featIdFromName, spellSlots, features, uid };
   root.DND_CHARACTER = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
 })(typeof window !== 'undefined' ? window : globalThis);

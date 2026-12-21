@@ -330,3 +330,98 @@ test('escolhas dentro dos talentos e Iniciado em Magia repetível', () => {
   a.featChoices['adepto-elemental#2'] = { damage: 'Gélido' };
   assert.doesNotMatch(msgs(a), /Adepto/);
 });
+
+test('Grandark: item homebrew que desperta com o nível do personagem', () => {
+  const mk = (level) => {
+    const c = makeChar({ classId: 'bruxo', subclassId: 'patrono-grande-antigo', speciesId: 'asmodiano', backgroundId: 'andarilho', level });
+    c.items = [INV.makeItem('arma:espada-grande', { name: 'Grandark', equipped: true, artifact: 'grandark' })];
+    return CH.derive(c);
+  };
+  const d3 = mk(3);
+  const a3 = d3.artifacts[0];
+  assert.equal(a3.stage.name, 'Andarilho');
+  assert.equal(a3.bonus, 0);
+  assert.equal(a3.next.level, 5);
+  assert.equal(d3.blindsight, 3);
+  assert.deepEqual(a3.stances.map((s) => s.id), ['espada', 'defensiva']);
+  assert.ok(a3.powers.some((p) => p.id === 'talho') && a3.powers.some((p) => p.id === 'armadura'));
+  assert.ok(a3.locked.some((p) => p.id === 'orquidea'));
+  const en = d3.resources.find((r) => r.id === 'grandark-energia');
+  assert.equal(en.max, d3.pb);
+  assert.equal(a3.powers.find((p) => p.id === 'talho').roll(3).expr, '2d8');
+  const d11 = mk(11);
+  assert.equal(d11.artifacts[0].stage.name, 'Evanescente');
+  assert.equal(d11.artifacts[0].bonus, 2);
+  assert.equal(d11.blindsight, 9);
+  assert.equal(d11.artifacts[0].powers.find((p) => p.id === 'talho').roll(11).expr, '4d8');
+  assert.equal(mk(20).artifacts[0].stage.name, 'Avançado');
+  // sem o item marcado, nada aparece
+  const c = makeChar({ classId: 'bruxo', backgroundId: 'andarilho', level: 3 });
+  c.items = [INV.makeItem('arma:espada-grande')];
+  assert.equal(CH.derive(c).artifacts.length, 0);
+  assert.ok(!CH.derive(c).resources.some((r) => r.id === 'grandark-energia'));
+});
+
+test('Ceifadora de Almas do Dio: outro item que desperta, sem posturas', () => {
+  const mk = (level) => {
+    const c = makeChar({ classId: 'paladino', subclassId: 'juramento-da-gloria', speciesId: 'asmodiano', backgroundId: 'nobre', level });
+    c.items = [INV.makeItem('arma:glaive', { name: 'Ceifadora de Almas', equipped: true, artifact: 'ceifadora' })];
+    return CH.derive(c);
+  };
+  const a3 = mk(3).artifacts[0];
+  assert.equal(a3.stage.name, 'Estígio');
+  assert.equal(a3.stances.length, 0);
+  assert.equal(a3.blindsight, 0);
+  assert.ok(a3.powers.some((p) => p.id === 'estrela-da-morte') && a3.powers.some((p) => p.id === 'mao-rasgadora'));
+  assert.equal(a3.powers.find((p) => p.id === 'estrela-da-morte').roll(3).expr, '2d10');
+  assert.ok(mk(3).resources.some((r) => r.id === 'ceifadora-energia'));
+  const a17 = mk(17).artifacts[0];
+  assert.equal(a17.stage.name, 'Portador do Crepúsculo');
+  assert.equal(a17.bonus, 3);
+  assert.equal(a17.locked.length, 0);
+  // fichas de exemplo: Dio com a Ceifadora empunhada e sem escudo (arma de Duas Mãos)
+  require('../scripts/content/exemplos.js');
+  const dio = G.DND_EXAMPLES.find((x) => x.id === 'gc-dio');
+  assert.ok(dio.items.some((i) => i.artifact === 'ceifadora' && i.equipped));
+  assert.ok(!dio.items.some((i) => i.kind === 'escudo' && i.equipped));
+});
+
+test('armas que despertam dos outros exemplos: cada ficha tem a sua, e o foco soma na CD de magia', () => {
+  require('../scripts/content/exemplos.js');
+  const H = G.DND_HOMEBREW;
+  // cada ficha de exemplo tem exatamente uma arma que desperta, empunhada e sintonizada
+  for (const c of G.DND_EXAMPLES) {
+    const arts = c.items.filter((i) => i.artifact);
+    assert.equal(arts.length, 1, c.id);
+    assert.ok(arts[0].equipped && c.attuned.includes(arts[0].name), c.id);
+    assert.ok(H.items[arts[0].artifact], c.id);
+  }
+  assert.equal(G.DND_EXAMPLES.find((x) => x.id === 'gc-sieghart').items.find((i) => i.artifact).name, 'Soluna');
+  // Soluna: estágios pelas classes do Sieghart, dano que cresce com o nível
+  const s5 = H.artifact('soluna', 5);
+  assert.equal(s5.stage.name, 'Senhor da Guerra');
+  assert.equal(s5.bonus, 1);
+  assert.equal(s5.powers.find((p) => p.id === 'investida').roll(5).expr, '3d10');
+  assert.equal(H.artifact('soluna', 17).powers.find((p) => p.id === 'investida').roll(17).expr, '5d10');
+  // Soluna: fases Sol e Lua desde o nível 1, Eclipse e os golpes Fases de Luna e Corona Solar no 17
+  assert.deepEqual(H.artifact('soluna', 3).stances.map((x) => x.id), ['sol', 'lua']);
+  const s17 = H.artifact('soluna', 17);
+  assert.deepEqual(s17.stances.map((x) => x.id), ['sol', 'lua', 'eclipse']);
+  assert.equal(s17.powers.find((p) => p.id === 'fases-de-luna').roll(17, 6).expr, '4d10');
+  assert.equal(s17.powers.find((p) => p.id === 'sol-a-pino').roll(17, 6).save, 'Constituição');
+  assert.equal(s17.powers.find((p) => p.id === 'sol-e-luna').roll(17, 6, { mods: { for: 5 } }).expr, '4d6+5');
+  // foco (Cajado Violeta da Arme): o bônus do estágio soma na CD e no ataque de magia
+  const mk = (level) => {
+    const c = makeChar({ classId: 'mago', subclassId: 'evocador', level });
+    c.items = [INV.makeItem('arma:cajado', { name: 'Cajado Violeta', equipped: true, artifact: 'cajado-violeta' })];
+    return CH.derive(c);
+  };
+  const plain = CH.derive(makeChar({ classId: 'mago', subclassId: 'evocador', level: 5 }));
+  assert.equal(mk(5).spellcasting.saveDC, plain.spellcasting.saveDC + 1);
+  assert.equal(mk(5).spellcasting.attack, plain.spellcasting.attack + 1);
+  assert.equal(mk(3).spellcasting.itemBonus, undefined);
+  // CD dos golpes pelo atributo da arma; reação "dano evitado" usa o BP
+  assert.deepEqual(H.items['cajado-violeta'].dcAbilities, ['int']);
+  assert.equal(H.items['vajra'].powers.find((p) => p.id === 'cauda-do-dragao').roll(5, 3).expr, '1d10+3');
+  assert.ok(H.items['maverick'].proficient);
+});

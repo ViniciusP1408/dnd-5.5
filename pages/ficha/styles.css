@@ -923,3 +923,51 @@ body:has(.roll-dock) .site-footer { padding-bottom: 5rem; }
     min-height: 44px;
   }
 }
+
+/* ===== cartão de item: ⋯ na linha do nome, quantidade embaixo à direita (21/12) ===== */
+.bx--equip .item {
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  grid-template-areas: "name name menu" "meta meta meta" "seg use qty";
+  align-items: center;
+  row-gap: 0.25rem;
+}
+.bx--equip .item__main { display: contents; }
+.bx--equip .item__main > strong { grid-area: name; min-width: 0; }
+.bx--equip .item__main > small.muted { grid-area: meta; min-width: 0; }
+.bx--equip .item__main > .seg { grid-area: seg; margin-top: 0; justify-self: start; }
+.bx--equip .item__main > .print-only { grid-column: 1 / -1; }
+.bx--equip .item__use { grid-area: use; }
+.bx--equip .item > span:empty { display: none; }
+.bx--equip .item__qty { grid-area: qty; justify-self: end; }
+.bx--equip .item__menu { grid-area: menu; justify-self: end; align-self: start; }
+.bx--equip .item.is-empty .item__main > * { opacity: 0.5; }
+@media (max-width: 480px) {
+  .bx--equip .item { grid-template-areas: "name name menu" "meta meta meta" "seg seg seg" "use . qty"; }
+}
+
+/* ===== Treinamento logo abaixo dos atributos; postura da Grandark com espaço (21/12) ===== */
+/* a linha dos atributos não estica com a coluna da direita: a sobra vai para a linha do Treinamento */
+.p1-body { grid-template-rows: auto 1fr; }
+@media (max-width: 1180px) {
+  .p1-body { grid-template-rows: none; grid-template-areas: "abil" "train" "main"; }
+}
+.gd-row { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; margin: 0.5rem 0 0.8rem; }
+.gd-row .seg { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: minmax(4.5rem, auto); }
+.bx--artifact .acc + .muted { margin-top: 0.6rem; }
+
+/* ===== quadros recolhíveis (21/12) ===== */
+.bx__title { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.2rem 0.6rem; min-width: 0; }
+.bx__toggle { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 0.35rem; font: inherit; color: inherit; letter-spacing: inherit; text-transform: inherit; border-radius: 4px; }
+.bx__toggle:hover { color: var(--accent); }
+.bx__toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.bx__arrow { display: inline-block; font-size: 1.15em; line-height: 1; transition: transform 0.15s ease; }
+.bx__toggle[aria-expanded="true"] .bx__arrow { transform: rotate(90deg); }
+.bx__sum { font-family: var(--font-body, inherit); font-size: 0.78rem; font-weight: 400; letter-spacing: 0; text-transform: none; color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 100%; }
+@media screen {
+  .bx.is-collapsed > :not(.bx__head) { display: none !important; }
+  .bx.is-collapsed > .bx__head { margin-bottom: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .bx__arrow { transition: none; } }
+@media print {
+  .bx__arrow, .bx__sum { display: none; }
+}

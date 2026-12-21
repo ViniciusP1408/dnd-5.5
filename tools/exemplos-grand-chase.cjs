@@ -41,6 +41,8 @@ const SPECS = [
     cantrips: ['luz', 'maos-magicas', 'toque-chocante', 'raio-de-gelo'],
     spells: ['escudo-arcano', 'misseis-magicos', 'detectar-magia', 'compreender-idiomas', 'raio-ardente', 'despedacar'],
     languages: ['Anão', 'Gnômico'], alignment: 'LN',
+    // munição do Maverick, a pistola-canhão que desperta (21/12)
+    extraItems: [{ name: 'Balas de Arma de Fogo', kind: 'municao', qty: 20, weight: 0.02 }],
     details: {
       appearance: 'Olhos de cores diferentes, expressão quase sempre neutra e um livro debaixo do braço.',
       personality: 'Fria e analítica; trata tudo como objeto de pesquisa.',
@@ -223,15 +225,18 @@ const SPECS = [
   // Dio e Zero (20/12): "inclui +2 personagens o Dio e o Zero"; asmodianos, fora da profecia dos 12 (que são humanos)
   {
     id: 'gc-dio', name: 'Dio', titulo: 'O príncipe das trevas',
-    nota: 'Asmodiano da família Burning Canyon, de Elyos. Não está entre os 12 Escolhidos da profecia (que são humanos), mas luta ao lado da Grand Chase. Espécie Asmodiano: homebrew (regra da casa) do site.',
+    nota: 'Asmodiano da família Burning Canyon, de Elyos. Não está entre os 12 Escolhidos da profecia (que são humanos), mas luta ao lado da Grand Chase. A foice Ceifadora de Almas (Soul Reaver) é um item homebrew que desperta com o nível, seguindo as classes do Dio no Grand Chase Classic (Estígio, Drakar, Leviatã, Portador do Crepúsculo). Espécie Asmodiano: homebrew (regra da casa) do site.',
     classId: 'paladino', subclassId: 'juramento-da-gloria', speciesId: 'asmodiano', speciesChoices: {}, backgroundId: 'nobre',
     baseScores: STD({ for: 15, car: 14, con: 13, sab: 12, des: 10, int: 8 }), backgroundBonus: { for: 2, car: 1 },
     classSkills: ['intimidacao', 'atletismo'], extraSkills: ['percepcao', 'arcanismo', 'enganacao', 'furtividade'],
-    classChoices: { 'estilo-de-luta': 'combate-com-armas-grandes' }, weaponMasteries: ['espada-grande', 'azagaia'],
+    classChoices: { 'estilo-de-luta': 'combate-com-armas-grandes' }, weaponMasteries: ['glaive', 'azagaia'],
+    // Ceifadora de Almas (21/12): "faça o mesmo com o Dio e a foice dele"; regras em scripts/content/homebrew.js
+    extraItems: [{ ref: 'arma:glaive', name: 'Ceifadora de Almas', notes: 'Foice da família Burning Canyon que desperta com o nível.', artifact: 'ceifadora' }],
+    attuned: ['Ceifadora de Almas', '', ''],
     spells: ['destruicao-colerica', 'comando', 'favor-divino', 'escudo-da-fe'],
     languages: ['Abissal', 'Infernal'], alignment: 'LN',
     details: {
-      appearance: 'Cabelo vinho espetado, orelhas pontudas, chifres pequenos e um braço com a Deathstar, uma arma demoníaca em forma de garra.',
+      appearance: 'Cabelo vinho espetado, orelhas pontudas, chifres pequenos e a Ceifadora de Almas, uma foice enorme que ele arremessa como bumerangue (a Estrela da Morte), e uma garra demoníaca que sai de portais para agarrar os inimigos.',
       personality: 'Arrogante, orgulhoso e de poucas palavras; parece rude porque mede tudo pelos costumes de Elyos.',
       ideals: 'Equilíbrio: os portais entre os mundos devem continuar fechados para que não haja outra guerra.',
       bonds: 'Alfred, seu mordomo fiel, e (sem admitir) os companheiros da Grand Chase.',
@@ -241,14 +246,17 @@ const SPECS = [
   },
   {
     id: 'gc-zero', name: 'Zero Zephyrum', titulo: 'O escolhido pela Grandark',
-    nota: 'Asmodiano artificial, criado por Oz para empunhar a espada sapiente Grandark. Não está entre os 12 Escolhidos da profecia (por não ser humano). Na ficha, Grandark é a patrona do Pacto (Bruxo do Grande Antigo com Pacto da Lâmina). Espécie Asmodiano: homebrew (regra da casa) do site.',
-    classId: 'bruxo', subclassId: 'patrono-grande-antigo', speciesId: 'asmodiano', speciesChoices: {}, backgroundId: 'andarilho',
-    baseScores: STD({ car: 15, con: 14, des: 13, sab: 12, for: 10, int: 8 }), backgroundBonus: { car: 2, des: 1 },
+    nota: 'Asmodiano artificial, criado por Oz para empunhar a espada sapiente Grandark. Não está entre os 12 Escolhidos da profecia (por não ser humano). Guerreiro Mestre da Batalha: as manobras lembram as técnicas dele no jogo (Encontrão, Ataque de Varredura, Contra-ataque). Grandark é um item homebrew que desperta com o nível, seguindo as classes do Zero no Grand Chase Classic (Andarilho, Buscador, Evanescente, Avançado). Espécie Asmodiano: homebrew (regra da casa) do site.',
+    // Guerreiro (21/12): "vamos também trocar a classe do Zero para guerreiro"
+    classId: 'guerreiro', subclassId: 'mestre-da-batalha', speciesId: 'asmodiano', speciesChoices: {}, backgroundId: 'andarilho',
+    baseScores: STD({ for: 15, con: 14, des: 13, sab: 12, car: 10, int: 8 }), backgroundBonus: { sab: 2, des: 1 },
     classSkills: ['intimidacao', 'historia'], extraSkills: ['percepcao'],
-    invocations: ['pacto-da-lamina', 'explosao-agonizante', 'visao-diabolica'],
-    cantrips: ['raio-mistico', 'talho-mental'],
-    spells: ['bracos-de-hadar', 'armadura-de-agathys', 'passo-nebuloso', 'espinho-mental'],
-    extraItems: [{ ref: 'arma:espada-grande', name: 'Grandark', notes: 'Espada mágica sapiente; arma do Pacto da Lâmina.', pact: true }],
+    classChoices: { 'estilo-de-luta': 'combate-com-armas-grandes' }, weaponMasteries: ['espada-grande', 'cimitarra', 'espada-curta'],
+    maneuvers: ['encontrao', 'ataque-de-varredura', 'contra-ataque'],
+    equipmentChoice: { class: 'B', background: 'A' },
+    // Grandark (21/12): "a grandark ser um item mágico que melhora com o tempo"; regras em scripts/content/homebrew.js
+    extraItems: [{ ref: 'arma:espada-grande', name: 'Grandark', notes: 'Espada sapiente que desperta com o nível.', artifact: 'grandark' }],
+    attuned: ['Grandark', '', ''],
     languages: ['Abissal', 'Élfico'], alignment: 'N',
     details: {
       appearance: 'Cabelo verde-claro preso, orelhas pontudas, uma venda sobre os olhos e uma espada enorme que ele arrasta pelo chão.',
@@ -316,6 +324,7 @@ for (const s of SPECS) {
     backgroundId: s.backgroundId,
     speciesId: s.speciesId,
     speciesChoices: s.speciesChoices || { tamanho: 'medio' },
+    equipmentChoice: s.equipmentChoice || { class: 'A', background: 'A' },
     abilityMethod: 'padrao',
     baseScores: s.baseScores,
     backgroundBonus: s.backgroundBonus,
@@ -343,10 +352,25 @@ for (const s of SPECS) {
   if (s.extraItems) {
     const keep = s.extraItems.map((r) => (typeof r === 'string' ? r : r.ref)).filter(Boolean);
     for (const it of c.items) if (it.kind === 'arma' && it.source !== 'Exemplo' && keep.length) it.equipped = false;
+    // arma extra de Duas Mãos (Ceifadora do Dio): o escudo vai para a mochila
+    const twoHanded = keep.some((r) => { const w = INV.lookup(r); return w && w.kind === 'arma' && (w.data.properties || []).some((x) => /^Duas Mãos/.test(x)); });
+    if (twoHanded) for (const it of c.items) if (it.kind === 'escudo') it.equipped = false;
+  }
+  // arma que desperta do personagem (21/12: "faça agora armas homebrew para os outros personagens, como a Soluna do
+  // Sieghart"): a arma do mesmo tipo vira o item homebrew (owner = id da ficha) e fica empunhada e sintonizada
+  const hb = Object.values((W.DND_HOMEBREW && W.DND_HOMEBREW.items) || {}).find((x) => x.owner === s.id);
+  if (hb && !c.items.some((it) => it.artifact)) {
+    let it = c.items.find((x) => x.ref === hb.base && x.equipped) || c.items.find((x) => x.ref === hb.base);
+    if (!it) c.items.push((it = INV.makeItem(hb.base, { equipped: true, source: 'Exemplo' })));
+    Object.assign(it, { name: hb.name, artifact: hb.id, equipped: true, notes: 'Arma que desperta com o nível (homebrew, veja o Compêndio).' });
+    const w = INV.lookup(hb.base);
+    if (w && (w.data.properties || []).some((x) => /^Duas Mãos/.test(x))) for (const x of c.items) if (x.kind === 'escudo') x.equipped = false;
+    s.attuned = s.attuned || [hb.name, '', ''];
   }
   c.items.forEach((it, i) => (it.uid = s.id + '-' + i));
   c.coins.po = se.coins;
   c.itemsInit = true;
+  if (s.attuned) c.attuned = s.attuned.slice();
   // retrato: images/exemplos/<id>.jpg (feito por tools/exemplos-retratos.ps1), embutido como data URL
   const pic = path.join(ROOT, 'images/exemplos', s.id + '.jpg');
   if (fs.existsSync(pic)) c.portrait = 'data:image/jpeg;base64,' + fs.readFileSync(pic).toString('base64');
@@ -368,6 +392,10 @@ if (bad) {
   console.error(`\n${bad} ficha(s) com pendências: nada foi gravado.`);
   process.exit(1);
 }
+// revisão de cada ficha: muda quando a ficha muda, e o navegador troca a cópia salva sozinho (store.js, seedExamples)
+// pedido (21/12): "por favor não atualizar esperando um restaurar ficha, a mudança tem que ser feita sem isso"
+const crypto = require('crypto');
+for (const c of out) c.exampleRev = crypto.createHash('sha1').update(JSON.stringify(c)).digest('hex').slice(0, 12);
 const file = path.join(ROOT, 'scripts/content/exemplos.js');
 fs.writeFileSync(
   file,
