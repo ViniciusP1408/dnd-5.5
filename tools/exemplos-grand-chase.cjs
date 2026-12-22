@@ -370,6 +370,9 @@ for (const s of SPECS) {
     if (w && (w.data.properties || []).some((x) => /^Duas Mãos/.test(x))) for (const x of c.items) if (x.kind === 'escudo') x.equipped = false;
     s.attuned = s.attuned || [hb.name, '', ''];
   }
+  // 21/12: "remova os itens que não são as armas especiais de cada personagem" (só armas comuns; armadura,
+  // escudo, mochila e focos ficam)
+  if (c.items.some((it) => it.artifact)) c.items = c.items.filter((it) => it.kind !== 'arma' || it.artifact);
   c.items.forEach((it, i) => (it.uid = s.id + '-' + i));
   c.coins.po = se.coins;
   c.itemsInit = true;

@@ -73,30 +73,6 @@
    },
    {
     "uid": "gc-sieghart-2",
-    "ref": "arma:mangual",
-    "name": "Mangual",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-sieghart-3",
-    "ref": "arma:azagaia",
-    "name": "Azagaia",
-    "kind": "arma",
-    "qty": 8,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-sieghart-4",
     "ref": "equip:kit-de-explorador-de-masmorras",
     "name": "Kit de Explorador de Masmorras",
     "kind": "equipamento",
@@ -108,31 +84,7 @@
     "source": "Guerreiro"
    },
    {
-    "uid": "gc-sieghart-5",
-    "ref": "arma:lanca",
-    "name": "Lança",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Soldado"
-   },
-   {
-    "uid": "gc-sieghart-6",
-    "ref": "arma:arco-curto",
-    "name": "Arco Curto",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Soldado"
-   },
-   {
-    "uid": "gc-sieghart-7",
+    "uid": "gc-sieghart-3",
     "ref": null,
     "name": "Flechas",
     "kind": "municao",
@@ -144,7 +96,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-sieghart-8",
+    "uid": "gc-sieghart-4",
     "ref": "equip:kit-de-curandeiro",
     "name": "Kit de Curandeiro",
     "kind": "equipamento",
@@ -156,7 +108,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-sieghart-9",
+    "uid": "gc-sieghart-5",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -168,7 +120,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-sieghart-10",
+    "uid": "gc-sieghart-6",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -180,7 +132,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-sieghart-11",
+    "uid": "gc-sieghart-7",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -283,7 +235,7 @@
    "",
    ""
   ],
-  "exampleRev": "07b79b349ea0"
+  "exampleRev": "c1c05d9429a3"
  },
  {
   "id": "gc-mari",
@@ -327,30 +279,6 @@
   "items": [
    {
     "uid": "gc-mari-0",
-    "ref": "arma:lanca",
-    "name": "Lança",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Feiticeiro"
-   },
-   {
-    "uid": "gc-mari-1",
-    "ref": "arma:adaga",
-    "name": "Adaga",
-    "kind": "arma",
-    "qty": 2,
-    "weight": 0.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Feiticeiro"
-   },
-   {
-    "uid": "gc-mari-2",
     "ref": "equip:foco-arcano",
     "name": "Foco Arcano",
     "kind": "equipamento",
@@ -362,7 +290,7 @@
     "source": "Feiticeiro"
    },
    {
-    "uid": "gc-mari-3",
+    "uid": "gc-mari-1",
     "ref": "equip:kit-de-explorador-de-masmorras",
     "name": "Kit de Explorador de Masmorras",
     "kind": "equipamento",
@@ -374,7 +302,7 @@
     "source": "Feiticeiro"
    },
    {
-    "uid": "gc-mari-4",
+    "uid": "gc-mari-2",
     "ref": null,
     "name": "Ferramentas de Artesão",
     "kind": "ferramenta",
@@ -386,7 +314,7 @@
     "source": "Artesão"
    },
    {
-    "uid": "gc-mari-5",
+    "uid": "gc-mari-3",
     "ref": "equip:algibeira",
     "name": "Algibeira",
     "kind": "equipamento",
@@ -398,7 +326,7 @@
     "source": "Artesão"
    },
    {
-    "uid": "gc-mari-6",
+    "uid": "gc-mari-4",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -410,7 +338,7 @@
     "source": "Artesão"
    },
    {
-    "uid": "gc-mari-7",
+    "uid": "gc-mari-5",
     "ref": null,
     "name": "Balas de Arma de Fogo",
     "kind": "municao",
@@ -422,7 +350,7 @@
     "source": "Exemplo"
    },
    {
-    "uid": "gc-mari-8",
+    "uid": "gc-mari-6",
     "ref": "arma:pistola",
     "name": "Maverick",
     "kind": "arma",
@@ -538,7 +466,7 @@
    "",
    ""
   ],
-  "exampleRev": "ab4ca2949c59"
+  "exampleRev": "68c65d8846ea"
  },
  {
   "id": "gc-lass",
@@ -599,42 +527,6 @@
    },
    {
     "uid": "gc-lass-1",
-    "ref": "arma:adaga",
-    "name": "Adaga",
-    "kind": "arma",
-    "qty": 4,
-    "weight": 0.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Ladino"
-   },
-   {
-    "uid": "gc-lass-2",
-    "ref": "arma:espada-curta",
-    "name": "Espada Curta",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Ladino"
-   },
-   {
-    "uid": "gc-lass-3",
-    "ref": "arma:arco-curto",
-    "name": "Arco Curto",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Ladino"
-   },
-   {
-    "uid": "gc-lass-4",
     "ref": null,
     "name": "Flechas",
     "kind": "municao",
@@ -646,7 +538,7 @@
     "source": "Ladino"
    },
    {
-    "uid": "gc-lass-5",
+    "uid": "gc-lass-2",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -658,7 +550,7 @@
     "source": "Ladino"
    },
    {
-    "uid": "gc-lass-6",
+    "uid": "gc-lass-3",
     "ref": "ferr:ferramentas-de-ladrao",
     "name": "Ferramentas de Ladrão",
     "kind": "ferramenta",
@@ -670,7 +562,7 @@
     "source": "Ladino"
    },
    {
-    "uid": "gc-lass-7",
+    "uid": "gc-lass-4",
     "ref": "equip:kit-de-assaltante",
     "name": "Kit de Assaltante",
     "kind": "equipamento",
@@ -682,7 +574,7 @@
     "source": "Ladino"
    },
    {
-    "uid": "gc-lass-8",
+    "uid": "gc-lass-5",
     "ref": "equip:algibeira",
     "name": "Algibeira",
     "kind": "equipamento",
@@ -694,7 +586,7 @@
     "source": "Criminoso"
    },
    {
-    "uid": "gc-lass-9",
+    "uid": "gc-lass-6",
     "ref": "equip:pe-de-cabra",
     "name": "Pé de Cabra",
     "kind": "equipamento",
@@ -706,7 +598,7 @@
     "source": "Criminoso"
    },
    {
-    "uid": "gc-lass-10",
+    "uid": "gc-lass-7",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -718,7 +610,7 @@
     "source": "Criminoso"
    },
    {
-    "uid": "gc-lass-11",
+    "uid": "gc-lass-8",
     "ref": "arma:cimitarra",
     "name": "Nodachi",
     "kind": "arma",
@@ -825,7 +717,7 @@
    "",
    ""
   ],
-  "exampleRev": "ad4f399a6b91"
+  "exampleRev": "1c80b249ffd5"
  },
  {
   "id": "gc-ronan",
@@ -884,42 +776,6 @@
    },
    {
     "uid": "gc-ronan-1",
-    "ref": "arma:espada-grande",
-    "name": "Espada Grande",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 3,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-ronan-2",
-    "ref": "arma:mangual",
-    "name": "Mangual",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-ronan-3",
-    "ref": "arma:azagaia",
-    "name": "Azagaia",
-    "kind": "arma",
-    "qty": 8,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-ronan-4",
     "ref": "equip:kit-de-explorador-de-masmorras",
     "name": "Kit de Explorador de Masmorras",
     "kind": "equipamento",
@@ -931,7 +787,7 @@
     "source": "Guerreiro"
    },
    {
-    "uid": "gc-ronan-5",
+    "uid": "gc-ronan-2",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -943,7 +799,7 @@
     "source": "Nobre"
    },
    {
-    "uid": "gc-ronan-6",
+    "uid": "gc-ronan-3",
     "ref": "equip:perfume",
     "name": "Perfume",
     "kind": "equipamento",
@@ -955,7 +811,7 @@
     "source": "Nobre"
    },
    {
-    "uid": "gc-ronan-7",
+    "uid": "gc-ronan-4",
     "ref": "equip:roupas-finas",
     "name": "Roupas Finas",
     "kind": "equipamento",
@@ -967,7 +823,7 @@
     "source": "Nobre"
    },
    {
-    "uid": "gc-ronan-8",
+    "uid": "gc-ronan-5",
     "ref": "arma:espada-longa",
     "name": "Tyrfing",
     "kind": "arma",
@@ -1081,7 +937,7 @@
    "",
    ""
   ],
-  "exampleRev": "f9e3599d084f"
+  "exampleRev": "428eabb32346"
  },
  {
   "id": "gc-arme",
@@ -1137,18 +993,6 @@
   "items": [
    {
     "uid": "gc-arme-0",
-    "ref": "arma:adaga",
-    "name": "Adaga",
-    "kind": "arma",
-    "qty": 2,
-    "weight": 0.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Mago"
-   },
-   {
-    "uid": "gc-arme-1",
     "ref": "equip:foco-arcano",
     "name": "Foco Arcano",
     "kind": "equipamento",
@@ -1160,7 +1004,7 @@
     "source": "Mago"
    },
    {
-    "uid": "gc-arme-2",
+    "uid": "gc-arme-1",
     "ref": "equip:kit-de-erudito",
     "name": "Kit de Erudito",
     "kind": "equipamento",
@@ -1172,7 +1016,7 @@
     "source": "Mago"
    },
    {
-    "uid": "gc-arme-3",
+    "uid": "gc-arme-2",
     "ref": null,
     "name": "Livro de Magias",
     "kind": "equipamento",
@@ -1184,7 +1028,7 @@
     "source": "Mago"
    },
    {
-    "uid": "gc-arme-4",
+    "uid": "gc-arme-3",
     "ref": "equip:tunica",
     "name": "Túnica",
     "kind": "equipamento",
@@ -1196,7 +1040,7 @@
     "source": "Mago"
    },
    {
-    "uid": "gc-arme-5",
+    "uid": "gc-arme-4",
     "ref": "arma:cajado",
     "name": "Cajado Violeta",
     "kind": "arma",
@@ -1209,7 +1053,7 @@
     "artifact": "cajado-violeta"
    },
    {
-    "uid": "gc-arme-6",
+    "uid": "gc-arme-5",
     "ref": "ferr:suprimentos-de-caligrafo",
     "name": "Suprimentos de Calígrafo",
     "kind": "ferramenta",
@@ -1221,7 +1065,7 @@
     "source": "Sábio"
    },
    {
-    "uid": "gc-arme-7",
+    "uid": "gc-arme-6",
     "ref": "equip:livro",
     "name": "Livro",
     "kind": "equipamento",
@@ -1233,7 +1077,7 @@
     "source": "Sábio"
    },
    {
-    "uid": "gc-arme-8",
+    "uid": "gc-arme-7",
     "ref": "equip:pergaminho",
     "name": "Pergaminho",
     "kind": "equipamento",
@@ -1358,7 +1202,7 @@
    "",
    ""
   ],
-  "exampleRev": "0de64828e0fa"
+  "exampleRev": "2267dfcfd01d"
  },
  {
   "id": "gc-elesis",
@@ -1406,30 +1250,6 @@
   "items": [
    {
     "uid": "gc-elesis-0",
-    "ref": "arma:machadinha",
-    "name": "Machadinha",
-    "kind": "arma",
-    "qty": 4,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Bárbaro"
-   },
-   {
-    "uid": "gc-elesis-1",
-    "ref": "arma:machado-grande",
-    "name": "Machado Grande",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 3.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Bárbaro"
-   },
-   {
-    "uid": "gc-elesis-2",
     "ref": "equip:kit-de-aventureiro",
     "name": "Kit de Aventureiro",
     "kind": "equipamento",
@@ -1441,31 +1261,7 @@
     "source": "Bárbaro"
    },
    {
-    "uid": "gc-elesis-3",
-    "ref": "arma:lanca",
-    "name": "Lança",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guarda"
-   },
-   {
-    "uid": "gc-elesis-4",
-    "ref": "arma:besta-leve",
-    "name": "Besta Leve",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 2.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guarda"
-   },
-   {
-    "uid": "gc-elesis-5",
+    "uid": "gc-elesis-1",
     "ref": null,
     "name": "Virotes",
     "kind": "municao",
@@ -1477,7 +1273,7 @@
     "source": "Guarda"
    },
    {
-    "uid": "gc-elesis-6",
+    "uid": "gc-elesis-2",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -1489,7 +1285,7 @@
     "source": "Guarda"
    },
    {
-    "uid": "gc-elesis-7",
+    "uid": "gc-elesis-3",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -1501,7 +1297,7 @@
     "source": "Guarda"
    },
    {
-    "uid": "gc-elesis-8",
+    "uid": "gc-elesis-4",
     "ref": "equip:grilhoes",
     "name": "Grilhões",
     "kind": "equipamento",
@@ -1513,7 +1309,7 @@
     "source": "Guarda"
    },
    {
-    "uid": "gc-elesis-9",
+    "uid": "gc-elesis-5",
     "ref": "equip:lanterna-coberta",
     "name": "Lanterna Coberta",
     "kind": "equipamento",
@@ -1525,7 +1321,7 @@
     "source": "Guarda"
    },
    {
-    "uid": "gc-elesis-10",
+    "uid": "gc-elesis-6",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -1537,7 +1333,7 @@
     "source": "Guarda"
    },
    {
-    "uid": "gc-elesis-11",
+    "uid": "gc-elesis-7",
     "ref": "arma:espada-grande",
     "name": "Ssanggeom",
     "kind": "arma",
@@ -1641,7 +1437,7 @@
    "",
    ""
   ],
-  "exampleRev": "c39f3a99921b"
+  "exampleRev": "1e58a8da5fd0"
  },
  {
   "id": "gc-jin",
@@ -1682,30 +1478,6 @@
   "items": [
    {
     "uid": "gc-jin-0",
-    "ref": "arma:lanca",
-    "name": "Lança",
-    "kind": "arma",
-    "qty": 2,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Monge"
-   },
-   {
-    "uid": "gc-jin-1",
-    "ref": "arma:adaga",
-    "name": "Adaga",
-    "kind": "arma",
-    "qty": 5,
-    "weight": 0.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Monge"
-   },
-   {
-    "uid": "gc-jin-2",
     "ref": null,
     "name": "Ferramenta de Artesão ou Instrumento Musical",
     "kind": "ferramenta",
@@ -1717,7 +1489,7 @@
     "source": "Monge"
    },
    {
-    "uid": "gc-jin-3",
+    "uid": "gc-jin-1",
     "ref": "equip:kit-de-aventureiro",
     "name": "Kit de Aventureiro",
     "kind": "equipamento",
@@ -1729,19 +1501,7 @@
     "source": "Monge"
    },
    {
-    "uid": "gc-jin-4",
-    "ref": "arma:arco-curto",
-    "name": "Arco Curto",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Soldado"
-   },
-   {
-    "uid": "gc-jin-5",
+    "uid": "gc-jin-2",
     "ref": null,
     "name": "Flechas",
     "kind": "municao",
@@ -1753,7 +1513,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-jin-6",
+    "uid": "gc-jin-3",
     "ref": "equip:kit-de-curandeiro",
     "name": "Kit de Curandeiro",
     "kind": "equipamento",
@@ -1765,7 +1525,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-jin-7",
+    "uid": "gc-jin-4",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -1777,7 +1537,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-jin-8",
+    "uid": "gc-jin-5",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -1789,7 +1549,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-jin-9",
+    "uid": "gc-jin-6",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -1801,7 +1561,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-jin-10",
+    "uid": "gc-jin-7",
     "ref": "arma:cajado",
     "name": "Vajra",
     "kind": "arma",
@@ -1905,7 +1665,7 @@
    "",
    ""
   ],
-  "exampleRev": "510079d2f644"
+  "exampleRev": "7c76e239dc81"
  },
  {
   "id": "gc-lin",
@@ -1972,18 +1732,6 @@
    },
    {
     "uid": "gc-lin-2",
-    "ref": "arma:maca",
-    "name": "Maça",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 2,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Clérigo"
-   },
-   {
-    "uid": "gc-lin-3",
     "ref": "equip:simbolo-sagrado",
     "name": "Símbolo Sagrado",
     "kind": "equipamento",
@@ -1995,7 +1743,7 @@
     "source": "Clérigo"
    },
    {
-    "uid": "gc-lin-4",
+    "uid": "gc-lin-3",
     "ref": "equip:kit-de-sacerdote",
     "name": "Kit de Sacerdote",
     "kind": "equipamento",
@@ -2007,7 +1755,7 @@
     "source": "Clérigo"
    },
    {
-    "uid": "gc-lin-5",
+    "uid": "gc-lin-4",
     "ref": "ferr:suprimentos-de-caligrafo",
     "name": "Suprimentos de Calígrafo",
     "kind": "ferramenta",
@@ -2019,7 +1767,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-lin-6",
+    "uid": "gc-lin-5",
     "ref": "equip:livro",
     "name": "Livro",
     "kind": "equipamento",
@@ -2031,7 +1779,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-lin-7",
+    "uid": "gc-lin-6",
     "ref": "equip:pergaminho",
     "name": "Pergaminho",
     "kind": "equipamento",
@@ -2043,7 +1791,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-lin-8",
+    "uid": "gc-lin-7",
     "ref": "equip:tunica",
     "name": "Túnica",
     "kind": "equipamento",
@@ -2055,7 +1803,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-lin-9",
+    "uid": "gc-lin-8",
     "ref": "arma:adaga",
     "name": "Leque da Aurora",
     "kind": "arma",
@@ -2180,7 +1928,7 @@
    "",
    ""
   ],
-  "exampleRev": "13471d310a13"
+  "exampleRev": "c5a57a98aca1"
  },
  {
   "id": "gc-azin",
@@ -2221,30 +1969,6 @@
   "items": [
    {
     "uid": "gc-azin-0",
-    "ref": "arma:lanca",
-    "name": "Lança",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Monge"
-   },
-   {
-    "uid": "gc-azin-1",
-    "ref": "arma:adaga",
-    "name": "Adaga",
-    "kind": "arma",
-    "qty": 7,
-    "weight": 0.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Monge"
-   },
-   {
-    "uid": "gc-azin-2",
     "ref": null,
     "name": "Ferramenta de Artesão ou Instrumento Musical",
     "kind": "ferramenta",
@@ -2256,7 +1980,7 @@
     "source": "Monge"
    },
    {
-    "uid": "gc-azin-3",
+    "uid": "gc-azin-1",
     "ref": "equip:kit-de-aventureiro",
     "name": "Kit de Aventureiro",
     "kind": "equipamento",
@@ -2268,7 +1992,7 @@
     "source": "Monge"
    },
    {
-    "uid": "gc-azin-4",
+    "uid": "gc-azin-2",
     "ref": "ferr:ferramentas-de-ladrao",
     "name": "Ferramentas de Ladrão",
     "kind": "ferramenta",
@@ -2280,7 +2004,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-azin-5",
+    "uid": "gc-azin-3",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -2292,7 +2016,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-azin-6",
+    "uid": "gc-azin-4",
     "ref": "equip:algibeira",
     "name": "Algibeira",
     "kind": "equipamento",
@@ -2304,7 +2028,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-azin-7",
+    "uid": "gc-azin-5",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -2316,7 +2040,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-azin-8",
+    "uid": "gc-azin-6",
     "ref": "equip:saco-de-dormir",
     "name": "Saco de Dormir",
     "kind": "equipamento",
@@ -2328,7 +2052,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-azin-9",
+    "uid": "gc-azin-7",
     "ref": "arma:clava",
     "name": "Vembrassa da Raposa",
     "kind": "arma",
@@ -2432,7 +2156,7 @@
    "",
    ""
   ],
-  "exampleRev": "6c7c1ce76b8e"
+  "exampleRev": "98b7184c2c18"
  },
  {
   "id": "gc-holy",
@@ -2502,30 +2226,6 @@
    },
    {
     "uid": "gc-holy-2",
-    "ref": "arma:espada-longa",
-    "name": "Espada Longa",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Paladino"
-   },
-   {
-    "uid": "gc-holy-3",
-    "ref": "arma:azagaia",
-    "name": "Azagaia",
-    "kind": "arma",
-    "qty": 6,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Paladino"
-   },
-   {
-    "uid": "gc-holy-4",
     "ref": "equip:simbolo-sagrado",
     "name": "Símbolo Sagrado",
     "kind": "equipamento",
@@ -2537,7 +2237,7 @@
     "source": "Paladino"
    },
    {
-    "uid": "gc-holy-5",
+    "uid": "gc-holy-3",
     "ref": "equip:kit-de-sacerdote",
     "name": "Kit de Sacerdote",
     "kind": "equipamento",
@@ -2549,7 +2249,7 @@
     "source": "Paladino"
    },
    {
-    "uid": "gc-holy-6",
+    "uid": "gc-holy-4",
     "ref": "ferr:suprimentos-de-caligrafo",
     "name": "Suprimentos de Calígrafo",
     "kind": "ferramenta",
@@ -2561,7 +2261,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-holy-7",
+    "uid": "gc-holy-5",
     "ref": "equip:livro",
     "name": "Livro",
     "kind": "equipamento",
@@ -2573,7 +2273,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-holy-8",
+    "uid": "gc-holy-6",
     "ref": "equip:pergaminho",
     "name": "Pergaminho",
     "kind": "equipamento",
@@ -2585,7 +2285,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-holy-9",
+    "uid": "gc-holy-7",
     "ref": "equip:tunica",
     "name": "Túnica",
     "kind": "equipamento",
@@ -2597,7 +2297,7 @@
     "source": "Acólito"
    },
    {
-    "uid": "gc-holy-10",
+    "uid": "gc-holy-8",
     "ref": "arma:martelo-de-guerra",
     "name": "Martelo de Roose",
     "kind": "arma",
@@ -2717,7 +2417,7 @@
    "",
    ""
   ],
-  "exampleRev": "cf1cb7118559"
+  "exampleRev": "0d7035ffbca8"
  },
  {
   "id": "gc-edel",
@@ -2784,42 +2484,6 @@
    },
    {
     "uid": "gc-edel-1",
-    "ref": "arma:espada-grande",
-    "name": "Espada Grande",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 3,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-edel-2",
-    "ref": "arma:mangual",
-    "name": "Mangual",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-edel-3",
-    "ref": "arma:azagaia",
-    "name": "Azagaia",
-    "kind": "arma",
-    "qty": 8,
-    "weight": 1,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-edel-4",
     "ref": "equip:kit-de-explorador-de-masmorras",
     "name": "Kit de Explorador de Masmorras",
     "kind": "equipamento",
@@ -2831,31 +2495,7 @@
     "source": "Guerreiro"
    },
    {
-    "uid": "gc-edel-5",
-    "ref": "arma:lanca",
-    "name": "Lança",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Soldado"
-   },
-   {
-    "uid": "gc-edel-6",
-    "ref": "arma:arco-curto",
-    "name": "Arco Curto",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Soldado"
-   },
-   {
-    "uid": "gc-edel-7",
+    "uid": "gc-edel-2",
     "ref": null,
     "name": "Flechas",
     "kind": "municao",
@@ -2867,7 +2507,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-edel-8",
+    "uid": "gc-edel-3",
     "ref": "equip:kit-de-curandeiro",
     "name": "Kit de Curandeiro",
     "kind": "equipamento",
@@ -2879,7 +2519,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-edel-9",
+    "uid": "gc-edel-4",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -2891,7 +2531,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-edel-10",
+    "uid": "gc-edel-5",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -2903,7 +2543,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-edel-11",
+    "uid": "gc-edel-6",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -2915,7 +2555,7 @@
     "source": "Soldado"
    },
    {
-    "uid": "gc-edel-12",
+    "uid": "gc-edel-7",
     "ref": "arma:rapieira",
     "name": "Geada",
     "kind": "arma",
@@ -2928,19 +2568,7 @@
     "artifact": "geada"
    },
    {
-    "uid": "gc-edel-13",
-    "ref": "arma:pistola",
-    "name": "Pistola",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Exemplo"
-   },
-   {
-    "uid": "gc-edel-14",
+    "uid": "gc-edel-8",
     "ref": null,
     "name": "Balas de Arma de Fogo",
     "kind": "municao",
@@ -3043,7 +2671,7 @@
    "",
    ""
   ],
-  "exampleRev": "5be78a9d6c0d"
+  "exampleRev": "0d2113049c94"
  },
  {
   "id": "gc-amy",
@@ -3365,30 +2993,6 @@
    },
    {
     "uid": "gc-dio-2",
-    "ref": "arma:espada-longa",
-    "name": "Espada Longa",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Paladino"
-   },
-   {
-    "uid": "gc-dio-3",
-    "ref": "arma:azagaia",
-    "name": "Azagaia",
-    "kind": "arma",
-    "qty": 6,
-    "weight": 1,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Paladino"
-   },
-   {
-    "uid": "gc-dio-4",
     "ref": "equip:simbolo-sagrado",
     "name": "Símbolo Sagrado",
     "kind": "equipamento",
@@ -3400,7 +3004,7 @@
     "source": "Paladino"
    },
    {
-    "uid": "gc-dio-5",
+    "uid": "gc-dio-3",
     "ref": "equip:kit-de-sacerdote",
     "name": "Kit de Sacerdote",
     "kind": "equipamento",
@@ -3412,7 +3016,7 @@
     "source": "Paladino"
    },
    {
-    "uid": "gc-dio-6",
+    "uid": "gc-dio-4",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -3424,7 +3028,7 @@
     "source": "Nobre"
    },
    {
-    "uid": "gc-dio-7",
+    "uid": "gc-dio-5",
     "ref": "equip:perfume",
     "name": "Perfume",
     "kind": "equipamento",
@@ -3436,7 +3040,7 @@
     "source": "Nobre"
    },
    {
-    "uid": "gc-dio-8",
+    "uid": "gc-dio-6",
     "ref": "equip:roupas-finas",
     "name": "Roupas Finas",
     "kind": "equipamento",
@@ -3448,7 +3052,7 @@
     "source": "Nobre"
    },
    {
-    "uid": "gc-dio-9",
+    "uid": "gc-dio-7",
     "ref": "arma:glaive",
     "name": "Ceifadora de Almas",
     "kind": "arma",
@@ -3560,7 +3164,7 @@
    "",
    ""
   ],
-  "exampleRev": "cad23564cfd3"
+  "exampleRev": "32045d78fab6"
  },
  {
   "id": "gc-zero",
@@ -3625,42 +3229,6 @@
    },
    {
     "uid": "gc-zero-1",
-    "ref": "arma:cimitarra",
-    "name": "Cimitarra",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-zero-2",
-    "ref": "arma:espada-curta",
-    "name": "Espada Curta",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-zero-3",
-    "ref": "arma:arco-longo",
-    "name": "Arco Longo",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guerreiro"
-   },
-   {
-    "uid": "gc-zero-4",
     "ref": null,
     "name": "Flechas",
     "kind": "municao",
@@ -3672,7 +3240,7 @@
     "source": "Guerreiro"
    },
    {
-    "uid": "gc-zero-5",
+    "uid": "gc-zero-2",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -3684,7 +3252,7 @@
     "source": "Guerreiro"
    },
    {
-    "uid": "gc-zero-6",
+    "uid": "gc-zero-3",
     "ref": "equip:kit-de-explorador-de-masmorras",
     "name": "Kit de Explorador de Masmorras",
     "kind": "equipamento",
@@ -3696,19 +3264,7 @@
     "source": "Guerreiro"
    },
    {
-    "uid": "gc-zero-7",
-    "ref": "arma:adaga",
-    "name": "Adaga",
-    "kind": "arma",
-    "qty": 2,
-    "weight": 0.5,
-    "equipped": false,
-    "bonus": 0,
-    "notes": "",
-    "source": "Andarilho"
-   },
-   {
-    "uid": "gc-zero-8",
+    "uid": "gc-zero-4",
     "ref": "ferr:ferramentas-de-ladrao",
     "name": "Ferramentas de Ladrão",
     "kind": "ferramenta",
@@ -3720,7 +3276,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-zero-9",
+    "uid": "gc-zero-5",
     "ref": "ferr:kit-de-jogos",
     "name": "Kit de Jogos",
     "kind": "ferramenta",
@@ -3732,7 +3288,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-zero-10",
+    "uid": "gc-zero-6",
     "ref": "equip:algibeira",
     "name": "Algibeira",
     "kind": "equipamento",
@@ -3744,7 +3300,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-zero-11",
+    "uid": "gc-zero-7",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -3756,7 +3312,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-zero-12",
+    "uid": "gc-zero-8",
     "ref": "equip:saco-de-dormir",
     "name": "Saco de Dormir",
     "kind": "equipamento",
@@ -3768,7 +3324,7 @@
     "source": "Andarilho"
    },
    {
-    "uid": "gc-zero-13",
+    "uid": "gc-zero-9",
     "ref": "arma:espada-grande",
     "name": "Grandark",
     "kind": "arma",
@@ -3872,7 +3428,7 @@
    "",
    ""
   ],
-  "exampleRev": "2d89b92d52de"
+  "exampleRev": "38662efc7969"
  },
  {
   "id": "gc-lire",
@@ -3936,30 +3492,6 @@
    },
    {
     "uid": "gc-lire-1",
-    "ref": "arma:cimitarra",
-    "name": "Cimitarra",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1.5,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guardião"
-   },
-   {
-    "uid": "gc-lire-2",
-    "ref": "arma:espada-curta",
-    "name": "Espada Curta",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guardião"
-   },
-   {
-    "uid": "gc-lire-3",
     "ref": "arma:arco-longo",
     "name": "Gakkung",
     "kind": "arma",
@@ -3972,7 +3504,7 @@
     "artifact": "arco-eryuell"
    },
    {
-    "uid": "gc-lire-4",
+    "uid": "gc-lire-2",
     "ref": null,
     "name": "Flechas",
     "kind": "municao",
@@ -3984,7 +3516,7 @@
     "source": "Guardião"
    },
    {
-    "uid": "gc-lire-5",
+    "uid": "gc-lire-3",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -3996,7 +3528,7 @@
     "source": "Guardião"
    },
    {
-    "uid": "gc-lire-6",
+    "uid": "gc-lire-4",
     "ref": "equip:foco-druidico",
     "name": "Foco Druídico",
     "kind": "equipamento",
@@ -4008,7 +3540,7 @@
     "source": "Guardião"
    },
    {
-    "uid": "gc-lire-7",
+    "uid": "gc-lire-5",
     "ref": "equip:kit-de-aventureiro",
     "name": "Kit de Aventureiro",
     "kind": "equipamento",
@@ -4020,19 +3552,7 @@
     "source": "Guardião"
    },
    {
-    "uid": "gc-lire-8",
-    "ref": "arma:foice",
-    "name": "Foice",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Fazendeiro"
-   },
-   {
-    "uid": "gc-lire-9",
+    "uid": "gc-lire-6",
     "ref": "ferr:ferramentas-de-carpinteiro",
     "name": "Ferramentas de Carpinteiro",
     "kind": "ferramenta",
@@ -4044,7 +3564,7 @@
     "source": "Fazendeiro"
    },
    {
-    "uid": "gc-lire-10",
+    "uid": "gc-lire-7",
     "ref": "equip:kit-de-curandeiro",
     "name": "Kit de Curandeiro",
     "kind": "equipamento",
@@ -4056,7 +3576,7 @@
     "source": "Fazendeiro"
    },
    {
-    "uid": "gc-lire-11",
+    "uid": "gc-lire-8",
     "ref": "equip:balde",
     "name": "Balde",
     "kind": "equipamento",
@@ -4068,7 +3588,7 @@
     "source": "Fazendeiro"
    },
    {
-    "uid": "gc-lire-12",
+    "uid": "gc-lire-9",
     "ref": "equip:pa",
     "name": "Pá",
     "kind": "equipamento",
@@ -4177,7 +3697,7 @@
    "",
    ""
   ],
-  "exampleRev": "df072e6c83c0"
+  "exampleRev": "42f4186e373d"
  },
  {
   "id": "gc-ryan",
@@ -4245,18 +3765,6 @@
    },
    {
     "uid": "gc-ryan-2",
-    "ref": "arma:foice",
-    "name": "Foice",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Druida"
-   },
-   {
-    "uid": "gc-ryan-3",
     "ref": "equip:foco-druidico",
     "name": "Foco Druídico",
     "kind": "equipamento",
@@ -4268,7 +3776,7 @@
     "source": "Druida"
    },
    {
-    "uid": "gc-ryan-4",
+    "uid": "gc-ryan-3",
     "ref": "equip:kit-de-aventureiro",
     "name": "Kit de Aventureiro",
     "kind": "equipamento",
@@ -4280,7 +3788,7 @@
     "source": "Druida"
    },
    {
-    "uid": "gc-ryan-5",
+    "uid": "gc-ryan-4",
     "ref": "ferr:kit-de-herbalismo",
     "name": "Kit de Herbalismo",
     "kind": "ferramenta",
@@ -4292,19 +3800,7 @@
     "source": "Druida"
    },
    {
-    "uid": "gc-ryan-6",
-    "ref": "arma:arco-curto",
-    "name": "Arco Curto",
-    "kind": "arma",
-    "qty": 1,
-    "weight": 1,
-    "equipped": true,
-    "bonus": 0,
-    "notes": "",
-    "source": "Guia"
-   },
-   {
-    "uid": "gc-ryan-7",
+    "uid": "gc-ryan-5",
     "ref": null,
     "name": "Flechas",
     "kind": "municao",
@@ -4316,7 +3812,7 @@
     "source": "Guia"
    },
    {
-    "uid": "gc-ryan-8",
+    "uid": "gc-ryan-6",
     "ref": "ferr:ferramentas-de-cartografo",
     "name": "Ferramentas de Cartógrafo",
     "kind": "ferramenta",
@@ -4328,7 +3824,7 @@
     "source": "Guia"
    },
    {
-    "uid": "gc-ryan-9",
+    "uid": "gc-ryan-7",
     "ref": "equip:aljava",
     "name": "Aljava",
     "kind": "equipamento",
@@ -4340,7 +3836,7 @@
     "source": "Guia"
    },
    {
-    "uid": "gc-ryan-10",
+    "uid": "gc-ryan-8",
     "ref": "equip:roupas-viagem",
     "name": "Roupas de Viagem",
     "kind": "equipamento",
@@ -4352,7 +3848,7 @@
     "source": "Guia"
    },
    {
-    "uid": "gc-ryan-11",
+    "uid": "gc-ryan-9",
     "ref": "equip:saco-de-dormir",
     "name": "Saco de Dormir",
     "kind": "equipamento",
@@ -4364,7 +3860,7 @@
     "source": "Guia"
    },
    {
-    "uid": "gc-ryan-12",
+    "uid": "gc-ryan-10",
     "ref": "equip:tenda",
     "name": "Tenda",
     "kind": "equipamento",
@@ -4376,7 +3872,7 @@
     "source": "Guia"
    },
    {
-    "uid": "gc-ryan-13",
+    "uid": "gc-ryan-11",
     "ref": "arma:lanca",
     "name": "Lâminas da Tempestade",
     "kind": "arma",
@@ -4499,7 +3995,7 @@
    "",
    ""
   ],
-  "exampleRev": "20bfe476a8ca"
+  "exampleRev": "efebfe296745"
  }
 ];
   if (root.DND_STORE) root.DND_STORE.seedExamples(root.DND_EXAMPLES);
