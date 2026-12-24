@@ -176,6 +176,34 @@
   const gdState = () => (c.state.grandark && typeof c.state.grandark === 'object' ? c.state.grandark : (c.state.grandark = { stance: '', armor: false }));
   const gdStance = (d) => { const a = gdArt(d); const s = c.state.grandark; return a && s && s.stance ? a.stances.find((x) => x.id === s.stance) || null : null; };
   const gdArmor = (d) => !!(gdArt(d) && c.state.grandark && c.state.grandark.armor);
+  // Desperto: guarda a arma que despertou; vale até "Encerrar" ou um descanso
+  const gdAwake = (a) => !!(a && c.state.awake === a.def.id);
+  const awakeDie = (a) => (gdAwake(a) ? (a.powers.find((p) => p.awaken) || {}).awaken || '' : '');
+  const awakeType = (a) => (a.powers.find((p) => p.awaken) || {}).awakeType || '';
+  // Espadas do Highlander (Soberano das Lâminas): { turns, held, total, hit }; 3 juntas disparam, máximo 24
+  const bladesOn = (a) => (gdAwake(a) && c.state.blades) || null;
+  function addBlades(n, turn) {
+    const b = c.state.blades;
+    if (!b) return;
+    if (turn) {
+      if (b.turns >= 3) { c.state.blades = null; persist(); render(); return toast('As espadas do Highlander se apagaram (3 turnos).', 'ok'); }
+      b.turns += 1;
+      b.hit = false;
+    } else b.hit = true;
+    const got = Math.min(n, 24 - b.total);
+    b.total += got;
+    b.held += got;
+    const trios = Math.floor(b.held / 3);
+    b.held -= trios * 3;
+    persist();
+    render();
+    if (trios) R.damage({ label: 'Espadas do Highlander (' + trios * 3 + ')', expr: trios * 3 + 'd6', type: 'Radiante e Necrótico (metade de cada)', kind: 'dano', notes: ['Cada dado é uma espada, em sequência, em inimigos a até 9 metros; sem jogada de ataque'] });
+    else toast('Espadas reunidas: ' + b.held + '/3.', 'ok');
+  }
+  const bladeButtons = (a) => {
+    const b = a.art && bladesOn(a.art);
+    return b && !b.hit ? [{ label: 'Acertou: +1 espada', run: () => addBlades(1) }, { label: 'Crítico: +2 espadas', run: () => addBlades(2) }] : [];
+  };
   const gdDominion = (d) => gdArmor(d) && gdArt(d).powers.some((p) => p.id === 'dominio');
   const gdAc = (d) => (gdStance(d) ? gdStance(d).ac : 0) + (gdArmor(d) ? 2 : 0);
   // CD dos golpes de cada item: 8 + BP + o maior dos atributos do item (Grandark: Força ou Carisma)
@@ -465,7 +493,10 @@
     const used = (src) => (best && best.src === src ? best.die + ' + For; ' : '');
     if (has('combate-desarmado')) notes.push('Combate Desarmado: ' + used('Combate Desarmado') + (armed ? '1d8 sem arma nem Escudo empunhados; ' : '') + '1d4 em quem você Imobiliza, no início do turno');
     if (has('valentao-de-taverna')) notes.push('Valentão de Taverna: ' + used('Valentão de Taverna') + 'o 1 no dado de dano rola de novo; Empurrar 1,5 m (1×/turno, na ação Atacar)');
-    return { name: 'Ataque Desarmado', ab, atk: d.mods[ab] + d.pb + magic, die, reroll1: !!die && has('valentao-de-taverna'), notes, expr: die ? die + plusFlat(flat) : String(Math.max(0, flat)) };
+    // Desperto com arma que vale no Ataque Desarmado (Vajra, Vembrassa): o dado extra entra aqui também
+    const awk = unarmedArts(d).find(gdAwake);
+    if (awk) notes.push('Desperto: +' + awakeDie(awk) + ' ' + awakeType(awk));
+    return { name: 'Ataque Desarmado', ab, atk: d.mods[ab] + d.pb + magic, die, reroll1: !!die && has('valentao-de-taverna'), notes, expr: (die ? die + plusFlat(flat) : String(Math.max(0, flat))) + (awk ? '+' + awakeDie(awk) : '') };
   }
 
   const damageExpr = (a, twoHands) => (twoHands && a.versatile ? a.versatile : a.die) + plusFlat(a.dmgFlat) + (a.extra ? '+' + a.extra.dice : '');
@@ -503,6 +534,11 @@
     if (a.extraDmg) notes.push('Bônus editado ' + plusFlat(a.extraDmg));
     if (a.stanceDmg) notes.push((gdStance(d) ? gdStance(d).name : 'Postura') + ' +' + a.stanceDmg);
     if (a.art && gdArmor(d)) notes.push('Armadura de Grandark ativa' + (gdDominion(d) ? ': ataque extra com Grandark como Ação Bônus (Domínio)' : ''));
+    const awake = a.art ? awakeDie(a.art) : '';
+    if (awake) {
+      expr += '+' + awake;
+      notes.push('Desperto: +' + awake + ' ' + awakeType(a.art));
+    }
     if (a.extra) notes.push('Dano extra ' + a.extra.dice + (a.extra.type ? ' ' + a.extra.type : ''));
     if (a.notes) notes.push(a.notes);
     let rerender = false;
@@ -580,6 +616,7 @@
         ...(a.w.range === 'corpo' ? smiteButton(d, r) : []),
         ...strikeButtons(d, r),
         ...(a.art ? a.art.powers.filter((p) => p.onHit).map((p) => ({ label: p.title + ' (' + p.cost + ' Energia)', run: () => gdUse(CH.derive(c), a.art.def.id + ':' + p.id) })) : []),
+        ...bladeButtons(a),
         ...(a.mastery ? [{ label: 'Maestria: ' + a.mastery, run: () => R.info(a.mastery, html`<p><strong>${a.mastery}.</strong> ${masteryText(a.mastery)}</p>`) }] : []),
       ],
     });
@@ -825,6 +862,7 @@
       fx.crit.length ? html`<span class="fx-line bad">Acerto a até 1,5 m é crítico (${fx.crit.join(', ')})</span>` : '',
       gdStance(d) && gdStance(d).ac ? html`<span class="fx-line ${gdStance(d).ac > 0 ? 'ok' : 'bad'}">${gdStance(d).name}: CA ${plusFlat(gdStance(d).ac)}</span>` : '',
       gdArmor(d) ? html`<span class="fx-line ok">Armadura de Grandark: CA +2 <button class="btn btn--sm btn--ghost no-print" type="button" data-act="gd-armor-end">Encerrar</button></span>` : '',
+      ...(d.artifacts || []).filter(gdAwake).map((a) => html`<span class="fx-line ok">Desperto: +${awakeDie(a)} ${awakeType(a)} com a ${a.def.name} (1 minuto) <button class="btn btn--sm btn--ghost no-print" type="button" data-act="awake-end">Encerrar</button></span>`),
       st.parry ? html`<span class="fx-line ok">Aparar: CA +${d.pb} até o início do seu turno <button class="btn btn--sm btn--ghost no-print" type="button" data-act="parry-end">Encerrar</button></span>` : '',
     ].filter(Boolean);
     const status = st.concentration || fx.cs.list.length || st.exhaustion || acFx.length;
@@ -1236,9 +1274,10 @@
     const res = d.resources.find((r) => r.id === a.def.energy.id);
     const left = res ? res.max - res.used : 0;
     const stance = withStances ? gdStance(d) : null;
+    // golpe de 1 uso (carrega gastando Energia) e golpe que só vale depois dele: devolve o motivo do bloqueio
     const power = (p) => html`<details class="acc" data-key="gd-${p.id}"><summary>${p.title}<span class="acc__level">${p.when || 'nível ' + p.level}${p.cost ? ' · ' + p.cost + ' Energia' : ''}</span></summary>
       <div class="acc__body prose"><p>${p.text}</p>${p.roll || p.armor || p.cost
-        ? html`<p class="no-print"><button class="btn btn--sm btn--primary" type="button" data-gd-use="${a.def.id}:${p.id}" ${raw(p.cost && left < p.cost ? 'disabled' : '')}>${p.cost ? 'Usar (' + p.cost + ' Energia)' : 'Rolar'}</button></p>`
+        ? html`<p class="no-print"><button class="btn btn--sm btn--primary" type="button" data-gd-use="${a.def.id}:${p.id}" ${raw((p.cost && left < p.cost) || gdBlock(d, a, p) ? 'disabled' : '')}>${p.cost ? 'Usar (' + p.cost + ' Energia)' : p.once ? 'Despertar' : 'Rolar'}</button>${gdBlock(d, a, p) ? html` <span class="small muted">${gdBlock(d, a, p)}</span>` : ''}</p>`
         : ''}</div></details>`;
     const body = html`${a.def.image ? W.DND_DOM.artImage(a.def.image, a.def.name, 'art-fig--sheet') : ''}<p class="small"><strong>Estágio ${a.stage.name}</strong> (a partir do nível ${a.stage.level}): ${a.stage.text}${a.next ? html` <span class="muted">Próximo estágio: ${a.next.name}, no nível ${a.next.level}.</span>` : ''}</p>
       <p class="small">Energia <strong>${left}/${res ? res.max : 0}</strong> · CD ${artDc(d, a)}${a.blindsight ? ' · Visão às Cegas ' + a.blindsight + ' m' : ''}${a.bonus ? ' · Arma +' + a.bonus : ''}</p>
@@ -1246,10 +1285,23 @@
         <div class="seg" role="group" aria-label="${(a.def.stanceLabel || 'Postura') + ' ' + (a.def.energy.label || '').replace(/^Energia /, '')}">${[{ id: '', name: 'Nenhuma' }, ...a.stances].map((x) => html`<button type="button" class="seg__btn ${(st.stance || '') === x.id ? 'is-on' : ''}" aria-pressed="${(st.stance || '') === x.id}" data-gd-stance="${x.id}" title="${x.text || 'Sem postura'}">${x.name.replace(/^(Postura|Fase) (d[ao] )?/, '')}</button>`)}</div></div>` : ''}
       ${stance ? html`<p class="small ok">${stance.name}: ${stance.text}</p>` : ''}
       ${withStances && gdArmor(d) ? html`<p class="small ok">Envolvido pela Armadura de Grandark: CA +2${gdDominion(d) ? ', Deslocamento +3 m e ataque extra como Ação Bônus' : ''}. <button class="btn btn--sm btn--ghost no-print" type="button" data-act="gd-armor-end">Encerrar</button></p>` : ''}
+      ${bladesOn(a) ? html`<p class="small ok">Espadas do Highlander: <strong>${bladesOn(a).held}/3</strong> juntas · ${bladesOn(a).total}/24 no total · turno ${bladesOn(a).turns}/3</p>
+      <p class="no-print"><button class="btn btn--sm btn--primary" type="button" data-act="blade-turn">${bladesOn(a).turns >= 3 ? 'Encerrar espadas' : 'Começo do turno (+1)'}</button> <button class="btn btn--sm" type="button" data-act="blade-hit" ${raw(bladesOn(a).hit ? 'disabled' : '')}>Acertou (+1)</button> <button class="btn btn--sm" type="button" data-act="blade-crit" ${raw(bladesOn(a).hit ? 'disabled' : '')}>Crítico (+2)</button></p>` : ''}
       ${a.powers.map(power)}
       ${a.locked.length ? html`<p class="muted small">Ainda adormecido: ${a.locked.map((p) => p.title + ' (nível ' + p.level + ')').join(' · ')}.</p>` : ''}`;
     const sum = 'Energia ' + left + '/' + (res ? res.max : 0) + (stance ? ' · ' + stance.name : '') + (withStances && gdArmor(d) ? ' · Armadura' : '');
     return box(a.def.name + ' · ' + a.stage.name, body, 'bx--artifact', html`<a class="btn btn--sm btn--ghost no-print" href="compendio.html#equipamento/homebrew/${a.def.id}" target="_blank" rel="noopener">Compêndio</a>`, { key: 'item-' + a.def.id, summary: sum });
+  }
+
+  function gdBlock(d, a, p) {
+    const used = (id) => (d.resources.find((r) => r.id === id) || { used: 0 }).used;
+    if (p.once) {
+      if (used(p.once)) return 'Já usado; volta no Descanso Longo.';
+      const spent = used(a.def.energy.id);
+      if (spent < p.charge) return 'Carga ' + spent + '/' + p.charge + ': gaste Energia para carregar.';
+    }
+    if (p.awake && !gdAwake(a)) return 'Só enquanto estiver Desperto.';
+    return '';
   }
 
   /** Usa um poder da Grandark: gasta Energia, liga a armadura e rola o dano (com a CD e a cura nas notas). */
@@ -1264,6 +1316,11 @@
       if (left < p.cost) return toast('Energia insuficiente: ' + p.title + ' custa ' + p.cost + '.', 'err');
       c.state.resources[res.id] = (Number(c.state.resources[res.id]) || 0) + p.cost;
     }
+    const blocked = gdBlock(d, a, p);
+    if (blocked) return toast(p.title + ': ' + blocked, 'err');
+    if (p.once) c.state.resources[p.once] = 1;
+    if (p.awaken) c.state.awake = a.def.id;
+    if (p.blades) c.state.blades = { turns: 0, held: 0, total: 0, hit: false };
     if (p.armor) gdState().armor = true;
     persist();
     render();
@@ -2512,6 +2569,16 @@
         persist();
         render();
         return;
+      case 'blade-turn':
+        return addBlades(1, true);
+      case 'blade-hit':
+        return addBlades(1);
+      case 'blade-crit':
+        return addBlades(2);
+      case 'awake-end':
+        st.awake = null;
+        st.blades = null;
+        break;
       case 'parry-end':
         st.parry = false;
         break;
@@ -2578,6 +2645,8 @@
         for (const f of c.customFeatures) if (f.recharge === 'curto') f.used = 0;
         for (const x of c.extraSpells) if (x.recharge === 'curto') x.used = 0;
         for (const x of d.classSpells || []) if (x.free === 'curto' && st.classFree) delete st.classFree[x.key];
+        st.awake = null;
+        st.blades = null;
         st.raging = false;
         toast('Descanso Curto: Magia de Pacto e recursos de Descanso Curto restaurados. Use "Gastar e curar" nos Dados de Vida.', 'ok');
         break;
@@ -2597,6 +2666,8 @@
         st.classFree = {};
         st.defenseOn = {};
         st.parry = false;
+        st.awake = null;
+        st.blades = null;
         if (st.grandark) st.grandark = { stance: '', armor: false };
         for (const f of c.customFeatures) if (f.recharge) f.used = 0;
         for (const x of c.extraSpells) x.used = 0;

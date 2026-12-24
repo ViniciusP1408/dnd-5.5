@@ -410,6 +410,15 @@ test('armas que despertam dos outros exemplos: cada ficha tem a sua, e o foco so
   assert.equal(s17.powers.find((p) => p.id === 'fases-de-luna').roll(17, 6).expr, '4d10');
   assert.equal(s17.powers.find((p) => p.id === 'sol-a-pino').roll(17, 6).save, 'Constituição');
   assert.equal(s17.powers.find((p) => p.id === 'sol-e-luna').roll(17, 6, { mods: { for: 5 } }).expr, '4d6+5');
+  // Despertar no nível 5 (1 uso, 3 cargas, +1d6); Soberano das Lâminas no 17, só Desperto; Sol Radiante e Luna Necrótico
+  const desp = s5.powers.find((p) => p.id === 'despertar');
+  assert.deepEqual([desp.once, desp.charge, desp.awaken, desp.roll(5).expr, desp.roll(17).expr], ['soluna-despertar', 3, '1d6', '4d8', '8d8']);
+  assert.ok(!s5.powers.some((p) => p.id === 'soberano'));
+  const sob = H.artifact('soluna', 17).powers.find((p) => p.id === 'soberano');
+  assert.deepEqual([sob.awake, sob.blades, sob.cost, sob.roll(17).expr], [true, true, 3, '10d8']);
+  assert.ok(!H.artifact('soluna', 3).powers.some((p) => p.id === 'despertar'));
+  assert.equal(s5.powers.find((p) => p.id === 'lamina-flamejante').roll(5).type, 'Radiante');
+  assert.equal(s5.powers.find((p) => p.id === 'sol-e-luna').roll(5, 3, { mods: { for: 3 } }).type, 'Necrótico');
   // foco (Cajado Violeta da Arme): o bônus do estágio soma na CD e no ataque de magia
   const mk = (level) => {
     const c = makeChar({ classId: 'mago', subclassId: 'evocador', level });

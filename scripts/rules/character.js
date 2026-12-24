@@ -734,6 +734,7 @@
     // itens homebrew com energia própria (Grandark: Energia = Bônus de Proficiência)
     const seen = new Set();
     for (const a of artifacts(c)) if (a.def.energy && !seen.has(a.def.id)) { seen.add(a.def.id); add(a.def.energy.id, a.def.energy.label, pb, 0, { note: a.def.energy.note }); }
+    for (const a of artifacts(c)) for (const p of a.powers || []) if (p.once && !seen.has(p.once)) { seen.add(p.once); add(p.once, p.title, 1, 0); }
     const man = cc && cc.maneuvers && cc.maneuvers[c.subclassId];
     if (man && man.dice[L - 1]) add('superioridade', 'Dados de Superioridade', man.dice[L - 1], 'all', { die: man.die[L - 1] });
     return out.map((r) => ({ ...r, used: Math.min(r.max, Number(c.state.resources[r.id]) || 0) }));
