@@ -617,6 +617,8 @@
   for (const w of OUTRAS_ARMAS) ITEMS[w.id] = w;
   // imagem de cada arma (22/12: "coloque imagens das armas do grand chase"): o usuário põe o arquivo em images/armas/<id>.webp, .png ou .jpg
   for (const it of Object.values(ITEMS)) it.image = 'images/armas/' + it.id;
+  // golpes em ordem de nível (o Despertar, nível 5, fica junto dos outros de nível 5)
+  for (const it of Object.values(ITEMS)) it.powers.sort((x, y) => (x.level || 1) - (y.level || 1));
 
   if (Array.isArray(root.DND_SPECIES) && !root.DND_SPECIES.some((s) => s.id === ASMODIANO.id)) root.DND_SPECIES.push(ASMODIANO);
   if (root.DND_SPECIES_CORE && !root.DND_SPECIES_CORE[ASMODIANO.id]) root.DND_SPECIES_CORE[ASMODIANO.id] = CORE;
