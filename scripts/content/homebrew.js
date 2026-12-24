@@ -308,7 +308,7 @@
       'Soluna é a espada de duas mãos dada aos Cavaleiros Primordiais, que dizem rivalizar com o poder dos deuses. Quando o portador quer, ela se separa em duas lâminas: Sol, que queima, e Luna, que corta em silêncio.',
       'Sieghart, o imortal que luta há séculos, só voltou a erguê-la depois de passar pela arena, pela guerra e pelos duelos. Cada estágio da Soluna acompanha uma dessas vidas.',
     ],
-    stages: [['Gladiador', 'Adormecida. A Soluna ainda parece só uma espada grande muito bem feita.'], ['Senhor da Guerra', ''], ['Duelista', ''], ['Cavaleiro Primordial', 'Sol e Luna acordam por inteiro.']],
+    stages: [['Gladiador', 'Adormecida. A Soluna ainda parece só uma espada grande muito bem feita.'], ['Senhor da Guerra', 'Inquieta. O fio esquenta de um lado e esfria do outro, como se duas lâminas brigassem dentro de uma.'], ['Duelista', 'Dividida. Sol e Luna já se separam por um instante, uma deixando um risco de luz e a outra um risco de sombra.'], ['Cavaleiro Primordial', 'Sol e Luna acordam por inteiro.']],
     // 22/12: "lembrando a dualidade da arma que empunha o poder do sol e da lua e suas muitas fases"
     stanceLabel: 'Fase',
     stances: [
@@ -338,7 +338,7 @@
       'Ssanggeom quer dizer "espadas gêmeas". É a arma da Cavaleira Vermelha de Kanavan: uma espada grande de lâmina flamejante que, nas mãos de uma Salvadora, se abre em duas.',
       'Elesis a recebeu ainda como cavaleira e foi aprendendo a usá-la como lança, como espada gigante e, por fim, como duas lâminas que giram em chamas.',
     ],
-    stages: [['Cavaleira', 'Adormecida. A lâmina esquenta quando Elesis se irrita, e só.'], ['Lanceira', ''], ['Mestre da Espada', ''], ['Salvadora', 'A espada se abre nas duas lâminas gêmeas.']],
+    stages: [['Cavaleira', 'Adormecida. A lâmina esquenta quando Elesis se irrita, e só.'], ['Lanceira', 'Acesa. Pequenas chamas correm pela lâmina, e a estocada alcança mais longe do que o aço.'], ['Mestre da Espada', 'Ardente. Uma fenda de fogo aparece no meio da lâmina, como se ela quisesse se abrir em duas.'], ['Salvadora', 'A espada se abre nas duas lâminas gêmeas.']],
     powers: [
       { id: 'coracao', title: 'Coração Vermelho', text: 'Enquanto estiver em Fúria (ou, se não for Bárbara, enquanto estiver com metade dos Pontos de Vida ou menos), você tem Resistência a dano Ígneo.' },
       { id: 'onda-sonica', title: 'Onda Sônica', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d8'], [11, '2d8']], type: 'Ígneo', text: 'Quando você atinge uma criatura com a Ssanggeom, pode gastar 1 Energia: uma coluna de fogo sobe do golpe e o alvo sofre 1d8 de dano Ígneo extra.' },
@@ -359,7 +359,7 @@
       'Gakkung é o arco de Lire, verde e dourado, com lâminas nas pontas. No jogo, a arma dela muda a cada classe; aqui é um único arco da Ilha de Eryuell, que se transforma com a arqueira.',
       'Feito de madeira da árvore mais velha da ilha, ele vira besta nas mãos de uma caçadora, ganha corda de luz nas de uma patrulheira e dispara flechas de pura energia quando chega ao estágio Nova.',
     ],
-    stages: [['Arqueira', 'Adormecido. Um arco élfico leve e preciso.'], ['Besteira', ''], ['Patrulheira Arcana', ''], ['Nova', 'As flechas viram energia pura.']],
+    stages: [['Arqueira', 'Adormecido. Um arco élfico leve e preciso.'], ['Besteira', 'Atento. A madeira se dobra sozinha e ganha a firmeza de uma besta nas mãos de quem sabe esperar.'], ['Patrulheira Arcana', 'Luminoso. Uma corda de luz substitui a antiga, e o arco zumbe baixo quando o inimigo se aproxima.'], ['Nova', 'As flechas viram energia pura.']],
     powers: [
       { id: 'olhos', title: 'Olhos de Eryuell', text: 'Seus ataques com o arco ignoram Meia Cobertura, e atacar a longo alcance com ele não impõe Desvantagem.' },
       { id: 'tiro-carregado', title: 'Tiro Carregado', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d8'], [11, '2d8']], type: 'Energético', text: 'Quando você atinge uma criatura com o arco, pode gastar 1 Energia: a flecha estoura em luz e o alvo sofre 1d8 de dano Energético extra.' },
@@ -379,7 +379,7 @@
       'Nome criado para a mesa: no jogo, Arme troca de arma a cada classe (cajado, caldeirão de alquimia, lâmpada dos espíritos e cajado de guerra). Aqui é um único cajado da Guilda Violeta de magos, que guarda tudo isso.',
       'Maior do que a dona, ele acumula a mana que Arme recupera meditando e vira caldeirão, lâmpada ou cajado de guerra conforme o feitiço pede.',
     ],
-    stages: [['Maga', 'Adormecido. Um cajado de aprendiz, só que teimoso.'], ['Alquimista de Combate', ''], ['Bruxa dos Espíritos', ''], ['Maga de Batalha', 'O cajado de guerra desperto.']],
+    stages: [['Maga', 'Adormecido. Um cajado de aprendiz, só que teimoso.'], ['Alquimista de Combate', 'Borbulhante. Cheira a poção recém-fervida e solta fumaça roxa quando Arme se empolga.'], ['Bruxa dos Espíritos', 'Assombrado. Uma luz de lâmpada acende na ponta, e vozes pequenas cochicham lá dentro.'], ['Maga de Batalha', 'O cajado de guerra desperto.']],
     powers: [
       { id: 'maldicao-de-pedra', title: 'Maldição de Pedra', cost: 1, when: 'Ação de Magia', text: 'Uma criatura que você possa ver a até 18 metros faz uma salvaguarda de Constituição. Na falha, começa a virar pedra: fica na condição Contido até o fim do seu próximo turno.' },
       { id: 'raio', level: 3, title: 'Raio', cost: 1, when: 'Ação de Magia', dice: S4('2d8', '3d8', '4d8', '5d8'), type: 'Elétrico', save: 'Destreza', text: 'Um raio cruza uma Linha de 18 metros de comprimento e 1,5 metro de largura a partir do cajado. Cada criatura na Linha faz uma salvaguarda de Destreza: sofre 2d8 de dano Elétrico na falha, ou metade no sucesso.' },
@@ -399,7 +399,7 @@
       'A Nodachi é a lâmina longa que Lass carrega na bainha como Atacante (Striker). Aqui ela começa curta e leve, como as lâminas de ladrão, e cresce com ele; nas regras, continua uma Cimitarra (Acuidade, Leve).',
       'Ela guarda a sombra de quem a empunha: com ela, Lass some, reaparece atrás do alvo e corta antes que o inimigo perceba.',
     ],
-    stages: [['Ladrão', 'Adormecida. Uma lâmina curta e muito afiada.'], ['Assassino', ''], ['Assassino das Sombras', ''], ['Atacante', 'A lâmina longa sai da bainha.']],
+    stages: [['Ladrão', 'Adormecida. Uma lâmina curta e muito afiada.'], ['Assassino', 'Silenciosa. A lâmina já não faz som ao sair da bainha, e ninguém sabe quando foi sacada.'], ['Assassino das Sombras', 'Sombria. Ela cresceu um palmo, e a sombra dela se move um pouco antes da mão de Lass.'], ['Atacante', 'A lâmina longa sai da bainha.']],
     powers: [
       { id: 'furia-fatal', title: 'Fúria Fatal', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d8'], [11, '2d8']], type: 'Cortante', text: 'Quando você atinge uma criatura com a Nodachi, pode gastar 1 Energia: o alvo sofre 1d8 de dano Cortante extra. Isso pode ser somado ao Ataque Furtivo.' },
       { id: 'corrente', level: 3, title: 'Corrente Mortal', cost: 1, when: 'Ação Bônus', dice: [[1, '2d6'], [11, '3d6'], [17, '4d6']], type: 'Cortante', save: 'Força', text: 'Você lança a corrente do braço numa criatura a até 9 metros. Ela faz uma salvaguarda de Força: na falha, sofre 2d6 de dano Cortante e é puxada até 4,5 metros na sua direção; no sucesso, sofre metade do dano.' },
@@ -418,7 +418,7 @@
       'As Lâminas da Tempestade (Storm Blades) são as duas lâminas que Ryan junta numa lança só, a Lança da Tempestade. Aqui elas começam como o machado de lenhador do druida e mudam com ele.',
       'Feitas com a força da floresta, servem de foco para as magias de druida e chamam o vento, o trovão e, no fim, a tempestade inteira.',
     ],
-    stages: [['Druida', 'Adormecidas. Parecem um machado de lenhador.'], ['Sentinela', ''], ['Viken', ''], ['Conquistador', 'As duas lâminas viram a Lança da Tempestade.']],
+    stages: [['Druida', 'Adormecidas. Parecem um machado de lenhador.'], ['Sentinela', 'Atentas. O vento passa por elas assobiando e avisa quando alguém pisa na floresta.'], ['Viken', 'Carregadas. Estalam como galho seco, soltam faíscas azuis e cheiram a chuva.'], ['Conquistador', 'As duas lâminas viram a Lança da Tempestade.']],
     powers: [
       { id: 'coracao-de-ryan', title: 'Coração de Ryan', cost: 1, when: 'Ação Bônus', kind: 'cura', dice: S4('1d8+SAB', '2d8+SAB', '3d8+SAB', '4d8+SAB'), label: 'Coração de Ryan (cura)', text: 'Uma luz verde sai das lâminas: uma criatura que você possa ver a até 9 metros recupera 1d8 Pontos de Vida + seu modificador de Sabedoria.' },
       { id: 'quebra-magica', title: 'Quebra Mágica', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d8'], [11, '2d8']], type: 'Trovejante', text: 'Quando você atinge uma criatura com as lâminas, pode gastar 1 Energia: o alvo sofre 1d8 de dano Trovejante extra e, se for Grande ou menor, é empurrado 3 metros.' },
@@ -438,7 +438,7 @@
       'Tyrfing é a lâmina amaldiçoada do Cavaleiro do Abismo: corta qualquer coisa, mas bebe a vida de quem a empunha. Ronan a carrega desde cavaleiro rúnico, com as runas segurando a maldição.',
       'Conforme Ronan cresce, ela vira glaive de cavaleiro dragão, espada e escudo da Égide e, por fim, mostra a lâmina do abismo.',
     ],
-    stages: [['Cavaleiro Arcano', 'Adormecida. As runas seguram a maldição.'], ['Cavaleiro Dragão', ''], ['Cavaleiro da Égide', ''], ['Cavaleiro do Abismo', 'A maldição desperta junto com o poder.']],
+    stages: [['Cavaleiro Arcano', 'Adormecida. As runas seguram a maldição.'], ['Cavaleiro Dragão', 'Faminta. As runas brilham vermelhas e a lâmina se alonga como a garra de um dragão.'], ['Cavaleiro da Égide', 'Contida. Um escudo de runas se forma ao lado dela, segurando a sede que só aumenta.'], ['Cavaleiro do Abismo', 'A maldição desperta junto com o poder.']],
     powers: [
       { id: 'espiral-runica', title: 'Espiral Rúnica', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d8'], [11, '2d8']], type: 'Energético', text: 'Quando você atinge uma criatura com a Tyrfing, pode gastar 1 Energia: as runas giram e o alvo sofre 1d8 de dano Energético extra.' },
       { id: 'bencao', title: 'Bênção Sagrada', cost: 1, when: 'Ação Bônus', text: 'Até três criaturas que você possa ver a até 9 metros (você incluído) somam 1d4 às jogadas de ataque por 1 minuto.' },
@@ -458,7 +458,7 @@
       'O Chakrani é o anel giratório que Amy usa como dançarina. Aqui ele acompanha a carreira dela: vira violino de musa, microfone de sereia e, por fim, a bolsa cheia de truques da estrela.',
       'Nas regras é uma Adaga (Acuidade, Arremesso, Leve) e serve de foco para as magias de bardo. Quanto mais o público vibra, mais ele brilha.',
     ],
-    stages: [['Dançarina', 'Adormecido. Um anel de dança bonito, que volta para a mão.'], ['Musa', ''], ['Sereia', ''], ['Estrela', 'O palco inteiro é dela.']],
+    stages: [['Dançarina', 'Adormecido. Um anel de dança bonito, que volta para a mão.'], ['Musa', 'Afinado. Cada giro solta uma nota, como um violino que só Amy sabe tocar.'], ['Sereia', 'Encantado. O anel canta junto com a voz de Amy, e quem escuta esquece de desviar os olhos.'], ['Estrela', 'O palco inteiro é dela.']],
     powers: [
       { id: 'febre-da-danca', title: 'Febre da Dança', cost: 1, when: 'Ação Bônus', text: 'Até três aliados que possam ouvir você a até 9 metros somam 1d4 ao dano das jogadas de ataque por 1 minuto.' },
       { id: 'soco-timido', title: 'Soco Tímido', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Psíquico', text: 'Quando você atinge uma criatura com o Chakrani, pode gastar 1 Energia: o alvo sofre 1d6 de dano Psíquico extra e tem Desvantagem no próximo teste de Sabedoria antes do fim do seu próximo turno.' },
@@ -478,7 +478,7 @@
       'O Vajra é a arma do Rama, o último estágio do lutador Jin; antes dele vieram as soqueiras, as tonfas e o bastão Chamma do Asura. Aqui é um único bastão que guarda todos esses estilos.',
       'Ele se alimenta do fogo que Jin acumula lutando: quanto mais a barra de chamas enche, mais forte o bastão bate.',
     ],
-    stages: [['Lutador', 'Adormecido. Um bastão de treino que queima nas mãos de Jin.'], ['Shisa', ''], ['Asura', ''], ['Rama', 'O Vajra desperto.']],
+    stages: [['Lutador', 'Adormecido. Um bastão de treino que queima nas mãos de Jin.'], ['Shisa', 'Aquecido. Anéis de brasa correm pelo bastão a cada golpe, como o rugido de um leão guardião.'], ['Asura', 'Furioso. O bastão deixa rastros de fogo no ar e parece ter mais de um braço segurando.'], ['Rama', 'O Vajra desperto.']],
     powers: [
       { id: 'punho-flamejante', title: 'Punho Flamejante', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Ígneo', text: 'Quando você atinge uma criatura com o Vajra ou com um Ataque Desarmado, pode gastar 1 Energia: o alvo sofre 1d6 de dano Ígneo extra.' },
       { id: 'gancho-do-dragao', title: 'Gancho do Dragão', cost: 1, when: 'Ação Bônus', dice: [[1, '1d10'], [11, '2d10']], type: 'Ígneo', save: 'Força', half: false, text: 'Você sobe com um gancho de fogo contra uma criatura a até 1,5 metro. Ela faz uma salvaguarda de Força: na falha, sofre 1d10 de dano Ígneo e fica Caída.' },
@@ -498,7 +498,7 @@
       'O Maverick é o canhão em forma de revólver que Mari constrói como Pistoleira. Quem está sintonizado com ele tem proficiência com ele, e ele serve de foco para as magias de feiticeira.',
       'Começa como um grimório de runas e vira canhão, martelo de engenheira e, no fim, aciona KORMET, o robô ajudante. O estágio Mestra das Runas é invenção da mesa: no jogo de 2011, Mari só tinha três classes.',
     ],
-    stages: [['Conjuradora de Runas', 'Adormecido. Um grimório que dispara runas.'], ['Pistoleira', ''], ['Polaris', ''], ['Mestra das Runas', '']],
+    stages: [['Conjuradora de Runas', 'Adormecido. Um grimório que dispara runas.'], ['Pistoleira', 'Engatilhado. As runas se dobram em engrenagens e o grimório vira um revólver que ronrona na mão.'], ['Polaris', 'Calibrado. Um ponto de luz fixo como a estrela do norte mira junto com Mari, e as peças se remontam sozinhas.'], ['Mestra das Runas', 'Completo. Runas e engrenagens giram juntas, e o canhão faz o que Mari imagina antes de ela dizer.']],
     powers: [
       { id: 'buster', title: 'Buster', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Energético', text: 'Quando você atinge uma criatura com o Maverick, pode gastar 1 Energia: o alvo sofre 1d6 de dano Energético extra e é empurrado 3 metros.' },
       { id: 'eraser', level: 3, title: 'Eraser', cost: 1, when: 'Ação de Magia', dice: S4('2d8', '3d8', '4d8', '5d8'), type: 'Radiante', save: 'Destreza', text: 'Um laser cruza uma Linha de 18 metros de comprimento e 1,5 metro de largura. Cada criatura na Linha faz uma salvaguarda de Destreza: sofre 2d8 de dano Radiante na falha, ou metade no sucesso.' },
@@ -520,7 +520,7 @@
       'O leque é a arma de Lin no Grand Chase; o nome e os golpes daqui foram criados para a mesa. As varetas têm ponta de lâmina: ele corta de perto e, arremessado, gira no ar.',
       'Aberto, guarda a luz do amanhecer e serve de símbolo sagrado para as magias de clériga. Um aceno cura os aliados; outro levanta um vento claro que queima quem vive nas sombras.',
     ],
-    stages: [['Sacerdotisa', 'Adormecido. Um leque de cerimônia que nunca se suja.'], ['Dançarina da Luz', ''], ['Arauta da Aurora', ''], ['Voz da Deusa', 'A aurora inteira cabe em um aceno.']],
+    stages: [['Sacerdotisa', 'Adormecido. Um leque de cerimônia que nunca se suja.'], ['Dançarina da Luz', 'Cintilante. Cada giro deixa um rastro dourado que demora a se apagar.'], ['Arauta da Aurora', 'Radiante. O desenho do leque mostra um sol nascendo, e ele sobe um pouco a cada dia.'], ['Voz da Deusa', 'A aurora inteira cabe em um aceno.']],
     powers: [
       { id: 'toque-de-luz', title: 'Corte de Luz', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Radiante', text: 'Quando você atinge uma criatura com o leque, de perto ou arremessado, pode gastar 1 Energia: a borda se acende e o alvo sofre 1d6 de dano Radiante extra.' },
       { id: 'luz-que-cura', title: 'Brisa que Cura', cost: 1, when: 'Ação Bônus', kind: 'cura', dice: S4('1d8+SAB', '2d8+SAB', '3d8+SAB', '4d8+SAB'), label: 'Brisa que Cura', text: 'Você abana o leque e uma brisa morna alcança uma criatura que você possa ver a até 18 metros: ela recupera 1d8 Pontos de Vida + seu modificador de Sabedoria.' },
@@ -540,7 +540,7 @@
       'A Vembrassa é o par de braçadeiras de combate de Azin no Grand Chase; os golpes daqui foram criados para a mesa. Vestidas, elas deixam as mãos livres: socos e chutes são a própria arma.',
       'Nas joias azuis mora o espírito de uma raposa de nove caudas, que ganha caudas conforme Azin cresce. Fogo-fátuo, ilusões e passos pelas sombras combinam com o Monge Combatente das Sombras.',
     ],
-    stages: [['Raposa Jovem', 'Adormecida. Uma cauda só. Os poderes também valem com o seu Ataque Desarmado.'], ['Raposa de Três Caudas', 'O bônus também vale para o seu Ataque Desarmado.'], ['Raposa de Seis Caudas', 'O bônus também vale para o seu Ataque Desarmado.'], ['Raposa de Nove Caudas', 'As nove caudas acordam. O bônus também vale para o seu Ataque Desarmado.']],
+    stages: [['Raposa Jovem', 'Adormecida. Uma cauda só. Os poderes também valem com o seu Ataque Desarmado.'], ['Raposa de Três Caudas', 'Curiosa. As joias azuis piscam como olhos, e três caudas de luz aparecem nos golpes mais rápidos. O bônus também vale para o seu Ataque Desarmado.'], ['Raposa de Seis Caudas', 'Arisca. Fogo-fátuo escapa das joias sozinho, e seis caudas acompanham cada chute. O bônus também vale para o seu Ataque Desarmado.'], ['Raposa de Nove Caudas', 'As nove caudas acordam. O bônus também vale para o seu Ataque Desarmado.']],
     powers: [
       { id: 'mordida', title: 'Mordida da Raposa', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Psíquico', text: 'Quando você atinge uma criatura com a Vembrassa ou com um Ataque Desarmado, pode gastar 1 Energia: presas de luz azul se fecham no alvo, que sofre 1d6 de dano Psíquico extra.' },
       { id: 'fogo-fatuo', title: 'Fogo-Fátuo', cost: 1, when: 'Ação Bônus', dice: S4('1d10', '2d10', '3d10', '4d10'), type: 'Ígneo', save: 'Destreza', text: 'Você soca o ar e uma chama azul voa das joias até uma criatura que você possa ver a até 18 metros. Ela faz uma salvaguarda de Destreza: sofre 1d10 de dano Ígneo na falha, ou metade no sucesso.' },
@@ -560,7 +560,7 @@
       'No Grand Chase, Holy luta com um martelo maior do que ela, primeiro como Cavaleira Sagrada e depois como Santa. Este foi abençoado no Reino Sagrado de Roose, terra da Ordem da Luz; o nome foi criado para a mesa.',
       'Leve nas mãos dela e pesado para todo o resto, ele deixa um braço livre para o escudo. Os golpes seguem os do jogo: Golpe Poderoso, Martelo Demolidor, Justiça, Esmagamento Sagrado e Libertação.',
     ],
-    stages: [['Escudeira', 'Adormecido. Um martelo de treino abençoado.'], ['Cavaleira Sagrada', ''], ['Paladina', ''], ['Santa', 'O martelo vira ouro quando ela o ergue.']],
+    stages: [['Escudeira', 'Adormecido. Um martelo de treino abençoado.'], ['Cavaleira Sagrada', 'Consagrado. Os símbolos de Roose acendem na cabeça do martelo quando alguém precisa de ajuda.'], ['Paladina', 'Vigilante. Ele fica mais pesado na presença do mal e nenhum grama mais pesado para Holy.'], ['Santa', 'O martelo vira ouro quando ela o ergue.']],
     powers: [
       { id: 'golpe-de-luz', title: 'Golpe Poderoso', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Radiante', text: 'Quando você atinge uma criatura com o martelo, pode gastar 1 Energia: você gira o corpo junto com o golpe e o alvo sofre 1d6 de dano Radiante extra.' },
       { id: 'escudo-protetor', title: 'Escudo Protetor', cost: 1, when: 'Reação', dice: [[1, '1d10+BP']], kind: 'livre', label: 'Escudo Protetor (dano evitado)', text: 'Quando uma criatura a até 1,5 metro de você sofre dano de um ataque, você se põe na frente com o escudo: o dano diminui 1d10 + seu Bônus de Proficiência.' },
@@ -580,7 +580,7 @@
       'Item criado para a mesa a partir da ficha de Edel, capitã de Serdin com florete e pistola. Os estágios usam as patentes que aparecem numa lista de classes do jogo (Capitã, Major, Coronel).',
       'O florete Geada esfria o ar a cada estocada; nas mãos de uma coronel, congela o campo de batalha.',
     ],
-    stages: [['Tenente', 'Adormecido. Um florete de oficial, frio ao toque.'], ['Capitã', ''], ['Major', ''], ['Coronel', 'O inverno obedece à coronel.']],
+    stages: [['Tenente', 'Adormecido. Um florete de oficial, frio ao toque.'], ['Capitã', 'Gelado. Uma camada de geada cobre a guarda, e o hálito de quem está perto vira névoa.'], ['Major', 'Cortante. Cristais de gelo saltam a cada estocada e o chão estala sob os pés de Edel.'], ['Coronel', 'O inverno obedece à coronel.']],
     powers: [
       { id: 'estocada-fria', title: 'Estocada Fria', cost: 1, when: 'ao atingir', onHit: true, dice: [[1, '1d6'], [11, '2d6']], type: 'Gélido', text: 'Quando você atinge uma criatura com o florete, pode gastar 1 Energia: o alvo sofre 1d6 de dano Gélido extra e seu Deslocamento diminui 3 metros até o início do seu próximo turno.' },
       { id: 'tiro-de-cobertura', title: 'Tiro de Cobertura', cost: 1, when: 'Ação Bônus', dice: S4('2d6', '3d6', '4d6', '5d6'), type: 'Perfurante', save: 'Destreza', text: 'Você saca a pistola e dispara contra uma criatura a até 18 metros sem gastar munição. Ela faz uma salvaguarda de Destreza: sofre 2d6 de dano Perfurante na falha, ou metade no sucesso.' },
