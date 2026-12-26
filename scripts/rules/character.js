@@ -746,7 +746,12 @@
     if (!hb || !hb.artifact) return [];
     return (c.items || [])
       .filter((it) => it.artifact && (Number(it.qty) || 0) > 0)
-      .map((it) => { const a = hb.artifact(it.artifact, c.level); return a && { ...a, item: it }; })
+      .map((it) => {
+        // Despertar Momentâneo (clímax da aventura): por um turno a arma conta como nível 5
+        const climax = !!(c.state && c.state.climax && c.state.climax.id === it.artifact);
+        const a = hb.artifact(it.artifact, climax ? Math.max(5, Number(c.level) || 1) : c.level);
+        return a && { ...a, item: it, climax };
+      })
       .filter(Boolean);
   }
 

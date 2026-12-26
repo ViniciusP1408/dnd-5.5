@@ -19,7 +19,7 @@ const PAGES = [
   { file: 'compendio.html', id: 'compendio', title: 'Compêndio', desc: 'Regras, classes, subclasses, espécies, antecedentes, talentos, magias e equipamento do D&D 5.5.', scripts: [...CORE, ...ALL_CATS, ...CAT(['rules']), ...RULES, 'scripts/content/diferencas.js'] },
   { file: 'personagens.html', id: 'personagens', title: 'Personagens', desc: 'Seus personagens salvos.', scripts: [...CORE, ...CAT(['classes', 'species', 'backgrounds', 'feats', 'equipment']), ...RULES, EXAMPLES, 'scripts/ui/portrait.js'] },
   { file: 'criador.html', id: 'criador', title: 'Criar Personagem', desc: 'Assistente de criação de personagem D&D 5.5.', scripts: [...CORE, ...ALL_CATS, ...RULES, 'scripts/ui/choices.js'] },
-  { file: 'ficha.html', id: 'ficha', title: 'Ficha', desc: 'Ficha de personagem D&D 5.5.', scripts: [...CORE, ...ALL_CATS, 'scripts/catalogs/rules.js', ...RULES, EXAMPLES, 'scripts/ui/choices.js', 'scripts/ui/rolls.js', 'scripts/ui/portrait.js'] },
+  { file: 'ficha.html', id: 'ficha', title: 'Ficha', desc: 'Ficha de personagem D&D 5.5.', scripts: [...CORE, ...ALL_CATS, 'scripts/catalogs/rules.js', ...RULES, EXAMPLES, 'scripts/ui/choices.js', 'scripts/ui/rolls.js', 'scripts/ui/portrait.js', 'scripts/ui/despertar-canvas.js', 'scripts/ui/despertar.js'] },
 ];
 
 function build() {

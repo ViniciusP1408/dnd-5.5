@@ -982,3 +982,74 @@ body:has(.roll-dock) .site-footer { padding-bottom: 5rem; }
 .def-row select { width: auto; padding: 0.1rem 0.3rem; }
 .def-pick { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
 .def-on { margin-left: auto; }
+
+/* Cena de Despertar (25/12): só enfeite, não bloqueia cliques */
+.desp { position: fixed; inset: 0; z-index: 9999; display: grid; place-items: center; pointer-events: none; overflow: hidden; background: rgba(6, 4, 8, 0.86); animation: desp-fundo 0.3s ease both; transition: opacity 0.35s; }
+.desp--fim { opacity: 0; }
+.desp--jin, :root[data-despertar='jin'] { --desp-cor: #ff7a1a; --desp-luz: #ffd27a; }
+.desp--sieg, :root[data-despertar='sieg'] { --desp-cor: #a24bff; --desp-luz: #ffd65c; }
+.desp--dio, :root[data-despertar='dio'] { --desp-cor: #8b2be2; --desp-luz: #e2b6ff; }
+.desp--lass, :root[data-despertar='lass'] { --desp-cor: #2f8cff; --desp-luz: #bfe4ff; }
+.desp--zero, :root[data-despertar='zero'] { --desp-cor: #d0123c; --desp-luz: #ff9aae; }
+.desp--ronan, :root[data-despertar='ronan'] { --desp-cor: #19c9b0; --desp-luz: #c4fff4; }
+.desp__quadro { position: relative; display: flex; align-items: center; gap: 24px; padding: 20px; max-width: min(720px, 94vw); }
+.desp__retrato { width: min(240px, 40vw); border-radius: 14px; border: 2px solid var(--desp-cor); box-shadow: 0 0 42px var(--desp-cor); animation: desp-entra 0.5s cubic-bezier(0.2, 0.9, 0.2, 1) both; }
+.desp__texto { display: grid; gap: 8px; color: #fff; text-shadow: 0 2px 8px #000; animation: desp-sobe 0.5s 0.3s ease both; }
+.desp__nome { text-transform: uppercase; letter-spacing: 0.2em; color: var(--desp-luz); }
+.desp__titulo { font-size: clamp(1.5rem, 5vw, 2.6rem); line-height: 1.1; text-shadow: 0 0 18px var(--desp-cor), 0 2px 8px #000; }
+.desp__fala { font-size: clamp(1rem, 3vw, 1.3rem); font-style: italic; animation: desp-sobe 0.6s 0.8s ease both; }
+.desp__fogo { position: absolute; inset: 0; }
+.desp__fogo::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 45%; background: linear-gradient(to top, color-mix(in srgb, var(--desp-cor) 65%, transparent), transparent); animation: desp-chama 0.45s ease-in-out infinite alternate; }
+.desp__brasa { position: absolute; bottom: -12px; width: 7px; height: 7px; border-radius: 50%; background: var(--desp-luz); box-shadow: 0 0 10px 3px var(--desp-cor); animation: desp-brasa 1.4s linear infinite; }
+.desp__arte { position: absolute; inset: 0; width: 100%; height: 100%; filter: drop-shadow(0 0 12px var(--desp-cor)); }
+.desp__rastro, .desp__risco { fill: none; stroke: var(--desp-cor); stroke-width: 16; stroke-linecap: round; }
+.desp__rastro { stroke-dasharray: 55 100; stroke-dashoffset: 55; animation: desp-dragao 1.6s 0.15s ease-in-out both; }
+.desp__foice { stroke-width: 46; stroke-dasharray: 100 100; animation: desp-corte 0.55s 0.25s cubic-bezier(0.7, 0, 0.2, 1) both; }
+.desp__corte { stroke-width: 7; stroke-dasharray: 100 100; animation: desp-corte 0.22s ease-in both; }
+.desp__nucleo { stroke: var(--desp-luz); stroke-width: 5; }
+.desp__espinho { fill: #0a0508; stroke: var(--desp-cor); stroke-width: 3; transform-origin: 50% 100%; transform-box: fill-box; animation: desp-espinho 0.45s cubic-bezier(0.2, 1.4, 0.4, 1) both; }
+.desp__circulo { fill: none; stroke: var(--desp-cor); stroke-width: 2.5; animation: desp-gira 9s linear infinite; }
+.desp__espada { fill: var(--desp-luz); animation: desp-espada 0.7s 0.3s ease-out both; }
+:root[data-despertar]::after { content: ''; position: fixed; inset: 0; z-index: 40; pointer-events: none; box-shadow: inset 0 0 38px 6px color-mix(in srgb, var(--desp-cor) 55%, transparent); animation: desp-aura 1.8s ease-in-out infinite alternate; }
+:root[data-despertar] .bx--artifact { border-color: var(--desp-cor); box-shadow: 0 0 16px color-mix(in srgb, var(--desp-cor) 50%, transparent); }
+:root[data-vfx='desligado'][data-despertar]::after { display: none; }
+:root[data-vfx='desligado'][data-despertar] .bx--artifact { box-shadow: none; }
+:root[data-vfx='reduzido'] .desp, :root[data-vfx='reduzido'] .desp *, :root[data-vfx='reduzido'] .desp__fogo::after, :root[data-vfx='reduzido'][data-despertar]::after { animation: none; }
+:root[data-vfx='reduzido'] .desp__brasa, :root[data-vfx='reduzido'] .desp__arte { display: none; }
+@keyframes desp-fundo { from { opacity: 0; } }
+@keyframes desp-entra { from { transform: translateX(-60vw) skewX(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes desp-sobe { from { transform: translateY(18px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes desp-chama { from { transform: scaleY(0.85); transform-origin: bottom; opacity: 0.75; } to { transform: scaleY(1.1); transform-origin: bottom; opacity: 1; } }
+@keyframes desp-brasa { from { transform: translateY(0); opacity: 1; } to { transform: translateY(-90vh) translateX(24px); opacity: 0; } }
+@keyframes desp-dragao { from { stroke-dashoffset: 55; } to { stroke-dashoffset: -100; } }
+@keyframes desp-corte { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes desp-espinho { from { transform: scaleY(0); } }
+@keyframes desp-gira { to { transform: rotate(360deg); } }
+@keyframes desp-espada { from { transform: translateY(-90px); opacity: 0; } }
+@keyframes desp-aura { from { opacity: 0.45; } to { opacity: 1; } }
+@media (max-width: 520px) { .desp__quadro { flex-direction: column; text-align: center; } .desp__retrato { width: 56vw; } }
+@media print { .desp, :root[data-despertar]::after { display: none !important; } }
+
+/* Despertar em canvas (25/12): carga, impacto e dragão; o retrato e o nome entram na explosão (0,6 s) */
+.desp__tela { position: absolute; inset: 0; width: 100%; height: 100%; }
+.desp__tela--frente { z-index: 2; }
+.desp--canvas .desp__texto { position: relative; z-index: 3; animation: none; }
+.desp--canvas .desp__fogo::after { display: none; }
+.desp--canvas .desp__retrato { animation: desp-bate 0.45s 0.55s cubic-bezier(0.15, 1.5, 0.4, 1) both; border-color: var(--desp-luz); box-shadow: 0 0 30px var(--desp-cor), 0 0 90px var(--desp-cor); }
+.desp--canvas .desp__nome { animation: desp-sobe 0.3s 0.75s ease both; }
+.desp--canvas .desp__titulo { font-style: italic; text-transform: uppercase; background: linear-gradient(180deg, #fff 25%, var(--desp-luz) 55%, var(--desp-cor)); -webkit-background-clip: text; background-clip: text; color: transparent; text-shadow: none; filter: drop-shadow(0 0 10px var(--desp-cor)) drop-shadow(0 3px 2px #000); animation: desp-bate 0.4s 0.85s cubic-bezier(0.15, 1.5, 0.4, 1) both; }
+.desp--canvas .desp__fala { animation: desp-sobe 0.5s 1.25s ease both; }
+.desp--canvas .desp__quadro::before { content: ''; position: absolute; z-index: -1; left: -50vw; right: -50vw; top: 24%; bottom: 24%; background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--desp-cor) 45%, rgba(0, 0, 0, 0.85)) 25%, color-mix(in srgb, var(--desp-cor) 55%, transparent) 50%, color-mix(in srgb, var(--desp-cor) 45%, rgba(0, 0, 0, 0.85)) 75%, transparent); border-block: 3px solid var(--desp-luz); transform: skewY(-7deg); animation: desp-faixa 0.35s 0.55s ease-out both; }
+@keyframes desp-bate { from { transform: scale(2.3); opacity: 0; } 40% { opacity: 1; } }
+@keyframes desp-faixa { from { transform: skewY(-7deg) scaleY(0); opacity: 0; } }
+
+/* arte grande do Despertar: maior que o retrato, com uma aproximação lenta */
+.desp__retrato--arte { width: min(340px, 44vw); aspect-ratio: 1086 / 1448; object-fit: cover; }
+.desp--canvas .desp__retrato--arte { animation: desp-bate 0.45s 0.55s cubic-bezier(0.15, 1.5, 0.4, 1) both, desp-aproxima 5s 1s ease-out both; }
+@keyframes desp-aproxima { to { scale: 1.08; } }
+@media (max-width: 520px) { .desp__retrato--arte { width: 62vw; } }
+
+/* vídeo do Despertar (25/12) */
+.desp--video .desp__quadro { max-width: min(960px, 96vw); }
+.desp--video .desp__retrato--video { width: min(430px, 46vw, 62vh); aspect-ratio: 544 / 720; }
+@media (max-width: 520px) { .desp--video .desp__retrato--video { width: min(80vw, 46vh); } }

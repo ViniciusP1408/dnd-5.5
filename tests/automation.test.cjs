@@ -531,3 +531,19 @@ test('armas de Lin, Holy e Azin seguem a arte: leque, martelo e braçadeiras', (
   for (const it of [leque, vemb, mart]) assert.doesNotMatch(JSON.stringify(it), /cetro\b(?!-)|bastão|\bespada\b/i);
   assert.equal(H.artifact('bastao-raposa', 5).bonus, 1);
 });
+
+test('Despertar Momentâneo: no nível 3 a arma conta como nível 5 só durante o clímax', () => {
+  const CH = require('../scripts/rules/character.js');
+  const c = makeChar({ level: 3 });
+  c.items.push({ uid: 'v', name: 'Vajra', qty: 1, artifact: 'vajra' });
+  let a = CH.derive(c).artifacts[0];
+  assert.equal(a.climax, false);
+  assert.ok(!a.powers.some((p) => p.id === 'despertar'));
+  c.state.climax = { id: 'vajra', used: {} };
+  const d = CH.derive(c);
+  a = d.artifacts[0];
+  assert.equal(a.climax, true);
+  assert.equal(a.bonus, 1);
+  assert.ok(['despertar', 'cauda-do-dragao'].every((id) => a.powers.some((p) => p.id === id)));
+  assert.equal(a.powers.find((p) => p.id === 'despertar').roll(3, d.pb, d).expr, '4d8');
+});

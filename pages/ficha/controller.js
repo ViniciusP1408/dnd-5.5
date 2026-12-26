@@ -180,6 +180,8 @@
   const gdAwake = (a) => !!(a && c.state.awake === a.def.id);
   const awakeDie = (a) => (gdAwake(a) ? (a.powers.find((p) => p.awaken) || {}).awaken || '' : '');
   const awakeType = (a) => (a.powers.find((p) => p.awaken) || {}).awakeType || '';
+  // Despertar Momentâneo: os poderes de nível 5 saem de graça, cada um uma vez
+  const freeClimax = (a, p) => !!(a.climax && p.level === 5);
   // Espadas do Highlander (Soberano das Lâminas): { turns, held, total, hit }; 3 juntas disparam, máximo 24
   const bladesOn = (a) => (gdAwake(a) && c.state.blades) || null;
   function addBlades(n, turn) {
@@ -207,7 +209,7 @@
   const gdDominion = (d) => gdArmor(d) && gdArt(d).powers.some((p) => p.id === 'dominio');
   const gdAc = (d) => (gdStance(d) ? gdStance(d).ac : 0) + (gdArmor(d) ? 2 : 0);
   // CD dos golpes de cada item: 8 + BP + o maior dos atributos do item (Grandark: Força ou Carisma)
-  const artDc = (d, a) => 8 + d.pb + Math.max(...((a && a.def.dcAbilities) || ['for', 'car']).map((k) => d.mods[k]));
+  const artDc = (d, a) => 8 + (a && a.climax ? 3 : d.pb) + Math.max(...((a && a.def.dcAbilities) || ['for', 'car']).map((k) => d.mods[k]));
 
   /** O que as condições, a exaustão e a carga fazem com a ficha agora (para mostrar e para as rolagens). */
   function condFx(d) {
@@ -862,7 +864,7 @@
       fx.crit.length ? html`<span class="fx-line bad">Acerto a até 1,5 m é crítico (${fx.crit.join(', ')})</span>` : '',
       gdStance(d) && gdStance(d).ac ? html`<span class="fx-line ${gdStance(d).ac > 0 ? 'ok' : 'bad'}">${gdStance(d).name}: CA ${plusFlat(gdStance(d).ac)}</span>` : '',
       gdArmor(d) ? html`<span class="fx-line ok">Armadura de Grandark: CA +2 <button class="btn btn--sm btn--ghost no-print" type="button" data-act="gd-armor-end">Encerrar</button></span>` : '',
-      ...(d.artifacts || []).filter(gdAwake).map((a) => html`<span class="fx-line ok">Desperto: +${awakeDie(a)} ${awakeType(a)} com a ${a.def.name} (1 minuto) <button class="btn btn--sm btn--ghost no-print" type="button" data-act="awake-end">Encerrar</button></span>`),
+      ...(d.artifacts || []).filter(gdAwake).map((a) => html`<span class="fx-line ok">Desperto: +${awakeDie(a)} ${awakeType(a)} com a ${a.def.name} (${a.climax ? 'só neste turno' : '1 minuto'}) <button class="btn btn--sm btn--ghost no-print" type="button" data-act="awake-end">Encerrar</button></span>`),
       st.parry ? html`<span class="fx-line ok">Aparar: CA +${d.pb} até o início do seu turno <button class="btn btn--sm btn--ghost no-print" type="button" data-act="parry-end">Encerrar</button></span>` : '',
     ].filter(Boolean);
     const status = st.concentration || fx.cs.list.length || st.exhaustion || acFx.length;
@@ -913,6 +915,7 @@
       if (f) f.focus();
     }
     applyInvFilter();
+    if (W.DND_DESPERTAR) W.DND_DESPERTAR.aura(c.state.awake);
     if (W.DND_VFX) {
       const now = W.DND_VFX.sheetSnap(c, d);
       W.DND_VFX.sheetDiff(vfxPrev, now, $('#app'));
@@ -1275,12 +1278,14 @@
     const left = res ? res.max - res.used : 0;
     const stance = withStances ? gdStance(d) : null;
     // golpe de 1 uso (carrega gastando Energia) e golpe que só vale depois dele: devolve o motivo do bloqueio
-    const power = (p) => html`<details class="acc" data-key="gd-${p.id}"><summary>${p.title}<span class="acc__level">${p.when || 'nível ' + p.level}${p.cost ? ' · ' + p.cost + ' Energia' : ''}</span></summary>
+    const power = (p) => html`<details class="acc" data-key="gd-${p.id}"><summary>${p.title}<span class="acc__level">${p.when || 'nível ' + p.level}${freeClimax(a, p) ? ' · grátis no clímax' : p.cost ? ' · ' + p.cost + ' Energia' : ''}</span></summary>
       <div class="acc__body prose"><p>${p.text}</p>${p.roll || p.armor || p.cost
-        ? html`<p class="no-print"><button class="btn btn--sm btn--primary" type="button" data-gd-use="${a.def.id}:${p.id}" ${raw((p.cost && left < p.cost) || gdBlock(d, a, p) ? 'disabled' : '')}>${p.cost ? 'Usar (' + p.cost + ' Energia)' : p.once ? 'Despertar' : 'Rolar'}</button>${gdBlock(d, a, p) ? html` <span class="small muted">${gdBlock(d, a, p)}</span>` : ''}</p>`
+        ? html`<p class="no-print"><button class="btn btn--sm btn--primary" type="button" data-gd-use="${a.def.id}:${p.id}" ${raw((!freeClimax(a, p) && p.cost && left < p.cost) || gdBlock(d, a, p) ? 'disabled' : '')}>${freeClimax(a, p) ? 'Usar (clímax)' : p.cost ? 'Usar (' + p.cost + ' Energia)' : p.once ? 'Despertar' : 'Rolar'}</button>${gdBlock(d, a, p) ? html` <span class="small muted">${gdBlock(d, a, p)}</span>` : ''}</p>`
         : ''}</div></details>`;
     const body = html`${a.def.image ? W.DND_DOM.artImage(a.def.image, a.def.name, 'art-fig--sheet') : ''}<p class="small"><strong>Estágio ${a.stage.name}</strong> (a partir do nível ${a.stage.level}): ${a.stage.text}${a.next ? html` <span class="muted">Próximo estágio: ${a.next.name}, no nível ${a.next.level}.</span>` : ''}</p>
       <p class="small">Energia <strong>${left}/${res ? res.max : 0}</strong> · CD ${artDc(d, a)}${a.blindsight ? ' · Visão às Cegas ' + a.blindsight + ' m' : ''}${a.bonus ? ' · Arma +' + a.bonus : ''}</p>
+      ${a.climax ? html`<p class="small ok">Despertar Momentâneo: vale só neste turno. <button class="btn btn--sm btn--ghost no-print" type="button" data-act="awake-end">Encerrar</button></p>`
+        : c.level < 5 && a.def.powers.some((p) => p.awaken) ? html`<p class="no-print"><button class="btn btn--sm" type="button" data-act="climax" data-id="${a.def.id}">Despertar do clímax</button> <span class="small muted">Só no clímax da aventura: um turno, sem gastar Energia.</span></p>` : ''}
       ${a.stances.length ? html`<div class="gd-row no-print"><span class="small muted">${a.def.stanceLabel || 'Postura'} (Ação Bônus):</span>
         <div class="seg" role="group" aria-label="${(a.def.stanceLabel || 'Postura') + ' ' + (a.def.energy.label || '').replace(/^Energia /, '')}">${[{ id: '', name: 'Nenhuma' }, ...a.stances].map((x) => html`<button type="button" class="seg__btn ${(st.stance || '') === x.id ? 'is-on' : ''}" aria-pressed="${(st.stance || '') === x.id}" data-gd-stance="${x.id}" title="${x.text || 'Sem postura'}">${x.name.replace(/^(Postura|Fase) (d[ao] )?/, '')}</button>`)}</div></div>` : ''}
       ${stance ? html`<p class="small ok">${stance.name}: ${stance.text}</p>` : ''}
@@ -1294,6 +1299,7 @@
   }
 
   function gdBlock(d, a, p) {
+    if (freeClimax(a, p)) return c.state.climax.used[p.id] ? 'Já usado neste turno.' : '';
     const used = (id) => (d.resources.find((r) => r.id === id) || { used: 0 }).used;
     if (p.once) {
       if (used(p.once)) return 'Já usado; volta no Descanso Longo.';
@@ -1311,23 +1317,27 @@
     const p = a && a.powers.find((x) => x.id === id);
     if (!p) return;
     const res = d.resources.find((r) => r.id === a.def.energy.id);
-    if (p.cost) {
+    const free = freeClimax(a, p);
+    if (p.cost && !free) {
       const left = res ? res.max - res.used : 0;
       if (left < p.cost) return toast('Energia insuficiente: ' + p.title + ' custa ' + p.cost + '.', 'err');
       c.state.resources[res.id] = (Number(c.state.resources[res.id]) || 0) + p.cost;
     }
     const blocked = gdBlock(d, a, p);
     if (blocked) return toast(p.title + ': ' + blocked, 'err');
-    if (p.once) c.state.resources[p.once] = 1;
+    if (free) c.state.climax.used[p.id] = true;
+    else if (p.once) c.state.resources[p.once] = 1;
     if (p.awaken) c.state.awake = a.def.id;
     if (p.blades) c.state.blades = { turns: 0, held: 0, total: 0, hit: false };
     if (p.armor) gdState().armor = true;
     persist();
     render();
+    // cena e fala do Despertar e dos golpes que têm cena própria
+    if ((p.awaken || p.awake) && W.DND_DESPERTAR) W.DND_DESPERTAR.cena(a.def.id, { nome: c.name, titulo: p.title, imagem: c.portrait || a.def.image, golpe: p.awaken ? '' : p.id });
     if (!p.roll) return R.info(p.title, html`<p>${p.text}</p>`);
     const r = p.roll(c.level, d.pb, d);
     const notes = [];
-    if (p.cost) notes.push('Gastou ' + p.cost + ' ' + a.def.energy.label);
+    if (p.cost && !free) notes.push('Gastou ' + p.cost + ' ' + a.def.energy.label);
     if (r.save) notes.push('Salvaguarda de ' + r.save + ' CD ' + artDc(d, a) + (r.half ? ' · metade do dano no sucesso' : ''));
     if (p.armor) {
       notes.unshift('Armadura ativa por 1 minuto: CA +2');
@@ -2575,7 +2585,16 @@
         return addBlades(1);
       case 'blade-crit':
         return addBlades(2);
+      case 'climax': {
+        // recupera toda a Energia, abre os poderes de nível 5 e já usa o Despertar
+        const art = (d.artifacts || []).find((x) => x.def.id === ds.id);
+        if (!art) return;
+        st.climax = { id: art.def.id, used: {} };
+        st.resources[art.def.energy.id] = 0;
+        return gdUse(CH.derive(c), art.def.id + ':despertar');
+      }
       case 'awake-end':
+        st.climax = null;
         st.awake = null;
         st.blades = null;
         break;
@@ -2647,6 +2666,7 @@
         for (const x of d.classSpells || []) if (x.free === 'curto' && st.classFree) delete st.classFree[x.key];
         st.awake = null;
         st.blades = null;
+        st.climax = null;
         st.raging = false;
         toast('Descanso Curto: Magia de Pacto e recursos de Descanso Curto restaurados. Use "Gastar e curar" nos Dados de Vida.', 'ok');
         break;
@@ -2668,6 +2688,7 @@
         st.parry = false;
         st.awake = null;
         st.blades = null;
+        st.climax = null;
         if (st.grandark) st.grandark = { stance: '', armor: false };
         for (const f of c.customFeatures) if (f.recharge) f.used = 0;
         for (const x of c.extraSpells) x.used = 0;
