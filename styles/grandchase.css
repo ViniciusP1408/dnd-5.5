@@ -1,0 +1,133 @@
+/* ===== Grand Chase (27/12): peças comuns à seção e à ficha ===== */
+:root { --gc-cor: #a04bff; --gc-cor2: #ffd257; --gc-luz: #e4c8ff; --gc-noite: #0b0d17; }
+
+/* medalha: um pedaço da folha de selos */
+.gc-medalha { display: inline-block; flex: none; width: 2.6rem; aspect-ratio: 1; background-repeat: no-repeat; border-radius: 50%; filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.55)); }
+
+/* efeitos por cima da página: abaixo do cartão de rolagem (61) para nunca cobrir o resultado */
+.gc-fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 59; pointer-events: none; }
+.gc-fundo { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+
+/* evolução de classe pelas armas */
+.gc-trilha { --n: 4; list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); }
+.gc-trilha li { position: relative; display: grid; justify-items: start; gap: 0.35rem; padding-right: 0.5rem; color: #a9afc4; font-size: 0.86rem; line-height: 1.2; }
+.gc-trilha li::before { content: ''; position: absolute; left: 0; right: 0; top: 0.72rem; height: 2px; background: rgba(255, 255, 255, 0.18); }
+.gc-trilha li.is-on::before { background: linear-gradient(90deg, var(--gc-cor), var(--gc-luz)); }
+.gc-trilha li.is-atual::before { background: linear-gradient(90deg, var(--gc-luz), rgba(255, 255, 255, 0.18) 70%); }
+.gc-trilha i { position: relative; isolation: isolate; display: grid; place-items: center; width: 1.6rem; height: 1.6rem; font-style: normal; font-size: 0.8rem; font-weight: 800; color: #c9cde0; }
+.gc-trilha i::before { content: ''; position: absolute; z-index: -1; inset: 0.12rem; rotate: 45deg; border-radius: 4px; background: #1b1e2f; border: 2px solid #4a4f6b; }
+.gc-trilha .is-on i { color: #0a0b12; }
+.gc-trilha .is-on i::before { background: color-mix(in srgb, var(--gc-cor) 60%, var(--gc-luz)); border-color: var(--gc-luz); }
+.gc-trilha .is-atual i::before { box-shadow: 0 0 0 4px color-mix(in srgb, var(--gc-cor) 35%, transparent), 0 0 18px var(--gc-cor); }
+.gc-trilha .is-on span { color: #e9ebf6; }
+.gc-trilha .is-atual span { color: #fff; font-weight: 700; }
+.gc-trilha span { display: grid; padding-top: 0.15rem; }
+.gc-trilha small { font-size: 0.75rem; font-weight: 400; color: #a9afc4; }
+
+.gc-selos { display: flex; flex-wrap: wrap; gap: 0.5rem 0.9rem; }
+.gc-selo { display: inline-flex; align-items: center; gap: 0.55rem; padding: 0.15rem 0.6rem 0.15rem 0.15rem; min-height: 44px; border: 0; border-radius: 999px; background: transparent; color: #f2f3fa; font: inherit; font-size: 0.92rem; font-weight: 650; line-height: 1.15; text-align: left; text-decoration: none; cursor: pointer; }
+.gc-selo small { display: block; font-size: 0.75rem; font-weight: 500; color: #b9bed3; }
+.gc-selo:hover { background: rgba(255, 255, 255, 0.09); color: #fff; }
+.gc-selo:hover .gc-medalha { scale: 1.1; }
+.gc-selo:active .gc-medalha { scale: 0.96; }
+.gc-selo .gc-medalha { transition: scale 0.18s ease-out; }
+
+/* ===== Ficha: faixa do topo ===== */
+.gc-topo { position: relative; isolation: isolate; overflow: hidden; background: var(--gc-noite); color: #f2f3fa; border-bottom: 2px solid var(--gc-cor); }
+.gc-topo__fundo { position: absolute; inset: 0; z-index: -2; background: linear-gradient(90deg, rgba(11, 13, 23, 0.94) 22%, rgba(11, 13, 23, 0.4) 70%, rgba(11, 13, 23, 0.55)), url('../images/grandchase/fundo.webp') 60% 30% / cover; }
+.gc-topo__tela { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; }
+.gc-topo__miolo { position: relative; max-width: var(--maxw); min-height: 330px; margin: 0 auto; padding: 1.3rem clamp(1rem, 3vw, 2rem); display: grid; align-items: center; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
+.gc-topo__info { display: grid; gap: 0.7rem; grid-column: 1; grid-row: 1; }
+.gc-topo__arte { position: absolute; right: clamp(0rem, 3vw, 3rem); bottom: -4%; height: 112%; max-width: 48%; object-fit: contain; object-position: bottom; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--gc-cor) 70%, transparent)) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.55)); transition: filter 0.4s; }
+.gc-topo.is-desperto .gc-topo__arte { filter: drop-shadow(0 0 10px var(--gc-luz)) drop-shadow(0 0 34px var(--gc-cor)); }
+.gc-topo__povo { margin: 0; font-size: 0.92rem; color: var(--gc-luz); }
+.gc-topo__nome { margin: 0; font-family: var(--font-title); font-size: clamp(2.1rem, 4.6vw, 3.5rem); font-weight: 700; line-height: 0.98; color: #fff; text-shadow: 0 0 28px var(--gc-cor), 0 2px 10px rgba(0, 0, 0, 0.6); }
+.gc-topo__nome small { display: block; font-family: var(--font-body); font-size: 1.05rem; font-weight: 650; line-height: 1.4; color: #dfe2ef; text-shadow: none; }
+.gc-topo__lema { margin: -0.35rem 0 0; font-style: italic; color: #d5d9ea; }
+.gc-topo .gc-trilha { max-width: 34rem; }
+
+/* barras inclinadas, como no placar do jogo */
+.gc-barras { display: grid; gap: 0.4rem; max-width: 30rem; }
+.gc-barra { position: relative; height: 1.55rem; transform: skewX(-18deg); overflow: hidden; border-radius: 3px; background: rgba(4, 5, 11, 0.72); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24); }
+.gc-barra[hidden] { display: none; }
+.gc-barra--sp { height: 1.4rem; width: 86%; }
+.gc-barra b { position: absolute; inset: 2px; transform-origin: left; transform: scaleX(var(--v, 1)); transition: transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1); background: linear-gradient(180deg, #ff9d8a, #e0313f 45%, #a3122a); }
+.gc-barra.is-baixo b { background: linear-gradient(180deg, #ffd08a, #e8742c 45%, #a83c12); }
+.gc-barra span { position: absolute; top: 0; bottom: 0; display: grid; align-items: center; transform: skewX(18deg); font-size: 0.86rem; font-weight: 750; color: #fff; text-shadow: 0 1px 3px #000, 0 0 6px rgba(0, 0, 0, 0.8); font-variant-numeric: tabular-nums; white-space: pre; }
+.gc-barra__rotulo { left: 0.8rem; }
+.gc-barra__num { right: 0.8rem; }
+.gc-barra__gomos { position: absolute; inset: 2px; display: flex; gap: 3px; }
+.gc-barra__gomos i { flex: 1; background: rgba(255, 255, 255, 0.09); transition: background-color 0.3s, box-shadow 0.3s; }
+.gc-barra__gomos i.is-on { background-color: var(--gc-cor); background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.45), transparent 50%, rgba(0, 0, 0, 0.25)); }
+.gc-barra.is-golpe { animation: gc-golpe 0.4s ease-out; }
+@keyframes gc-golpe { 0% { translate: 0; filter: brightness(2.2); } 25% { translate: -7px; } 50% { translate: 6px; } 75% { translate: -3px; } 100% { translate: 0; filter: none; } }
+
+/* ===== Ficha: papel escuro com a cor do herói (só na tela; a impressão continua no papel claro) ===== */
+@media screen {
+  :root[data-gc] body { background: #0b0d17; }
+  :root[data-gc][data-theme] {
+    --bg: #0b0d17; --panel: #171a29; --panel-2: #20243a; --ink: #eceef7; --ink-soft: #ced2e3; --muted: #a9afc4; --line: #30354e; --line-strong: #4b5273; --heading: #ffffff;
+    --accent: color-mix(in srgb, var(--gc-cor) 45%, var(--gc-luz)); --accent-ink: #0d0f18; --accent-soft: color-mix(in srgb, var(--gc-cor) 26%, #171a29); --gold: var(--gc-luz); --gold-soft: #20243a;
+    --ok: #86d796; --warn: #ffc864; --danger: #ff8582; --focus: 0 0 0 3px color-mix(in srgb, var(--gc-luz) 65%, transparent);
+    color-scheme: dark;
+  }
+  :root[data-gc] .paper {
+    --bg: #0f1220; --panel: #171a29; --panel-2: #20243a; --ink: #eceef7; --ink-soft: #ced2e3; --muted: #a9afc4; --line: #30354e; --line-strong: #4b5273; --heading: #ffffff;
+    --accent: color-mix(in srgb, var(--gc-cor) 45%, var(--gc-luz)); --accent-ink: #0d0f18; --accent-soft: color-mix(in srgb, var(--gc-cor) 26%, #171a29); --gold: var(--gc-luz); --gold-soft: #20243a;
+    --ok: #86d796; --warn: #ffc864; --danger: #ff8582; --focus: 0 0 0 3px color-mix(in srgb, var(--gc-luz) 65%, transparent);
+    --side-bg: #1c2136; --side-line: #4b5273; --side-ink: #ced2e3; --side-title: #fff; --book-red: var(--gc-luz);
+    color-scheme: dark;
+    position: relative;
+    background: linear-gradient(180deg, color-mix(in srgb, var(--gc-cor) 16%, rgba(14, 16, 28, 0.86)), rgba(12, 14, 25, 0.84) 26rem);
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--gc-cor) 55%, #2a2f47), 0 18px 50px rgba(0, 0, 0, 0.5);
+  }
+  :root[data-gc] .paper .bx { background: rgba(23, 26, 41, 0.92); border: 1px solid color-mix(in srgb, var(--gc-cor) 32%, #363c58); border-radius: 4px 16px 4px 16px; }
+  :root[data-gc] .paper .bx h2, :root[data-gc] .paper .vit h2 { color: var(--gc-luz); }
+  :root[data-gc] .paper .bx h3 { color: color-mix(in srgb, var(--gc-luz) 80%, #fff); }
+  :root[data-gc] .paper .lvl { border-color: var(--gc-cor2); }
+  :root[data-gc] .paper :is(input:not([type='checkbox']):not([type='radio']), select, textarea) { background: #0f1220; color: var(--ink); border-color: var(--line-strong); }
+  :root[data-gc] .paper input:is([type='checkbox'], [type='radio']) { accent-color: var(--gc-cor); }
+  :root[data-gc] .paper .cond-chip:not(.is-on) { background: #20243a; color: var(--ink); }
+  :root[data-gc] .paper :is(.ab-mod, .ab-val, .slot-cell) { background: #0f1220; border-color: color-mix(in srgb, var(--gc-cor) 45%, #4b5273); }
+  :root[data-gc] .paper .btn { background: #20243a; }
+  :root[data-gc] .paper .btn--primary { background: var(--accent); }
+  :root[data-gc] .paper details.acc[open] { border-color: color-mix(in srgb, var(--gc-cor) 60%, #363c58); }
+
+  /* classe, subclasse e espécie: a medalha no título e a marca-d'água no fundo do quadro */
+  :root[data-gc] .paper :is(.bx--class, .bx--traits) { position: relative; isolation: isolate; overflow: hidden; }
+  :root[data-gc] .paper :is(.bx--class, .bx--traits)::after { content: ''; position: absolute; z-index: -1; right: -3rem; top: -3rem; width: 15rem; aspect-ratio: 1; border-radius: 50%; opacity: 0.13; background-size: 400% 300%; background-repeat: no-repeat; pointer-events: none; }
+  :root[data-gc] .paper .bx--class::after { background-image: var(--gc-selo-classe); background-position: var(--gc-selo-classe-pos); }
+  :root[data-gc] .paper .bx--traits::after { background-image: var(--gc-selo-especie); background-position: var(--gc-selo-especie-pos); }
+  :root[data-gc] .paper :is(.bx--class, .bx--traits) > .bx__head { justify-content: flex-start; }
+  :root[data-gc] .paper :is(.bx--class, .bx--traits) > .bx__head::before { content: ''; flex: none; width: 2.1rem; aspect-ratio: 1; border-radius: 50%; background-size: 400% 300%; background-repeat: no-repeat; }
+  :root[data-gc] .paper .bx--class > .bx__head::before { background-image: var(--gc-selo-classe); background-position: var(--gc-selo-classe-pos); }
+  :root[data-gc] .paper .bx--traits > .bx__head::before { background-image: var(--gc-selo-especie); background-position: var(--gc-selo-especie-pos); }
+  :root[data-gc] .paper .acc--sub { border-color: color-mix(in srgb, var(--gc-cor2) 45%, #363c58); }
+  :root[data-gc] .paper .acc--sub > summary::after { content: ''; flex: none; width: 1.7rem; aspect-ratio: 1; margin: -0.2rem 0 -0.2rem 0.5rem; border-radius: 50%; background: var(--gc-selo-subclasse) var(--gc-selo-subclasse-pos) / 400% 300% no-repeat; }
+  /* arma que desperta: o círculo do herói atrás do quadro */
+  :root[data-gc] .paper .bx--artifact { position: relative; isolation: isolate; overflow: hidden; border-color: var(--gc-cor); }
+  :root[data-gc] .paper .bx--artifact::after { content: ''; position: absolute; z-index: -1; right: -7rem; top: 50%; width: 24rem; aspect-ratio: 1; margin-top: -12rem; background: var(--gc-circulo) center / contain no-repeat; opacity: 0.16; pointer-events: none; animation: gc-gira 90s linear infinite; }
+  :root[data-gc]:is([data-vfx='reduzido'], [data-vfx='desligado']) .paper .bx--artifact::after { animation: none; }
+  :root[data-gc] .paper .portrait img { box-shadow: 0 0 0 2px var(--gc-cor); }
+  :root[data-gc] .roll-card { border-color: var(--gc-cor); }
+}
+@keyframes gc-gira { to { rotate: 360deg; } }
+
+/* nova classe */
+.gc-evolui { position: fixed; inset: 0; z-index: 70; display: grid; align-content: center; justify-items: center; text-align: center; pointer-events: none; color: #fff; background: radial-gradient(ellipse at center, rgba(8, 9, 18, 0.8), rgba(8, 9, 18, 0.35) 60%, transparent); animation: gc-surge 0.25s ease-out; transition: opacity 0.4s; }
+.gc-evolui.is-fim { opacity: 0; }
+.gc-evolui p { margin: 0; font-size: 1.2rem; font-weight: 650; color: var(--gc-luz); }
+.gc-evolui strong { font-family: var(--font-title); font-size: clamp(2.6rem, 9vw, 6rem); line-height: 1; text-shadow: 0 0 40px var(--gc-cor), 0 4px 18px #000; animation: gc-titulo 0.55s 0.12s cubic-bezier(0.15, 1.4, 0.4, 1) both; }
+.gc-evolui span { margin-top: 0.6rem; font-size: 1.05rem; text-shadow: 0 1px 6px #000; }
+@keyframes gc-surge { from { opacity: 0; } }
+@keyframes gc-titulo { from { transform: scale(2.1); opacity: 0; } }
+:root[data-vfx='reduzido'] .gc-evolui, :root[data-vfx='reduzido'] .gc-evolui strong, :root:not([data-vfx='completo']) .gc-barra { animation: none; }
+
+@media (max-width: 760px) {
+  .gc-topo__miolo { min-height: 0; grid-template-columns: 1fr; padding-top: 1rem; }
+  .gc-topo__arte { opacity: 0.42; right: -14%; max-width: 88%; height: 82%; bottom: auto; top: 0; }
+  .gc-topo__tela { opacity: 0.45; }
+  .gc-topo__arte { opacity: 0.34; }
+  .gc-trilha li { font-size: 0.8rem; }
+  .gc-selos { gap: 0.3rem 0.5rem; }
+}

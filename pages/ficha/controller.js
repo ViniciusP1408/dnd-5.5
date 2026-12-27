@@ -888,6 +888,7 @@
             <button class="btn btn--ghost" type="button" data-act="bx-collapse-all">Recolher todos os quadros</button>
             <button class="btn btn--ghost" type="button" data-act="bx-expand-all">Expandir todos os quadros</button>
             ${W.DND_VFX ? html`<div class="menu__group" role="group" aria-label="Efeitos visuais"><small>Efeitos visuais</small><div class="seg">${W.DND_VFX.LEVELS.slice().reverse().map((m) => html`<button type="button" class="seg__btn ${W.DND_VFX.mode() === m ? 'is-on' : ''}" data-act="vfx" data-level="${m}" aria-pressed="${W.DND_VFX.mode() === m}">${W.DND_VFX.LABEL[m]}</button>`)}</div></div>` : ''}
+            ${W.DND_GC_FICHA ? W.DND_GC_FICHA.menu(c) : ''}
           </div></details>
         </div>
       </header>
@@ -916,6 +917,7 @@
     }
     applyInvFilter();
     if (W.DND_DESPERTAR) W.DND_DESPERTAR.aura(c.state.awake);
+    if (W.DND_GC_FICHA) W.DND_GC_FICHA.atualizar(c, d);
     if (W.DND_VFX) {
       const now = W.DND_VFX.sheetSnap(c, d);
       W.DND_VFX.sheetDiff(vfxPrev, now, $('#app'));
@@ -943,6 +945,34 @@
       else localStorage.removeItem(collapseKey());
     } catch (_) {}
   };
+  /**
+   * Redesenha com os quadros abrindo ou recolhendo aos poucos (27/12), no mesmo ritmo das caixas de components.css.
+   * A ficha é refeita no clique; por isso a animação parte da altura que o quadro antigo tinha na tela.
+   */
+  function trocarQuadros(set) {
+    const antes = new Map($$('[data-bx]').map((el) => [el.dataset.bx, { h: el.getBoundingClientRect().height, shut: el.classList.contains('is-collapsed') }]));
+    saveCollapsed(set);
+    render();
+    const modo = W.DND_VFX ? W.DND_VFX.mode() : 'desligado';
+    if (modo === 'desligado') return;
+    const mudou = $$('[data-bx]')
+      .map((el) => ({ el, de: antes.get(el.dataset.bx), shut: el.classList.contains('is-collapsed'), h: el.getBoundingClientRect().height }))
+      .filter((x) => x.de && x.de.shut !== x.shut && x.h);
+    for (const { el, de, shut, h } of mudou) {
+      const tempo = { duration: shut ? 220 : 280, easing: shut ? 'cubic-bezier(0.4, 0, 0.2, 1)' : 'cubic-bezier(0.2, 0.7, 0.2, 1)' };
+      const corpo = [...el.children].filter((x) => !x.classList.contains('bx__head'));
+      if (modo === 'reduzido') {
+        if (!shut) corpo.forEach((x) => x.animate({ opacity: [0, 1] }, 160));
+        continue;
+      }
+      if (shut) el.classList.add('is-fechando');
+      corpo.forEach((x) => x.animate({ opacity: shut ? [1, 0] : [0, 1] }, tempo));
+      const seta = $('.bx__arrow', el);
+      if (seta) seta.animate({ transform: shut ? ['rotate(90deg)', 'rotate(0deg)'] : ['rotate(0deg)', 'rotate(90deg)'] }, tempo);
+      const anim = el.animate({ height: [de.h + 'px', h + 'px'], overflow: ['clip', 'clip'] }, tempo);
+      anim.onfinish = anim.oncancel = () => el.classList.remove('is-fechando');
+    }
+  }
   const box = (title, body, cls, actions, opts) => {
     const o = opts || {};
     const fixed = FIXED_BOXES.includes(title);
@@ -1235,7 +1265,7 @@
         ? html`<div class="row-between"><h3>Opções de Classe</h3><button class="btn btn--sm no-print" type="button" data-act="choices-options">Gerenciar</button></div>
           ${classOpts.map(([title, items]) => html`<h4>${title}</h4><div class="two-col">${items.map((it) => html`<details class="acc" data-key="opt-${it.id}"><summary>${it.name}${it.cost ? html`<span class="acc__level">${it.cost}</span>` : ''}</summary><div class="acc__body prose">${it.prerequisite ? html`<p class="muted">Pré-requisito: ${it.prerequisite}</p>` : ''}${paragraphs(it.text)}</div></details>`)}</div>`)}`
         : ''}
-      <div class="two-col">${d.features.map((f) => html`<details class="acc" data-key="ft-${f.source}-${f.name}"><summary>${f.name}<span class="acc__level">${f.source} · ${f.level}</span></summary><div class="acc__body prose">${featureChoiceNote(f)}${W.DND_DOM.linkCreatures(paragraphs(f.text, f.tables), { base: 'compendio.html', blank: true })}${featureCreatures(f, d, c.level)}</div></details>`)}</div>
+      <div class="two-col">${d.features.map((f) => html`<details class="acc ${d.subclass && f.source === d.subclass.name ? 'acc--sub' : ''}" data-key="ft-${f.source}-${f.name}"><summary>${f.name}<span class="acc__level">${f.source} · ${f.level}</span></summary><div class="acc__body prose">${featureChoiceNote(f)}${W.DND_DOM.linkCreatures(paragraphs(f.text, f.tables), { base: 'compendio.html', blank: true })}${featureCreatures(f, d, c.level)}</div></details>`)}</div>
       <div class="row-between"><h3>Habilidades adicionais</h3><button class="btn btn--sm no-print" type="button" data-act="feature-add" title="Habilidade ganha fora da progressão: bênção, item, treino, algo concedido por um NPC">Adicionar</button></div>
       ${c.customFeatures.length
         ? html`<div class="two-col">${c.customFeatures.map((f) => html`<details class="acc" data-key="cf-${f.uid}"><summary>${f.name}<span class="acc__level">${f.source || 'adicional'}${Number(f.max) > 0 ? ' · ' + (f.max - (f.used || 0)) + '/' + f.max : ''}</span></summary><div class="acc__body prose">${paragraphs(String(f.text || '').split(/\n+/))}${Number(f.max) > 0 ? html`<p class="muted">${f.max} uso(s), recupera em ${RECHARGE[f.recharge || '']}. O contador fica no alto deste quadro.</p>` : ''}<p class="no-print"><button class="btn btn--sm" type="button" data-feature-edit="${f.uid}">Editar</button></p></div></details>`)}</div>`
@@ -1409,7 +1439,7 @@
 
   // ================= página 2 =================
   function pageTwo(d, roll) {
-    const det = (k, l, rows) => html`<label class="field"><span>${l}</span><textarea data-detail="${k}" rows="${rows || 3}">${c.details[k]}</textarea></label>`;
+    const det = (k, l, rows) => html`<label class="field"><span>${l}</span><textarea data-detail="${k}" rows="${rows || 3}">${W.DND_HOMEBREW.esconderNomes(c.details[k])}</textarea></label>`;
     const attuned = Array.isArray(c.attuned) ? c.attuned : [];
     return html`<div class="p2-grid">
       <div class="p2-left">
@@ -2515,8 +2545,7 @@
       const set = collapsedSet();
       if (set.has(ds.bxToggle)) set.delete(ds.bxToggle);
       else set.add(ds.bxToggle);
-      saveCollapsed(set);
-      render();
+      trocarQuadros(set);
       const b = document.querySelector('[data-bx-toggle="' + ds.bxToggle + '"]');
       if (b) b.focus();
       return;
@@ -2527,10 +2556,9 @@
         if (ds.act === 'bx-collapse-all') set.add(el.dataset.bx);
         else set.delete(el.dataset.bx);
       }
-      saveCollapsed(set);
       const menu = t.closest('details');
       if (menu) menu.open = false;
-      return render();
+      return trocarQuadros(set);
     }
     if (ds.gdStance !== undefined) {
       gdState().stance = ds.gdStance;
@@ -2862,7 +2890,7 @@
       if (!Array.isArray(c.attuned)) c.attuned = ['', '', ''];
       c.attuned[Number(t.dataset.attune)] = t.value;
     }
-    else if (t.dataset.detail) c.details[t.dataset.detail] = t.value;
+    else if (t.dataset.detail) c.details[t.dataset.detail] = W.DND_HOMEBREW.devolverNomes(t.value);
     else return;
     persist();
   }

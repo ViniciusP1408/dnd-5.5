@@ -48,10 +48,12 @@
   function createStore(adapter) {
     const CH = () => root.DND_CHARACTER;
     const a = adapter || createLocalAdapter();
+    // personagem indisponível (homebrew.js) fica guardado, mas não aparece nem abre
+    const visivel = (c) => !!c && (!root.DND_HOMEBREW || root.DND_HOMEBREW.disponivel(c.id));
     return {
       adapter: a,
-      list: () => a.list().then((l) => l.map((c) => CH().normalize(c))),
-      get: (id) => a.get(id).then((c) => (c ? CH().normalize(c) : null)),
+      list: () => a.list().then((l) => l.filter(visivel).map((c) => CH().normalize(c))),
+      get: (id) => a.get(id).then((c) => (visivel(c) ? CH().normalize(c) : null)),
       save: (c) => a.save(CH().normalize(c)),
       remove: (id) => a.remove(id),
       /** Exporta um ou vários personagens como texto JSON. */

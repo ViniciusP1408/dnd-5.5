@@ -622,5 +622,22 @@
 
   if (Array.isArray(root.DND_SPECIES) && !root.DND_SPECIES.some((s) => s.id === ASMODIANO.id)) root.DND_SPECIES.push(ASMODIANO);
   if (root.DND_SPECIES_CORE && !root.DND_SPECIES_CORE[ASMODIANO.id]) root.DND_SPECIES_CORE[ASMODIANO.id] = CORE;
-  root.DND_HOMEBREW = { species: [ASMODIANO.id], items: ITEMS, artifact, SOURCE };
+  /*
+   * Personagens que a mesa ainda não encontrou na trama (27/12: "a amy vai ficar indisponível por enquanto").
+   * Some a ficha de exemplo, o herói e a arma; nada é apagado. Para liberar, tirar o id daqui.
+   */
+  const INDISPONIVEIS = ['gc-amy'];
+  const disponivel = (fichaId) => !INDISPONIVEIS.includes(fichaId);
+  /** Itens que podem aparecer em listas e buscas (as regras continuam usando `items`). */
+  const itensVisiveis = () => Object.values(ITEMS).filter((it) => disponivel(it.owner));
+  /*
+   * O nome de quem está indisponível vira ??? nos textos da ficha (história, vínculos...). Só na tela: a marca
+   * invisível (U+2060) em volta do ??? deixa devolver o nome certo quando a pessoa edita o campo.
+   */
+  const NOMES = { 'gc-amy': 'Amy' };
+  const MARCA = '\u2060';
+  const mascaras = () => INDISPONIVEIS.filter((id) => NOMES[id]).map((id) => [NOMES[id], MARCA.repeat(Object.keys(NOMES).indexOf(id) + 1) + '???' + MARCA]);
+  const esconderNomes = (texto) => mascaras().reduce((t, [nome, m]) => t.replace(new RegExp('\\b' + nome + '\\b', 'g'), m), String(texto == null ? '' : texto));
+  const devolverNomes = (texto) => mascaras().reduceRight((t, [nome, m]) => t.split(m).join(nome), String(texto)).split(MARCA).join('');
+  root.DND_HOMEBREW = { species: [ASMODIANO.id], items: ITEMS, artifact, SOURCE, INDISPONIVEIS, disponivel, itensVisiveis, esconderNomes, devolverNomes };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -8,10 +8,14 @@
 (function (root) {
   'use strict';
   const F = 'sounds/falas/';
+  // heróis da seção Grand Chase (27/12): arte recortada do despertar do jogo e cena em gc-vfx.js
+  const HEROIS = (root.DND_GC && root.DND_GC.HEROIS) || [];
+  const arteDe = (id) => (HEROIS.find((h) => h.id === id) || {}).arteSrc;
   // fala = texto da página <Nome>/Falas da wiki para o mesmo arquivo de áudio
   const CENAS = {
     vajra: {
       tema: 'jin',
+      abertura: 1.1, // o círculo se desenha antes do fogo (só no modo Completo)
       arte: 'images/despertar/jin-despertar.png',
       video: 'images/despertar/Jin-Despertar-Video.mp4', // tocado sem som: quem fala é o áudio da fala // arte grande, se o usuário puser; senão, o retrato
       fala: 'O caminho do guerreiro nunca tem fim.',
@@ -20,6 +24,7 @@
     },
     soluna: {
       tema: 'sieg',
+      abertura: 1.5, // segundos a mais no começo: Sol e Lua se unem no eclipse antes de ele aparecer (só no modo Completo)
       fala: 'Mostre-me seu poder, ao combate!',
       audio: F + 'Sieg3_Voice_GameStart1.ogg',
       arte: 'images/despertar/sieghart-despertar.png',
@@ -27,15 +32,35 @@
     },
     ceifadora: {
       tema: 'dio',
+      abertura: 1.1, // segundos a mais no começo: o círculo se desenha e o vidro racha antes de estilhaçar (só no modo Completo)
       fala: 'O selo foi quebrado.',
       audio: F + 'DIO3_Voice_Devil_Start.ogg',
       arte: 'images/despertar/dio-despertar.png',
       video: 'images/despertar/Dio-Despertar-Video.mp4',
     },
-    nodachi: { tema: 'lass', fala: 'Você não pode vencer a escuridão dentro de mim.', audio: F + 'Lass_Você_não_pode_vencer_a_escuridão_dentro_de_mim.ogg' },
-    grandark: { tema: 'zero', fala: 'Meu... nome é... Zero!', audio: F + 'Voice_ZERO2_END.ogg' },
-    tyrfing: { tema: 'ronan', fala: 'Toda a glória para o Reino de Canaban!', audio: F + 'Voice_ronan_game_start_1.ogg' },
+    nodachi: { tema: 'lass', abertura: 1.1, arte: arteDe('lass'), recorte: true, fala: 'Você não pode vencer a escuridão dentro de mim.', audio: F + 'Lass_Você_não_pode_vencer_a_escuridão_dentro_de_mim.ogg' },
+    grandark: { tema: 'zero', abertura: 1.1, arte: arteDe('zero'), recorte: true, fala: 'Meu... nome é... Zero!', audio: F + 'Voice_ZERO2_END.ogg' },
+    tyrfing: { tema: 'ronan', abertura: 1.1, arte: arteDe('ronan'), recorte: true, fala: 'Toda a glória para o Reino de Canaban!', audio: F + 'Voice_ronan_game_start_1.ogg' },
   };
+
+  // os outros dez (27/12, pedido: "vamos colocar as falas dos outros 10 personagens"): [texto, arquivo] de <Nome>/Falas
+  const FALAS = {
+    elesis: ['Você despertou meu espírito de luta!', 'K_start.ogg'],
+    lire: ['Que os Deuses perdoem sua impertinência.', 'Nova_gamestart02.ogg'],
+    arme: ['Uma peninha, mas vou te dar uma surra!', 'A4_start.ogg'],
+    ryan: ['Vou lhe mostrar a força da natureza!', 'R_start2.ogg'],
+    amy: ['Prepare-se para o show!', 'Amy4_Voice_GameStart2.ogg'],
+    mari: ['Análise concluída, será um combate fácil.', 'Voice_Mari2_GameStart_01.ogg'],
+    lin: ['Você não irá se mover diante do meu poder.', 'Rin1_Voice_GameStart.ogg'],
+    azin: ['Agora você entendeu? Tarde demais!', 'Asin2_Voice_GameStart.ogg'],
+    holy: ['Prepare-se, a justiça divina cairá sobre você!', 'Lime2_Voice_GameStart.ogg'],
+    edel: ['Eu estou no comando!', 'Edel1_Voice_GameStart_01.ogg'],
+  };
+  for (const h of HEROIS) {
+    if (CENAS[h.arma]) continue;
+    const [fala, arquivo] = FALAS[h.id] || [];
+    CENAS[h.arma] = { tema: h.id, abertura: 1.1, arte: h.arteSrc, recorte: true, lema: h.lema, fala, audio: arquivo && F + arquivo };
+  }
 
   // desenho de cada personagem, por trás do retrato (SVG fixo, sem dado do usuário)
   const traco = (cls, d) => '<path class="' + cls + '" pathLength="100" d="' + d + '"/>';
@@ -103,7 +128,7 @@
   }
 
   /** A cena da arma (Despertar) ou de um golpe dela que tenha fala própria. */
-  const achar = (id, golpe) => (CENAS[id] && golpe ? (CENAS[id].golpes || {})[golpe] && { tema: CENAS[id].tema, arte: CENAS[id].arte, video: CENAS[id].video, ...CENAS[id].golpes[golpe] } : CENAS[id]);
+  const achar = (id, golpe) => (CENAS[id] && golpe ? (CENAS[id].golpes || {})[golpe] && { tema: CENAS[id].tema, arte: CENAS[id].arte, video: CENAS[id].video, abertura: CENAS[id].abertura, ...CENAS[id].golpes[golpe] } : CENAS[id]);
 
   /** Mostra a cena, se houver. `info`: { nome, titulo, imagem, golpe (id do golpe; sem ele, é o Despertar) }. */
   function cena(id, info) {
@@ -114,6 +139,9 @@
     box.setAttribute('role', 'status');
     const canvas = modo() === 'completo' && (root.DND_DESPERTAR_CANVAS || {})[def.tema];
     if (canvas) box.classList.add('desp--canvas');
+    if (def.recorte) box.classList.add('desp--recorte');
+    const abertura = (canvas && def.abertura) || 0;
+    box.style.setProperty('--abertura', abertura + 's');
     const fogo = el('div', 'desp__fogo');
     fogo.setAttribute('aria-hidden', 'true');
     for (let i = 0; i < (canvas ? 0 : 28); i++) {
@@ -123,7 +151,7 @@
       b.style.animationDuration = (1.2 + (i % 5) * 0.22).toFixed(2) + 's';
       fogo.appendChild(b);
     }
-    if (!canvas) fogo.insertAdjacentHTML('beforeend', ARTE[def.tema]());
+    if (!canvas && ARTE[def.tema]) fogo.insertAdjacentHTML('beforeend', ARTE[def.tema]());
     box.appendChild(fogo);
     const quadro = el('div', 'desp__quadro');
     // vídeo do usuário no lugar da arte parada, só no modo Completo; se falhar, volta para a imagem
@@ -146,7 +174,8 @@
       const v = el('video', 'desp__retrato desp__retrato--arte desp__retrato--video');
       v.muted = true;
       v.playsInline = true;
-      v.autoplay = true;
+      v.autoplay = !abertura;
+      if (abertura) setTimeout(() => v.isConnected && v.play().catch(() => {}), abertura * 1000);
       v.poster = def.arte;
       v.src = def.video;
       v.onerror = () => v.replaceWith(imagem());
@@ -155,31 +184,31 @@
     const txt = el('div', 'desp__texto');
     txt.appendChild(el('small', 'desp__nome', info.nome || ''));
     txt.appendChild(el('strong', 'desp__titulo', info.titulo || 'Despertar'));
-    txt.appendChild(el('q', 'desp__fala', def.fala));
+    txt.appendChild(def.fala ? el('q', 'desp__fala', def.fala) : el('em', 'desp__fala', def.lema));
     quadro.appendChild(txt);
     box.appendChild(quadro);
     document.body.appendChild(box);
 
     const audio = def.audio && root.Audio ? new root.Audio(def.audio) : null;
-    atual = { el: box, audio, tela: canvas ? canvas(box, quadro, { semDragao: comVideo }) : null };
+    atual = { el: box, audio, tela: canvas ? canvas(box, quadro, { semDragao: comVideo, abertura }) : null };
     // fica pelo menos 3,6 s e nunca corta a fala (no máximo 9 s)
     const desde = Date.now();
     const agendar = () => {
       if (!atual || atual.el !== box) return;
       clearTimeout(atual.timer);
-      atual.timer = setTimeout(sair, Math.max(400, (comVideo ? 5200 : canvas ? 4300 : 3600) - (Date.now() - desde)));
+      atual.timer = setTimeout(sair, Math.max(400, (comVideo ? 5200 : canvas ? 4300 : 3600) + abertura * 1000 - (Date.now() - desde)));
     };
     const sair = () => {
       if (!atual || atual.el !== box) return;
       box.classList.add('desp--fim');
       atual.timer = setTimeout(parar, 350);
     };
-    atual.limite = setTimeout(sair, 9000);
+    atual.limite = setTimeout(sair, 9000 + abertura * 1000);
     if (audio) {
       audio.addEventListener('ended', agendar);
       audio.addEventListener('error', agendar);
       const falar = () => atual && atual.el === box && audio.play().catch(agendar); // sem o arquivo ou sem permissão de som, segue muda
-      if (comVideo) setTimeout(falar, 600); // a fala entra junto com o golpe
+      if (comVideo || abertura) setTimeout(falar, 600 + abertura * 1000); // a fala entra junto com o golpe
       else falar();
     } else agendar();
     // o clique que ativou o Despertar já passou; os próximos encerram a cena

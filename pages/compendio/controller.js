@@ -75,7 +75,7 @@
     E.tools.forEach((t) => add(t.name, 'Ferramenta', 'equipamento', 'ferramentas', t.id));
     E.gear.forEach((g) => add(g.name, 'Equipamento de Aventura', 'equipamento', 'aventura', g.id));
     E.masteries.forEach((m) => add(m.name, 'Propriedade de Maestria', 'equipamento', 'propriedades', m.id));
-    Object.values((W.DND_HOMEBREW && W.DND_HOMEBREW.items) || {}).forEach((it) => add(it.name, 'Item homebrew', 'equipamento', 'homebrew', it.id));
+    (W.DND_HOMEBREW ? W.DND_HOMEBREW.itensVisiveis() : []).forEach((it) => add(it.name, 'Item homebrew', 'equipamento', 'homebrew', it.id));
     E.properties.forEach((m) => add(m.name, 'Propriedade de Arma', 'equipamento', 'propriedades', m.id));
     W.DND_RULES.glossary.forEach((g) => add(g.term, g.tag ? 'Glossário · ' + g.tag : 'Glossário', g.tag === 'Condição' ? 'condicoes' : 'regras', g.tag === 'Condição' ? g.id : 'glossario', g.tag === 'Condição' ? '' : g.id));
     W.DND_RULES.chapters.forEach((c) => c.sections.forEach((s) => s.title && add(s.title, 'Regra · ' + c.title + (s.context ? ' · em ' + s.context : ''), 'regras', c.id, s.id)));
@@ -422,8 +422,8 @@
       { id: 'ferramentas', label: 'Ferramentas' },
       { id: 'aventura', label: 'Equipamento de Aventura' },
     ];
-    const HB = (W.DND_HOMEBREW && W.DND_HOMEBREW.items) || {};
-    if (Object.keys(HB).length) groups.push({ id: 'homebrew', label: 'Itens Homebrew' });
+    const HB = W.DND_HOMEBREW ? W.DND_HOMEBREW.itensVisiveis() : [];
+    if (HB.length) groups.push({ id: 'homebrew', label: 'Itens Homebrew' });
     const g = groups.find((x) => x.id === item) || groups[0];
     const tabs = html`<div class="subtabs">${groups.map((x) => html`<a href="#equipamento/${x.id}" class="${x.id === g.id ? 'is-active' : ''}">${x.label}</a>`)}</div>`;
     let body;
@@ -447,7 +447,7 @@
         <dl class="stat-block">${Object.entries(t.fields).map(([k, v]) => html`<dt>${k}:</dt> <dd>${v}</dd>`)}</dl>${paragraphs(t.text)}</div>`)}</div>`;
     } else if (g.id === 'homebrew') {
       // itens da casa que despertam com o nível (scripts/content/homebrew.js)
-      body = html`${Object.values(HB).map((it) => html`<article class="hb-item" id="${it.id}">
+      body = html`${HB.map((it) => html`<article class="hb-item" id="${it.id}">
         ${it.image ? W.DND_DOM.artImage(it.image, it.name, 'art-fig--item') : ''}
         <h3>${it.name}</h3>
         <p class="chips"><span class="chip chip--accent">Homebrew</span><span class="chip">${it.source}</span></p>

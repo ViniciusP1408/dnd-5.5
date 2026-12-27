@@ -925,3 +925,29 @@ input:disabled, select:disabled, textarea:disabled { opacity: 0.6; cursor: not-a
 .hb-item, .bx--artifact { display: flow-root; }
 /* as linhas de poderes encolhem ao lado da imagem em vez de passar por baixo dela */
 .art-fig--sheet.is-loaded ~ .acc { display: flow-root; }
+
+/*
+ * Caixas que abrem e fecham (details): altura e opacidade suaves, como no Ordem. Só anima com .is-suave, que entra
+ * no clique (scripts/core/dom.js); redesenhar a ficha, imprimir ou ir direto a um item abre na hora.
+ * Navegador sem ::details-content abre como antes.
+ */
+@supports selector(details::details-content) {
+  details:not(.menu) {
+    interpolate-size: allow-keywords;
+  }
+  details:not(.menu):not([open])::details-content {
+    block-size: 0;
+    opacity: 0;
+  }
+  details.is-suave:not(.menu)::details-content {
+    overflow: clip;
+    transition: block-size 0.22s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.16s ease, content-visibility 0.22s allow-discrete;
+  }
+  details.is-suave[open]:not(.menu)::details-content {
+    transition: block-size 0.28s cubic-bezier(0.2, 0.7, 0.2, 1), opacity 0.28s ease, content-visibility 0.28s allow-discrete;
+  }
+  /* Reduzido: sem movimento, só o conteúdo clareando */
+  [data-vfx='reduzido'] details.is-suave:not(.menu)::details-content {
+    transition: opacity 0.16s ease;
+  }
+}

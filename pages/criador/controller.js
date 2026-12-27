@@ -295,7 +295,7 @@
       <div class="panel">
         <h2>Aparência e Personalidade</h2>
         <div class="grid grid--cards">${[['age', 'Idade'], ['height', 'Altura'], ['weight', 'Peso'], ['eyes', 'Olhos'], ['hair', 'Cabelo'], ['skin', 'Pele']].map(([k2, l]) => html`<label class="field"><span>${l}</span><input type="text" data-detail="${k2}" value="${t[k2]}" maxlength="40" /></label>`)}</div>
-        ${[['appearance', 'Aparência'], ['personality', 'Traços de personalidade'], ['ideals', 'Ideais'], ['bonds', 'Vínculos'], ['flaws', 'Defeitos'], ['backstory', 'História']].map(([k2, l]) => html`<label class="field"><span>${l}</span><textarea data-detail="${k2}" rows="3">${t[k2]}</textarea></label>`)}
+        ${[['appearance', 'Aparência'], ['personality', 'Traços de personalidade'], ['ideals', 'Ideais'], ['bonds', 'Vínculos'], ['flaws', 'Defeitos'], ['backstory', 'História']].map(([k2, l]) => html`<label class="field"><span>${l}</span><textarea data-detail="${k2}" rows="3">${W.DND_HOMEBREW.esconderNomes(t[k2])}</textarea></label>`)}
       </div>`;
   }
 
@@ -416,7 +416,7 @@
       return saveDraft();
     }
     if (ds.detail) {
-      c.details[ds.detail] = t.value;
+      c.details[ds.detail] = W.DND_HOMEBREW.devolverNomes(t.value);
       return saveDraft();
     }
     if (ds.speciesChoice) {
@@ -488,7 +488,7 @@
       if (sub && t.dataset.bind === 'name') sub.textContent = (c.name || 'Novo aventureiro') + ' · nível ' + c.level;
     }
     if (t.dataset.detail) {
-      c.details[t.dataset.detail] = t.value;
+      c.details[t.dataset.detail] = W.DND_HOMEBREW.devolverNomes(t.value);
       saveDraft();
     }
   }
@@ -515,6 +515,7 @@
     const saved = await W.dndStore.save(c);
     if (!editing) localStorage.removeItem(DRAFT_KEY);
     toast('Personagem salvo!', 'ok');
+    W.DND_NAV.concluir(); // o Voltar da ficha não cai no criador de algo já salvo
     location.href = 'ficha.html?id=' + encodeURIComponent(saved.id);
   }
 

@@ -4,7 +4,7 @@
   const { html, $, mountHeader, download, pickFile, toast, slug } = window.DND_DOM;
   const store = window.dndStore;
   const CH = window.DND_CHARACTER;
-  const EXAMPLES = Array.isArray(window.DND_EXAMPLES) ? window.DND_EXAMPLES : [];
+  const EXAMPLES = (window.DND_EXAMPLES || []).filter((e) => window.DND_HOMEBREW.disponivel(e.id));
   const isExample = (c) => window.DND_STORE.isExample(c);
 
   async function render() {

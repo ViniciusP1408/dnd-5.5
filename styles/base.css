@@ -375,3 +375,51 @@ h2,
     min-height: 44px;
   }
 }
+
+/* Botão Voltar do cabeçalho (scripts/core/nav.js) */
+.nav-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 40px;
+  min-width: 40px;
+  justify-content: center;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  background: var(--panel-2);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+}
+.nav-back[hidden] {
+  display: none;
+}
+.nav-back:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+@media (max-width: 1180px) {
+  .nav-back {
+    padding: 0.35rem 0.6rem;
+  }
+  .nav-back span {
+    display: none;
+  }
+}
+@media (max-width: 760px) {
+  .nav-back {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+/* A Grandark tem mais detalhe que os outros ícones do menu */
+.site-nav a[href='grandchase.html'] .ico {
+  width: 22px;
+  height: 22px;
+  opacity: 1;
+  margin: -2px; /* ocupa os mesmos 18px dos outros */
+}

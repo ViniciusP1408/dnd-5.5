@@ -50,17 +50,18 @@ test('fichas de exemplo entram uma vez; excluída não volta; restaurar devolve'
   const mem = G.DND_STORE.memoryStorage();
   const s = G.DND_STORE.createStore(G.DND_STORE.createLocalAdapter(mem));
   const ex = G.DND_EXAMPLES;
+  const some = G.DND_HOMEBREW.INDISPONIVEIS.length; // guardadas, mas fora da lista
   assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem }), 16);
-  assert.equal((await s.list()).length, 16);
+  assert.equal((await s.list()).length, 16 - some);
   const first = await s.get(ex[0].id);
   first.state.hp = 1;
   await s.save(first);
   await s.remove(ex[1].id);
   assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem }), 0);
-  assert.equal((await s.list()).length, 15);
+  assert.equal((await s.list()).length, 15 - some);
   assert.equal((await s.get(ex[0].id)).state.hp, 1);
   assert.equal(G.DND_STORE.seedExamples(ex, { storage: mem, restore: true }), 16);
-  assert.equal((await s.list()).length, 16);
+  assert.equal((await s.list()).length, 16 - some);
   assert.equal((await s.get(ex[0].id)).state.hp, null);
 });
 
@@ -103,4 +104,42 @@ test('ficha de exemplo com revisão nova se atualiza sozinha (sem Restaurar); a 
   await s.remove(ex.id);
   G.DND_STORE.seedExamples([{ ...ex, exampleRev: 'outra' }], { storage: mem });
   assert.equal(await s.get(ex.id), null);
+});
+
+test('personagem indisponível some das listas sem ser apagado e volta quando liberado', async () => {
+  const mem = G.DND_STORE.memoryStorage();
+  const s = G.DND_STORE.createStore(G.DND_STORE.createLocalAdapter(mem));
+  const lista = G.DND_HOMEBREW.INDISPONIVEIS;
+  const antes = [...lista];
+  try {
+    lista.splice(0, lista.length, 'gc-amy');
+    G.DND_STORE.seedExamples(G.DND_EXAMPLES, { storage: mem });
+    assert.equal(await s.get('gc-amy'), null);
+    assert.ok(!(await s.list()).some((c) => c.id === 'gc-amy'));
+    assert.ok(!G.DND_HOMEBREW.itensVisiveis().some((i) => i.id === 'chakrani'));
+    await s.save(await s.get('gc-jin')); // salvar outra ficha não pode levar a escondida embora
+    lista.length = 0;
+    assert.equal((await s.get('gc-amy')).name, 'Amy Plie');
+    assert.equal(G.DND_HOMEBREW.itensVisiveis().length, 16);
+  } finally {
+    lista.splice(0, lista.length, ...antes);
+  }
+});
+
+test('nome de personagem indisponível vira ??? na tela e volta inteiro ao gravar', () => {
+  const { INDISPONIVEIS: lista, esconderNomes, devolverNomes } = G.DND_HOMEBREW;
+  const antes = [...lista];
+  try {
+    lista.splice(0, lista.length, 'gc-amy');
+    const original = 'Por quê??? Amy, por quem tem uma paixão. Amya não é ela.';
+    const tela = esconderNomes(original);
+    assert.ok(!/\bAmy\b/.test(tela));
+    assert.equal(tela.replace(/\u2060/g, ''), 'Por quê??? ???, por quem tem uma paixão. Amya não é ela.');
+    assert.equal(devolverNomes(tela), original);
+    assert.equal(devolverNomes(tela + ' E mais.'), original + ' E mais.');
+    lista.length = 0;
+    assert.equal(esconderNomes(original), original);
+  } finally {
+    lista.splice(0, lista.length, ...antes);
+  }
 });

@@ -7,7 +7,7 @@
 (function (root) {
   'use strict';
   const TAU = Math.PI * 2;
-  const IMPACTO = 0.6; // segundos de carga antes da explosão
+  const CARGA = 0.6; // segundos de carga antes da explosão
   const rnd = (a, b) => a + Math.random() * (b - a);
   const lim = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -32,7 +32,69 @@
     dio: { branco: '246,230,255', claro: '190,110,255', fogo: '139,43,226', escuro: '70,8,130', risco: '#e2b6ff', linha: '#b06bff', onda1: '#f0dcff', onda2: '#8b2be2', clarao: '#eeddff' },
   };
 
+  // folhas de quadros desenhados (geradas no Codex): cols x quadros, cada um de w x h, com a base do fogo embaixo
+  const FOLHAS = {
+    explosao: { src: 'images/despertar/fogo-explosao.webp', cols: 4, n: 16, w: 313, h: 280 },
+    // três labaredas, cada uma do nascimento ao fim: alta, tufo de línguas e estalo
+    alta: { src: 'images/despertar/fogo-labareda-1.webp', cols: 4, n: 16, w: 313, h: 266 },
+    tufo: { src: 'images/despertar/fogo-labareda-2.webp', cols: 4, n: 16, w: 313, h: 266 },
+    estalo: { src: 'images/despertar/fogo-labareda-3.webp', cols: 4, n: 16, w: 313, h: 266 },
+    parede: { src: 'images/despertar/fogo-parede.webp', cols: 2, n: 8, w: 824, h: 229 },
+  };
+  // mesmas folhas em outra cor: '' (fogo) e 'violeta' (Lua do Sieghart)
+  const prontas = {};
+  // a imagem só conta como pronta já decodificada (fora da linha principal), para não engasgar no primeiro desenho
+  function carregar(f) {
+    const i = new root.Image();
+    i.onload = () => root.createImageBitmap(i).then((b) => (f.img = b), () => (f.img = i));
+    i.src = f.src;
+    return f;
+  }
+  function folhas(tom) {
+    if (!prontas[tom]) {
+      prontas[tom] = {};
+      for (const k in FOLHAS) prontas[tom][k] = carregar({ ...FOLHAS[k], src: FOLHAS[k].src.replace('fogo-', tom ? 'fogo-' + tom + '-' : 'fogo-') });
+    }
+    return prontas[tom];
+  }
+  // Sol, Lua e eclipse do Sieghart: raio do disco e centro, em partes do lado da imagem
+  const ASTROS = {
+    sol: { src: 'images/despertar/astro-sol.webp', r: 0.219, x: 0.4995, y: 0.493 },
+    lua: { src: 'images/despertar/astro-lua.webp', r: 0.231, x: 0.496, y: 0.492 },
+    eclipse: { src: 'images/despertar/astro-eclipse.webp', r: 0.26, x: 0.496, y: 0.489 },
+  };
+  let astrosPedidos = false;
+  function astros() {
+    if (!astrosPedidos) for (const k in ASTROS) carregar(ASTROS[k]);
+    astrosPedidos = true;
+    return ASTROS;
+  }
+  const pronta = (f) => !!f.img;
+  // vidro do Dio: a rachadura inteira e 16 cacos soltos
+  const VIDRO = {
+    trinca: { src: 'images/despertar/vidro-trinca.webp', x: 0.496, y: 0.494 },
+    cacos: { src: 'images/despertar/vidro-cacos.webp', cols: 4, n: 16, w: 300 },
+  };
+  let vidroPedido = false;
+  function vidros() {
+    if (!vidroPedido) for (const k in VIDRO) carregar(VIDRO[k]);
+    vidroPedido = true;
+    return VIDRO;
+  }
+  // erupções: segundo depois do impacto, posição x (0 = retrato, 1 = borda direita), altura em telas, espelhada
+  const ERUPCOES = [[0, 0, 1.3, false], [0.22, 0.95, 0.85, true], [0.3, -0.9, 0.7, false], [0.95, 0.5, 0.95, false], [1.5, 0, 1.15, true], [2.0, 0.85, 0.8, false], [2.7, 0.3, 0.9, true], [3.4, 0.9, 0.85, false]];
+
   function cena(cor, box, quadro, opcoes) {
+    opcoes = opcoes || {};
+    // [tom do lado esquerdo, tom do lado direito]
+    const tons = opcoes.folhas ? opcoes.folhas.map(folhas) : null;
+    const lado = (x) => tons[x < W / 2 ? 0 : 1];
+    const ceu = opcoes.eclipse ? astros() : null;
+    const vidro = opcoes.vidro ? vidros() : null;
+    const IMPACTO = CARGA + (opcoes.abertura || 0);
+    // círculo mágico do herói, a mesma abertura dos outros Despertares (gc-vfx.js)
+    const circulo = opcoes.heroi && root.DND_GCVFX ? root.DND_GCVFX.abertura(opcoes.heroi) : null;
+    const aquecer = [...new Set([...(tons || []), ceu || {}, vidro || {}].flatMap((o) => Object.values(o)))];
     const tela = (cls) => {
       const c = document.createElement('canvas');
       c.className = 'desp__tela ' + cls;
@@ -50,7 +112,9 @@
     const FOGO = luz(cor.fogo);
     const BRASA = luz(cor.escuro);
 
-    let W = 0, H = 0, cx = 0, cy = 0, R = 0;
+    let W = 0, H = 0, cx = 0, cy = 0, R = 0, altR = 300, Rc = 300;
+    let chamas = null;
+    let placa = null;
     function medir() {
       const dpr = Math.min(2, root.devicePixelRatio || 1);
       W = box.clientWidth;
@@ -63,9 +127,13 @@
       const alvo = quadro.querySelector('.desp__retrato') || quadro;
       // offset*: posição sem a animação de entrada
       cx = quadro.offsetLeft + alvo.offsetLeft + (alvo.offsetWidth || 240) / 2;
-      cy = quadro.offsetTop + alvo.offsetTop + (alvo.offsetHeight || 300) / 2;
+      altR = alvo.offsetHeight || 300;
+      cy = quadro.offsetTop + alvo.offsetTop + altR / 2;
       R = Math.max(alvo.offsetWidth || 240, 180);
+      Rc = lim(Math.max(R, altR) * 0.62, 170, Math.max(W, H) * 0.42); // raio do círculo mágico
       tracar();
+      chamas = null; // a tela mudou: replanta o fogo
+      placa = null;
     }
 
     const parts = [];
@@ -372,6 +440,414 @@
       }
     }
 
+    function quadroDaFolha(ctx, f, n, x, base, alt, espelha, a) {
+      const larg = (alt * f.w) / f.h;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = lim(a, 0, 1);
+      ctx.imageSmoothingQuality = 'high';
+      ctx.translate(x, base);
+      if (espelha) ctx.scale(-1, 1);
+      // 2 px para dentro: a borda de um quadro não vaza para o vizinho
+      ctx.drawImage(f.img, (n % f.cols) * f.w + 2, Math.floor(n / f.cols) * f.h + 2, f.w - 4, f.h - 4, -larg / 2, -alt, larg, alt);
+      ctx.restore();
+    }
+    // chamas na largura toda; um pedaço sim, outro não é espelhado, para as emendas casarem
+    function parede(ctx, n, alt, a, desloca) {
+      if (alt < 2) return;
+      const { w, h, n: total } = FOLHAS.parede;
+      const larg = (alt * w) / h;
+      const metades = tons[0] === tons[1] ? [[tons[0], 0, W]] : [[tons[0], 0, W / 2], [tons[1], W / 2, W / 2]];
+      for (const [tom, de, quanto] of metades) {
+        ctx.save();
+        ctx.beginPath();
+        if (quanto === W) ctx.rect(0, 0, W, H);
+        else {
+          // as duas cores se encontram numa borda ondulada, como línguas de fogo que se entrelaçam
+          const fora = de ? W : 0;
+          ctx.moveTo(fora, H + 4);
+          for (let y = H + 4; y >= H - alt - 8; y -= 6) ctx.lineTo(W / 2 + Math.sin(y * 0.11 + n * 0.9) * 16 + Math.sin(y * 0.23 - n * 1.7) * 9, y);
+          ctx.lineTo(fora, H - alt - 8);
+          ctx.closePath();
+        }
+        ctx.clip();
+        for (let i = 0, x = -larg * desloca; x < W; i++, x += larg - 2) quadroDaFolha(ctx, tom.parede, n % total, x + larg / 2, H + 2, alt, i % 2 === 1, a);
+        ctx.restore();
+      }
+    }
+    /*
+     * Crepitar (26/12, pedido: "movimento fluido de crepitar"): em vez de uma parede que balança, dezenas de labaredas
+     * soltas. Cada uma nasce, dispara, se rompe e some subindo; ao acabar, o lugar dela acende outra, de outro tipo,
+     * tamanho e ritmo, então o fogo nunca se repete.
+     */
+    function acender(c, desde) {
+      c.ini = desde;
+      c.f = lado(c.casa)[c.tipos[Math.floor(Math.random() * c.tipos.length)]];
+      c.alt = rnd(c.min, c.max);
+      c.x = c.casa + rnd(-0.5, 0.5) * c.passo;
+      c.esp = Math.random() < 0.5;
+      c.dura = rnd(0.55, 1.1) * (0.75 + c.max * 0.6); // as grandes vivem um pouco mais
+    }
+    function plantar() {
+      chamas = [];
+      const camada = (ctx, passo, min, max, tipos, a) => {
+        let i = 0;
+        for (let x = passo / 2; x < W + passo / 2; x += passo, i++) {
+          const c = { ctx, casa: x, passo, min, max, tipos, a };
+          // o fogo se espalha do retrato para os lados
+          acender(c, (Math.abs(x - cx) / W) * 0.35 + rnd(0, 0.2) + (i % 3) * 0.24); // três turmas: nunca apagam todas juntas
+          chamas.push(c);
+        }
+      };
+      const u = Math.min(H, W * 1.1);
+      // em tela estreita o texto fica embaixo do retrato: fogo mais baixo e mais fraco atrás dele
+      if (W < 560) camada(bg, u * 0.15, 0.35, 0.55, ['alta', 'tufo'], 0.5);
+      else if (ceu) camada(bg, u * 0.15, 0.4, 0.62, ['alta', 'tufo'], 0.8); // mais baixas, para o eclipse aparecer
+      else camada(bg, u * 0.13, 0.5, 0.85, ['alta', 'tufo'], 0.85);
+      camada(bg, u * 0.1, 0.28, 0.5, ['alta', 'tufo', 'estalo'], 1);
+      camada(bg, u * 0.075, 0.16, 0.3, ['tufo', 'estalo', 'estalo'], 1);
+      const frente = lim((H - cy - altR / 2) * 1.6, 50, H * 0.17) / u; // na frente, não cobre o retrato nem o texto
+      camada(fg, u * 0.07, frente * 0.6, frente, ['tufo', 'estalo'], 1);
+    }
+    function crepitar(pos, ctx) {
+      const u = Math.min(H, W * 1.1);
+      for (const c of chamas) {
+        if (c.ctx !== ctx) continue;
+        if (pos >= c.ini + c.dura) acender(c, pos + rnd(0, 0.09));
+        const k = (pos - c.ini) / c.dura;
+        if (k < 0) continue;
+        // entre um desenho e outro ela continua subindo e esticando
+        const alt = u * c.alt * (0.92 + k * 0.22);
+        quadroDaFolha(ctx, c.f, 1 + Math.floor(k * (c.f.n - 1)), c.x, H + 6 - u * c.alt * 0.1 * k * k, alt, c.esp, c.a);
+      }
+    }
+    function fogoDesenhado(pos) {
+      if (!chamas) plantar();
+      const sobe = 1 - Math.pow(1 - lim(pos / 0.45, 0, 1), 3);
+      const alto = Math.min(H, W * 1.1);
+      for (const [ini, onde, tam, esp] of ERUPCOES) {
+        if (ceu && ini > 0.9 && onde < 0.8) continue; // no Sieghart, depois do impacto só os lados estouram
+        const n = Math.floor((pos - ini) * 17) + 2; // começa já no clarão
+        if (pos < ini || n >= FOLHAS.explosao.n) continue;
+        const x = cx + (onde > 0 ? (W - cx) * onde : cx * onde);
+        quadroDaFolha(bg, lado(x).explosao, n, x, H + 4, alto * tam, esp, W < 560 ? 0.45 : 1);
+      }
+      crepitar(pos, bg);
+      // leito baixo, só para a base não abrir buracos entre as labaredas
+      parede(bg, Math.floor(pos * 15), alto * 0.13 * sobe, 1, 0);
+      parede(fg, Math.floor(pos * 15) + 3, alto * 0.055 * sobe, 1, 0.7);
+      crepitar(pos, fg);
+    }
+
+    /*
+     * Abertura do Sieghart (26/12, pedido: "pode começar com um sol e a lua e eles se unem e formam o eclipse"): o Sol
+     * vem da esquerda e a Lua da direita, giram um em volta do outro cada vez mais rápido, a Lua cobre o Sol e o
+     * eclipse se fecha no impacto. Depois ele vai para trás do retrato e fica até o fim.
+     */
+    const suave = (v) => v * v * (3 - 2 * v);
+    // desenha o astro com o disco centrado em (x, y) e raio `raio`; `fundo` pinta o disco por baixo
+    function astro(ctx, a, x, y, raio, giro, alfa, fundo, parte) {
+      if (alfa <= 0 || raio <= 0) return;
+      const lado = raio / a.r;
+      ctx.save();
+      ctx.globalCompositeOperation = 'source-over';
+      ctx.globalAlpha = lim(alfa, 0, 1);
+      ctx.translate(x, y);
+      if (fundo) {
+        ctx.fillStyle = fundo;
+        ctx.beginPath();
+        ctx.arc(0, 0, raio * 0.99, 0, TAU);
+        ctx.fill();
+      }
+      if (parte) {
+        // 'disco': só a superfície; 'volta': só o que fica fora dela
+        ctx.beginPath();
+        ctx.arc(0, 0, raio * (parte === 'disco' ? 1.025 : 1.05), 0, TAU);
+        if (parte === 'volta') ctx.rect(-lado, -lado, lado * 2, lado * 2);
+        ctx.clip('evenodd');
+      }
+      ctx.rotate(giro);
+      ctx.drawImage(a.img, -a.x * lado, -a.y * lado, lado, lado);
+      ctx.restore();
+    }
+    /*
+     * Coroa viva (26/12, pedido: "as labaredas do sol e a energia da lua [...] podem se mover também"): labaredas dos
+     * quadros desenhados plantadas na borda do disco. Cada lugar acende uma atrás da outra, com ângulo, tipo, tamanho
+     * e ritmo próprios. `deita` inclina as chamas para o lado, como corrente em volta da Lua.
+     */
+    const sorte = (a, b) => {
+      const v = Math.sin(a * 127.1 + b * 311.7) * 43758.5453;
+      return v - Math.floor(v);
+    };
+    function coroa(ctx, tom, x, y, raio, t, alfa, o) {
+      if (alfa <= 0) return;
+      for (let i = 0; i < o.n; i++) {
+        const dura = o.dura * (0.75 + sorte(i, 1) * 0.6);
+        const relogio = t / dura + sorte(i, 2);
+        const vez = Math.floor(relogio), k = relogio - vez;
+        const f = tom[o.tipos[Math.floor(sorte(i, vez + 3) * o.tipos.length)]];
+        if (!pronta(f)) continue;
+        const ang = ((i + sorte(i, vez + 9) * 0.9) / o.n) * TAU + t * o.gira;
+        const alt = raio * (o.min + sorte(i, vez + 17) * (o.max - o.min)) * (0.85 + k * 0.3);
+        const vira = o.gira < 0;
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(ang);
+        ctx.translate(0, -raio * 0.9);
+        ctx.rotate(o.deita * (vira ? -1 : 1));
+        quadroDaFolha(ctx, f, Math.min(f.n - 1, 1 + Math.floor(k * (f.n - 1))), 0, 0, alt, o.deita ? vira : sorte(i, vez + 23) < 0.5, alfa * lim((1 - k) * 5, 0, 1));
+        ctx.restore();
+      }
+    }
+    const raioAbertura = () => Math.min(H * 0.17, W * 0.15);
+    const UNIAO = 0.42; // segundos antes do impacto em que a Lua encosta no centro do Sol
+    function solELua(t, passo) {
+      const mx = W / 2, my = H * 0.47;
+      const r = raioAbertura();
+      const fim = IMPACTO - UNIAO;
+      const k = lim(t / fim, 0, 1);
+      const surge = suave(lim(t / 0.4, 0, 1));
+      const longe = Math.min(W * 0.36, H * 0.62) * (1 - Math.pow(k, 2.4));
+      const ang = Math.PI - TAU * 0.5 * Math.pow(k, 1.7);
+      const dx = Math.cos(ang) * longe, dy = -Math.sin(ang) * longe * 0.27; // órbita achatada: não corta em cima
+      const u = lim((t - fim) / UNIAO, 0, 1); // o eclipse se fecha
+      const pulsa = 1 + Math.sin(t * 9) * 0.012;
+      bg.globalCompositeOperation = 'lighter';
+      bola(bg, OURO, mx + dx, my + dy, r * 3.2, 0.35 * surge * (1 - u));
+      bola(bg, FOGO, mx - dx, my - dy, r * 3.2, 0.5 * surge);
+      // rastros de luz dos dois
+      if (t > 0.25 && u < 1)
+        for (const [sinal, img] of [[1, OURO], [-1, FOGO]])
+          for (let i = 0; i < 3; i++) {
+            if (Math.random() > passo) continue;
+            const a = rnd(0, TAU);
+            soltar({ x: mx + sinal * dx + Math.cos(a) * r, y: my + sinal * dy + Math.sin(a) * r, vx: rnd(-50, 50), vy: rnd(-50, 50), v: 0, d: rnd(0.3, 0.7), r: rnd(4, 15), img });
+          }
+      const aSol = surge * (1 - lim((u - 0.55) / 0.45, 0, 1));
+      const aLua = surge * (1 - lim((u - 0.3) / 0.5, 0, 1));
+      const rs = r * pulsa * (0.7 + 0.3 * surge), rl = r * 1.02 * (0.7 + 0.3 * surge);
+      const sx = mx + dx, sy = my + dy, lx = mx - dx, ly = my - dy;
+      // Sol: línguas compridas por trás, fogo miúdo e cheio na borda, e a superfície girando
+      coroa(bg, tons[0], sx, sy, rs, t, aSol, { n: 13, dura: 0.75, min: 1.15, max: 1.75, tipos: ['alta', 'tufo'], gira: 0.35, deita: 0 });
+      coroa(bg, tons[0], sx, sy, rs, t + 5, aSol, { n: 34, dura: 0.5, min: 0.55, max: 0.95, tipos: ['tufo', 'estalo'], gira: 0.35, deita: 0 });
+      astro(bg, ceu.sol, sx, sy, rs, t * 0.9, aSol, '#8a2400', 'disco');
+      // Lua: os fios de energia giram em sentidos opostos, com correntes deitadas correndo em volta
+      const pulso = Math.sin(t * 7);
+      astro(bg, ceu.lua, lx, ly, rl * (1.04 + pulso * 0.05), t * 1.9, aLua * 0.9, null, 'volta');
+      astro(bg, ceu.lua, lx, ly, rl * (1.12 - pulso * 0.06), -t * 1.4, aLua * 0.65, null, 'volta');
+      coroa(bg, tons[1], lx, ly, rl, t, aLua * 0.9, { n: 12, dura: 0.7, min: 0.75, max: 1.15, tipos: ['alta', 'estalo'], gira: 1.5, deita: 0.95 });
+      astro(bg, ceu.lua, lx, ly, rl, -0.25 + t * 0.12, aLua, '#22103f', 'disco');
+      if (u > 0) {
+        const e = suave(u);
+        astro(bg, ceu.eclipse, mx, my, r * (1.02 + e * 0.12), 0, lim(u * 1.4, 0, 1), 'rgba(5, 2, 12, ' + e.toFixed(2) + ')');
+        // fagulhas sugadas para o eclipse
+        for (let i = 0; i < 5; i++) {
+          if (Math.random() > passo) continue;
+          const a = rnd(0, TAU), d = rnd(r * 2, r * 4.5);
+          soltar({ x: mx + Math.cos(a) * d, y: my + Math.sin(a) * d, vx: -Math.cos(a) * d * 2.8, vy: -Math.sin(a) * d * 2.8, v: 0, d: 0.3, r: rnd(3, 9), img: OURO, risco: true });
+        }
+      }
+      bg.globalCompositeOperation = 'lighter';
+      bg.globalAlpha = 1;
+    }
+    function eclipse(t) {
+      const pos = t - IMPACTO;
+      const k = 1 - Math.pow(1 - lim(pos / 0.5, 0, 1), 3);
+      const r0 = raioAbertura() * 1.14;
+      const r1 = Math.min(H * 0.43, W * 0.56);
+      const x = W / 2 + (cx - W / 2) * k, y = H * 0.47 + (cy - H * 0.47) * k;
+      const r = (r0 + (r1 - r0) * k) * (1 + Math.sin(t * 2.6) * 0.012);
+      // duas coroas balançando ao contrário uma da outra: as línguas parecem vivas
+      astro(bg, ceu.eclipse, x, y, r * (1.03 + Math.sin(t * 3.4) * 0.02), Math.sin(t * 1.3) * 0.09 + 0.05, 0.5);
+      astro(bg, ceu.eclipse, x, y, r, -Math.sin(t * 1.1) * 0.06, 1, '#05020c');
+      bg.globalCompositeOperation = 'lighter';
+      bg.globalAlpha = 1;
+    }
+
+    /*
+     * Vidro do Dio (26/12, pedido: "não necessariamente são chamas, podíamos fazer o efeito de vidro quebrar"): a tela
+     * vira uma placa roxa, o selo; três pancadas espalham a rachadura, e no impacto a placa se parte nos próprios
+     * pedaços, que voam girando para fora. Depois, cacos desenhados flutuam em volta até o fim.
+     */
+    const PANCADAS = [[0.45, 0.17], [0.88, 0.46], [1.3, 1.15]]; // segundo e alcance da rachadura (1 = canto da tela)
+    function montarPlaca() {
+      const longe = Math.hypot(Math.max(cx, W - cx), Math.max(cy, H - cy));
+      const c = document.createElement('canvas');
+      c.width = W;
+      c.height = H;
+      const g = c.getContext('2d');
+      // o vidro em si: tinta roxa e reflexos na diagonal
+      const tinta = g.createLinearGradient(0, 0, W, H);
+      tinta.addColorStop(0, 'rgba(92, 40, 168, 0.62)');
+      tinta.addColorStop(0.5, 'rgba(38, 10, 84, 0.66)');
+      tinta.addColorStop(1, 'rgba(80, 30, 150, 0.62)');
+      g.fillStyle = tinta;
+      g.fillRect(0, 0, W, H);
+      for (const [x, larg, a] of [[0.1, 0.09, 0.16], [0.22, 0.025, 0.2], [0.58, 0.16, 0.1], [0.78, 0.03, 0.18]]) {
+        g.fillStyle = 'rgba(226, 200, 255, ' + a + ')';
+        g.beginPath();
+        g.moveTo(W * x + H * 0.35, 0);
+        g.lineTo(W * (x + larg) + H * 0.35, 0);
+        g.lineTo(W * (x + larg) - H * 0.35, H);
+        g.lineTo(W * x - H * 0.35, H);
+        g.fill();
+      }
+      const lisa = document.createElement('canvas');
+      lisa.width = W;
+      lisa.height = H;
+      lisa.getContext('2d').drawImage(c, 0, 0);
+      const im = vidro.trinca.img;
+      const esc = Math.max(cx / (im.width * vidro.trinca.x), (W - cx) / (im.width * (1 - vidro.trinca.x)), cy / (im.height * vidro.trinca.y), (H - cy) / (im.height * (1 - vidro.trinca.y)));
+      const lugar = [cx - im.width * vidro.trinca.x * esc, cy - im.height * vidro.trinca.y * esc, im.width * esc, im.height * esc];
+      g.drawImage(im, ...lugar);
+      // pedaços: anéis e raios tortos em volta do centro, com os cantos compartilhados para encaixarem
+      const RAIOS = 15;
+      const aneis = [0, 0.09, 0.19, 0.32, 0.48, 0.66, 0.86, 1.2];
+      const ponto = aneis.map((r, j) => Array.from({ length: RAIOS }, (_, i) => {
+        const a = ((i + (j % 2) * 0.35 + rnd(-0.28, 0.28)) / RAIOS) * TAU;
+        const d = r * longe * (j === aneis.length - 1 ? 1 : rnd(0.84, 1.16));
+        return [cx + Math.cos(a) * d, cy + Math.sin(a) * d];
+      }));
+      const pedacos = [];
+      for (let j = 0; j < aneis.length - 1; j++)
+        for (let i = 0; i < RAIOS; i++) {
+          const n = (i + 1) % RAIOS;
+          const [a, b, c2, d] = [ponto[j][i], ponto[j + 1][i], ponto[j + 1][n], ponto[j][n]];
+          for (const pts of j === 0 ? [[a, b, c2]] : Math.random() < 0.5 ? [[a, b, c2], [a, c2, d]] : [[a, b, d], [b, c2, d]]) {
+            const x0 = Math.max(0, Math.min(...pts.map((p) => p[0]))), x1 = Math.min(W, Math.max(...pts.map((p) => p[0])));
+            const y0 = Math.max(0, Math.min(...pts.map((p) => p[1]))), y1 = Math.min(H, Math.max(...pts.map((p) => p[1])));
+            if (x1 - x0 < 2 || y1 - y0 < 2) continue; // fora da tela
+            const inteiro = pts.every(([a1, b1]) => a1 > -4 && a1 < W + 4 && b1 > -4 && b1 < H + 4);
+            const x = (x0 + x1) / 2, y = (y0 + y1) / 2;
+            const dx = x - cx, dy = y - cy, dist = Math.hypot(dx, dy) || 1;
+            const forca = rnd(0.7, 1.25) * longe * (1.25 - Math.min(0.7, dist / longe));
+            pedacos.push({ pts, inteiro, x, y, x0, y0, lx: x1 - x0, ly: y1 - y0, vx: (dx / dist) * forca, vy: (dy / dist) * forca - H * 0.12, giro: rnd(-3.2, 3.2), vira: rnd(2.5, 7) * (Math.random() < 0.5 ? -1 : 1), perto: rnd(0.2, 1.3), atraso: (dist / longe) * 0.1 });
+          }
+        }
+      // cacos desenhados: saltam do centro, freiam e ficam flutuando
+      const cacos = [];
+      const total = W < 560 ? 34 : 58;
+      for (let i = 0; i < total; i++) {
+        const frente = i % 5 === 0;
+        let x = rnd(-0.02, 1.02) * W, y = rnd(-0.02, 1.02) * H;
+        // os da frente só nas beiradas e fora da coluna do retrato: não cobrem o texto, o rosto nem a marca do vídeo
+        // e os de trás fora do retrato, onde ninguém os veria
+        for (let j = 0; !frente && j < 12 && Math.abs(x - cx) < R * 0.52 && Math.abs(y - cy) < altR * 0.52; j++) [x, y] = [rnd(-0.02, 1.02) * W, rnd(-0.02, 1.02) * H];
+        if (frente) y = Math.random() < 0.4 ? rnd(-0.02, 0.1) * H : rnd(0.86, 1) * H;
+        const estreita = W < 560;
+        if (frente && !estreita) for (let j = 0; j < 20 && Math.abs(x - cx) < R * 0.5 + H * 0.13; j++) x = rnd(-0.02, 1.02) * W;
+        if (frente && estreita) y = Math.random() < 0.5 ? rnd(-0.02, 0.08) * H : rnd(0.92, 1) * H;
+        const noTexto = !frente && (estreita ? y > cy + altR * 0.5 && y < H * 0.93 : x > cx + R * 0.5 && Math.abs(y - H / 2) < H * 0.16);
+        const tam = (noTexto ? 0.45 : 1) * Math.min(W, H) * (frente ? rnd(0.13, 0.24) : Math.pow(Math.random(), 1.5) * 0.17 + 0.05);
+        cacos.push({ n: i % 16, x, y, tam, frente, giro: rnd(0, TAU), vg: rnd(-0.5, 0.5), vira: rnd(0, TAU), vv: rnd(0.5, 1.5) * (Math.random() < 0.5 ? -1 : 1), fase: rnd(0, TAU), sobe: frente ? rnd(2, 7) : rnd(6, 22) });
+      }
+      return { inteira: c, lisa, lugar, longe, pedacos, cacos };
+    }
+    function vidroRachando(t) {
+      if (!placa) placa = montarPlaca();
+      const surge = lim(t / 0.16, 0, 1);
+      let alcance = 0, abalo = 0;
+      for (const [quando, ate] of PANCADAS)
+        if (t >= quando) {
+          const k = 1 - Math.pow(1 - lim((t - quando) / 0.13, 0, 1), 3);
+          alcance += (ate - alcance) * k;
+          abalo = Math.max(0, 1 - (t - quando) / 0.22);
+        }
+      // entre uma pancada e outra a rachadura ainda anda um pouco
+      alcance *= 1 + (1 - abalo) * 0.05;
+      fg.save();
+      fg.globalCompositeOperation = 'source-over';
+      if (abalo) fg.translate(rnd(-9, 9) * abalo, rnd(-9, 9) * abalo);
+      fg.globalAlpha = surge;
+      fg.drawImage(placa.lisa, 0, 0, W, H);
+      if (alcance > 0) {
+        fg.beginPath();
+        // borda irregular: umas trincas correm mais que as outras
+        for (let i = 0; i < 40; i++) {
+          const d = alcance * placa.longe * (0.78 + ((i * 7) % 11) * 0.04);
+          fg.lineTo(cx + Math.cos((i / 40) * TAU) * d, cy + Math.sin((i / 40) * TAU) * d);
+        }
+        fg.clip();
+        fg.drawImage(vidro.trinca.img, ...placa.lugar);
+        if (abalo) {
+          fg.globalCompositeOperation = 'lighter';
+          fg.globalAlpha = abalo;
+          fg.drawImage(vidro.trinca.img, ...placa.lugar);
+        }
+      }
+      fg.restore();
+      // luz forçando passagem por trás do vidro
+      const p = lim(t / IMPACTO, 0, 1);
+      fg.globalCompositeOperation = 'lighter';
+      bola(fg, FOGO, cx, cy, R * (0.5 + p * 1.5), 0.25 + p * 0.5);
+      bola(fg, BRANCO, cx, cy, R * (0.12 + abalo * 0.35 + p * p * 0.55), 0.35 + abalo * 0.6);
+    }
+    function vidroQuebrado(pos) {
+      if (!placa) placa = montarPlaca();
+      // a rachadura fica marcada no ar atrás do retrato
+      bg.save();
+      bg.globalCompositeOperation = 'lighter';
+      bg.globalAlpha = 0.28 + 0.6 * Math.exp(-pos * 2.2);
+      bg.drawImage(vidro.trinca.img, ...placa.lugar);
+      bg.restore();
+      const folha = vidro.cacos;
+      const abre = 1 - Math.exp(-pos * 4.2);
+      for (const c of placa.cacos) {
+        const ctx = c.frente ? fg : bg;
+        const x = cx + (c.x - cx) * abre + Math.sin(pos * 0.9 + c.fase) * 7;
+        const y = cy + (c.y - cy) * abre - pos * c.sobe + Math.cos(pos * 0.7 + c.fase) * 6;
+        // gira depressa ao saltar e devagar ao flutuar
+        const v = c.vira + c.vv * (pos + abre * 5);
+        const largura = Math.cos(v);
+        const tam = c.tam * (0.35 + 0.65 * abre);
+        ctx.save();
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = c.frente ? 0.92 : 1;
+        ctx.imageSmoothingQuality = 'high';
+        ctx.translate(x, y);
+        ctx.rotate(c.giro + c.vg * (pos + abre * 5));
+        ctx.scale(Math.sign(largura || 1) * Math.max(0.22, Math.abs(largura)), 1);
+        const sx = (c.n % folha.cols) * folha.w, sy = Math.floor(c.n / folha.cols) * folha.w;
+        ctx.drawImage(folha.img, sx, sy, folha.w, folha.w, -tam / 2, -tam / 2, tam, tam);
+        // brilho quando a face passa de frente para a luz
+        const luzir = Math.pow(Math.max(0, Math.cos(v * 1 - 0.5)), 14);
+        if (luzir > 0.03) {
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = luzir * 0.9;
+          ctx.drawImage(folha.img, sx, sy, folha.w, folha.w, -tam / 2, -tam / 2, tam, tam);
+        }
+        ctx.restore();
+      }
+      // os pedaços da placa, por cima de tudo, no primeiro segundo e pouco
+      if (pos < 1.1)
+        for (const p of placa.pedacos) {
+          const v = Math.max(0, pos - p.atraso);
+          const some = lim((0.95 - v) / 0.4, 0, 1);
+          if (some <= 0) continue;
+          const anda = (1 - Math.exp(-v * 2.4)) * 0.62;
+          const esc = 1 + p.perto * v * 1.1;
+          const vira = Math.cos(p.vira * v);
+          fg.save();
+          fg.globalCompositeOperation = 'source-over';
+          fg.globalAlpha = some;
+          fg.translate(p.x + p.vx * anda, p.y + p.vy * anda + H * 0.42 * v * v);
+          fg.rotate(p.giro * v);
+          fg.scale(esc * Math.sign(vira || 1) * Math.max(0.06, Math.abs(vira)), esc);
+          fg.translate(-p.x, -p.y);
+          fg.beginPath();
+          for (const [x, y] of p.pts) fg.lineTo(x, y);
+          fg.closePath();
+          if (p.inteiro) {
+            fg.strokeStyle = 'rgba(236, 214, 255, 0.9)';
+            fg.lineWidth = 1.6 / esc;
+            fg.stroke();
+          }
+          fg.clip();
+          fg.drawImage(placa.inteira, p.x0, p.y0, p.lx, p.ly, p.x0, p.y0, p.lx, p.ly);
+          fg.restore();
+        }
+    }
+
     let id = 0;
     let t0 = null;
     let antes = 0;
@@ -387,7 +863,26 @@
         ctx.globalCompositeOperation = 'lighter';
       }
       const pos = t - IMPACTO;
-      if (pos < 0) {
+      if (pos < 0 && aquecer.length) {
+        // desenha cada imagem uma vez, quase invisível, antes do impacto: sem isso a primeira vez engasga no golpe
+        const i = aquecer.findIndex(pronta);
+        if (i >= 0) {
+          bg.globalAlpha = 0.004;
+          bg.drawImage(aquecer.splice(i, 1)[0].img, 0, 0, 8, 8);
+          bg.globalAlpha = 1;
+        }
+      }
+      const comVidro = vidro && Object.values(vidro).every(pronta);
+      if (pos < 0 && comVidro) {
+        vidroRachando(t);
+        // por cima do vidro: as pancadas racham o círculo junto
+        if (circulo) circulo.abrir(fg, t, IMPACTO, cx, cy, Rc, 0.5);
+      } else if (pos < 0 && ceu && Object.values(ceu).every(pronta)) {
+        // em volta do Sol e da Lua, fechando junto com o eclipse
+        if (circulo) circulo.abrir(bg, t, IMPACTO, W / 2, H * 0.47, Math.min(H * 0.35, W * 0.4), 0);
+        solELua(t, dt * 60);
+      } else if (pos < 0 && circulo) circulo.abrir(fg, t, IMPACTO, cx, cy, Rc);
+      else if (pos < 0) {
         // carga: fagulhas correm para o centro e o núcleo cresce
         for (let i = 0; i < 6; i++) {
           const a = rnd(0, TAU), d = rnd(R * 0.9, R * 2.2);
@@ -397,14 +892,20 @@
         bola(bg, FOGO, cx, cy, R * 1.1 * k, 0.9);
         bola(bg, BRANCO, cx, cy, R * 0.45 * k, k);
       } else {
-        // coluna de fogo e brasas
+        // coluna de fogo e brasas; com as folhas de quadros, as bolinhas de luz viram só um brilho de apoio
+        const comFolhas = tons && tons.every((tom) => Object.values(tom).every(pronta));
         const forca = lim(1 - (pos - 2.4) / 0.9, 0, 1);
-        for (let i = 0; i < 9 * forca; i++)
+        for (let i = 0; i < (comVidro ? 0 : comFolhas ? 1 : 9) * forca; i++)
           soltar({ x: cx + rnd(-R * 0.75, R * 0.75), y: H + 10, vx: rnd(-25, 25), vy: rnd(-H * 1.1, -H * 0.45), v: 0, d: rnd(0.5, 1.15), r: rnd(16, 46), img: Math.random() < 0.3 ? BRASA : FOGO, puxa: true });
         for (let i = 0; i < 3 * forca; i++)
           soltar({ x: rnd(0, W), y: H + 5, vx: rnd(-30, 50), vy: rnd(-420, -140), v: 0, d: rnd(1, 2.2), r: rnd(2, 6), img: OURO, frente: true });
         bola(bg, FOGO, cx, cy, R * 1.45 + Math.sin(t * 13) * 8, 0.42 * forca);
         bola(bg, BRASA, W / 2, H, Math.max(W, H) * 0.55, 0.5 * forca);
+        // no Sieghart o eclipse cobre o círculo: fica só o eco do impacto
+        if (circulo && (!ceu || pos < 1.1)) circulo.depois(bg, pos, cx, cy, ceu ? Math.min(H * 0.43, W * 0.56) * 0.98 : Rc, comVidro ? 0.75 : 0.9);
+        if (ceu && pronta(ceu.eclipse)) eclipse(t); // depois dos brilhos, para o disco ficar preto
+        if (comFolhas) fogoDesenhado(pos);
+        if (comVidro) vidroQuebrado(pos);
         // linhas de impacto
         if (pos < 0.9) {
           bg.strokeStyle = cor.linha;
@@ -464,7 +965,7 @@
       }
       const treme = pos >= 0 && pos < 0.5 ? (1 - pos / 0.5) * 14 : 0;
       quadro.style.translate = treme ? rnd(-treme, treme).toFixed(1) + 'px ' + rnd(-treme, treme).toFixed(1) + 'px' : '';
-      if (fixo == null && t < 10) id = root.requestAnimationFrame(quadroAnim);
+      if (fixo == null && t < 12) id = root.requestAnimationFrame(quadroAnim);
     }
 
     medir();
@@ -479,6 +980,8 @@
       root.cancelAnimationFrame(id);
       medir();
       parts.length = 0;
+      chamas = null;
+      placa = null;
       t0 = 0;
       for (let f = 0; f <= ate * 60; f++) quadroAnim(0, f / 60);
     };
@@ -486,9 +989,9 @@
   }
 
   root.DND_DESPERTAR_CANVAS = {
-    jin: (box, quadro, opcoes) => cena(CORES.jin, box, quadro, opcoes),
-    sieg: (box, quadro) => cena(CORES.sieg, box, quadro, { semDragao: true }),
-    // Dio ainda não tem desenho próprio em canvas: carga e impacto roxos em volta do vídeo, sem dragão
-    dio: (box, quadro) => cena(CORES.dio, box, quadro, { semDragao: true }),
+    jin: (box, quadro, opcoes) => cena(CORES.jin, box, quadro, { ...opcoes, heroi: 'jin', folhas: ['', ''] }),
+    // Sieghart: Sol de um lado, Lua do outro
+    sieg: (box, quadro, opcoes) => cena(CORES.sieg, box, quadro, { ...opcoes, heroi: 'sieghart', semDragao: true, folhas: ['', 'violeta'], eclipse: true }),
+    dio: (box, quadro, opcoes) => cena(CORES.dio, box, quadro, { ...opcoes, heroi: 'dio', semDragao: true, vidro: true }),
   };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -274,6 +274,9 @@
     compendio: '<path d="M4 5.5C6.5 4 9.5 4 12 5.5 14.5 4 17.5 4 20 5.5V19c-2.5-1.5-5.5-1.5-8 0-2.5-1.5-5.5-1.5-8 0z"/><path d="M12 5.5V19"/>',
     personagens: '<path d="M6 4h12v6a6 6 0 0 1-12 0z"/><path d="M6 9h12"/><path d="M12 4v16"/><path d="M9 20h6"/>',
     criador: '<path d="M19 4c-6 1-10 5-12 12l-2 4 4-2c7-2 11-6 12-12z"/><path d="M7 16l5-5"/>',
+    // Grandark, a espada do Zero (27/12, escolha do usuário): silhueta de images/armas/grandark.webp
+    grandchase: '<g transform="translate(12 12) scale(.94) translate(-13.8 -10.2) rotate(45 12 12)"><g fill="currentColor" stroke="none"><path fill-rule="evenodd" d="M14.1 8.4L14.2 10.8L16.9 9.4L15.5 13.4L14.3 14.8L16.9 13.6L15.5 17.6L14.3 19L16.9 17.8L15 22.4L12 27.2L9 22.4L7.1 17.8L9.7 19L8.5 17.6L7.1 13.6L9.7 14.8L8.5 13.4L7.1 9.4L9.8 10.8L9.9 8.4zM11.3 10.5h1.4V22l-.7 1.4-.7-1.4z"/><path d="M9 2.6L2.8 1l2.6 5.6 3.8-.4zM15 2.6L21.2 1l-2.6 5.6-3.8-.4z"/></g><circle cx="12" cy="4.6" r="3.1"/><path d="M12 3.9v1.4M12 1.2v-3l-1.9 1.3"/></g>',
+    voltar: '<path d="M10 5l-7 7 7 7"/><path d="M3 12h18"/>',
     regras: '<path d="M7 4h11v14a2 2 0 0 1-2 2H6"/><path d="M7 4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2"/><path d="M10 9h5M10 13h5"/>',
     classes: '<path d="M14 4l6 0 0 6-9 9-6-6z"/><path d="M4 20l3-3"/><path d="M8 12l4 4"/>',
     especies: '<circle cx="12" cy="9" r="4"/><path d="M5 20c1-4 4-6 7-6s6 2 7 6"/><path d="M8 6l-2-3M16 6l2-3"/>',
@@ -298,6 +301,7 @@
     { href: 'compendio.html', id: 'compendio', label: 'Compêndio' },
     { href: 'personagens.html', id: 'personagens', label: 'Personagens' },
     { href: 'criador.html', id: 'criador', label: 'Criar Personagem' },
+    { href: 'grandchase.html', id: 'grandchase', label: 'Grand Chase' },
   ];
   /*
    * Mantém a posição das barras de rolagem internas quando um trecho é redesenhado
@@ -339,6 +343,7 @@
     const header = $('#site-header');
     if (!header) return;
     header.innerHTML = String(html`
+      <button class="nav-back" type="button" hidden>${icon('voltar')}<span>Voltar</span></button>
       <a class="brand" href="index.html" aria-label="Início">
         <span class="brand__sigil" aria-hidden="true">${icon('d20', 'brand__d20')}</span>
         <span class="brand__name">Grimório<span class="brand__sub">D&amp;D 5.5</span></span>
@@ -351,6 +356,7 @@
         <span class="theme-toggle__icon" aria-hidden="true">☾</span>
       </button>
     `);
+    if (root.DND_NAV) root.DND_NAV.montar($('.nav-back', header));
     $('.theme-toggle', header).addEventListener('click', toggleTheme);
     const btn = $('.nav-toggle', header);
     btn.addEventListener('click', () => {
@@ -394,6 +400,21 @@
           const f = img.closest('.art-fig');
           if (f) f.hidden = true;
         }
+      },
+      true
+    );
+
+  // Caixas que abrem (details): a suavização vale só para o clique (ou teclado) da pessoa; estilo em components.css
+  if (typeof document !== 'undefined')
+    document.addEventListener(
+      'click',
+      (e) => {
+        const s = e.target.closest && e.target.closest('summary');
+        const d = s && s.parentElement;
+        if (!d || d.classList.contains('menu') || (root.DND_VFX && !root.DND_VFX.on())) return;
+        d.classList.add('is-suave');
+        clearTimeout(d.suaveFim);
+        d.suaveFim = setTimeout(() => d.classList.remove('is-suave'), 400);
       },
       true
     );
