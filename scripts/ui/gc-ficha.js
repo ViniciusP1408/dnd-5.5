@@ -243,7 +243,9 @@
     };
     R.damage = (o) => {
       const t = dano(o);
-      if (faixa && t != null && (o.kind === 'dano' || o.kind === 'cura')) FX.estouro({ heroi: faixa.heroi.id, em: cartaoOuCentro(), tam: o.crit ? 900 : 620, tipo: o.kind === 'cura' ? 'cura' : o.crit ? 'apice' : 'golpe' });
+      // dano com tipo conhecido já tem o efeito do tipo (golpes.js)
+      const doTipo = o.kind === 'dano' && root.DND_GOLPES && (o.golpe || root.DND_GOLPES.tipos(o.type).length);
+      if (faixa && !doTipo && t != null && (o.kind === 'dano' || o.kind === 'cura')) FX.estouro({ heroi: faixa.heroi.id, em: cartaoOuCentro(), tam: o.crit ? 900 : 620, tipo: o.kind === 'cura' ? 'cura' : o.crit ? 'apice' : 'golpe' });
       return t;
     };
   }
@@ -303,5 +305,8 @@
     atualizar(atual.c, atual.d);
   });
 
-  root.DND_GC_FICHA = { menu, atualizar, heroiDe, evoluir, faixa: () => faixa };
+  /** A ficha voltou atrás (Desfazer): o próximo desenho não conta como cura, dano ou gasto. */
+  const esquecer = () => (foto = null);
+
+  root.DND_GC_FICHA = { esquecer, menu, atualizar, heroiDe, evoluir, faixa: () => faixa };
 })(typeof window !== 'undefined' ? window : globalThis);

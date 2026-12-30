@@ -44,6 +44,7 @@
   let actions = [];
   let title = '';
   let blocks = [];
+  let undo = null; // { nome, run } da última ação da ficha (30/12); sem isso o botão não aparece
   let appending = false; // verdadeiro enquanto roda uma ação do próprio cartão (ex.: Rolar dano depois do ataque)
 
   function setMode(m) {
@@ -64,8 +65,21 @@
         <input type="text" name="expr" placeholder="2d6+3" aria-label="Rolagem livre" autocomplete="off" />
         <button class="btn btn--sm" type="submit">Rolar</button>
       </form>
+      ${undo ? html`<button type="button" class="btn btn--sm btn--ghost dock__undo" data-undo ${raw(undo.nome ? '' : 'disabled')} title="${undo.nome ? 'Desfazer: ' + undo.nome + ' (Ctrl+Z)' : 'Nada para desfazer'}">Desfazer</button>` : ''}
       <button type="button" class="btn btn--sm btn--ghost" data-history aria-expanded="${logBox && !logBox.hidden ? 'true' : 'false'}">Histórico</button>`);
   }
+
+  /** Botão Desfazer da barra: nome da ação que volta ('' = nada para desfazer). Só mexe no botão, não na barra toda. */
+  function setUndo(nome, run) {
+    const novo = !undo;
+    undo = { nome: nome || '', run };
+    if (!dock) return;
+    const b = dock.querySelector('[data-undo]');
+    if (novo || !b) return renderDock();
+    b.disabled = !undo.nome;
+    b.title = undo.nome ? 'Desfazer: ' + undo.nome + ' (Ctrl+Z)' : 'Nada para desfazer';
+  }
+  const som = () => window.DND_SOM && window.DND_SOM.rolar();
 
   function mount(opts) {
     logGetter = opts.getLog || logGetter;
@@ -88,6 +102,7 @@
       if (!b) return;
       if (b.dataset.mode) setMode(b.dataset.mode);
       if (b.dataset.history !== undefined) toggleHistory();
+      if (b.dataset.undo !== undefined && undo) undo.run();
     });
     dock.addEventListener('submit', (e) => {
       e.preventDefault();
@@ -269,6 +284,7 @@
       acts
     );
     if (window.DND_VFX) window.DND_VFX.rollCard(card, r);
+    som();
     record({ label: o.label, total: r.total, detail, nat20: r.nat20, nat1: r.nat1, kind: o.kind });
     return r;
   }
@@ -297,6 +313,7 @@
         ${notes.length ? html`<p class="roll-card__notes">${notes.join(' · ')}</p>` : ''}</div>`,
       acts
     );
+    if (r.parts.some((p) => p.rolls && p.rolls.length)) som();
     record({ label: o.label, total, detail: (o.crit ? 'crítico · ' : '') + o.expr + ' → ' + r.parts.map((p) => (p.rolls ? '[' + p.rolls.join(',') + ']' : p.value)).join(' '), kind: o.kind });
     return total;
   }
@@ -317,5 +334,7 @@
       return mode;
     },
     setMode,
+    setUndo,
+    som,
   };
 })();

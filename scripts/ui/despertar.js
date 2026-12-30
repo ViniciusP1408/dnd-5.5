@@ -16,7 +16,7 @@
     vajra: {
       tema: 'jin',
       abertura: 1.1, // o círculo se desenha antes do fogo (só no modo Completo)
-      arte: 'images/despertar/jin-despertar.png',
+      arte: 'images/despertar/jin-despertar.webp',
       video: 'images/despertar/Jin-Despertar-Video.mp4', // tocado sem som: quem fala é o áudio da fala // arte grande, se o usuário puser; senão, o retrato
       fala: 'O caminho do guerreiro nunca tem fim.',
       audio: F + 'Jin4_Voice_GameEnd_2.ogg',
@@ -27,7 +27,7 @@
       abertura: 1.5, // segundos a mais no começo: Sol e Lua se unem no eclipse antes de ele aparecer (só no modo Completo)
       fala: 'Mostre-me seu poder, ao combate!',
       audio: F + 'Sieg3_Voice_GameStart1.ogg',
-      arte: 'images/despertar/sieghart-despertar.png',
+      arte: 'images/despertar/sieghart-despertar.webp',
       video: 'images/despertar/Sieghart-Despertar-Video.mp4',
     },
     ceifadora: {
@@ -35,7 +35,7 @@
       abertura: 1.1, // segundos a mais no começo: o círculo se desenha e o vidro racha antes de estilhaçar (só no modo Completo)
       fala: 'O selo foi quebrado.',
       audio: F + 'DIO3_Voice_Devil_Start.ogg',
-      arte: 'images/despertar/dio-despertar.png',
+      arte: 'images/despertar/dio-despertar.webp',
       video: 'images/despertar/Dio-Despertar-Video.mp4',
     },
     nodachi: { tema: 'lass', abertura: 1.1, arte: arteDe('lass'), recorte: true, fala: 'Você não pode vencer a escuridão dentro de mim.', audio: F + 'Lass_Você_não_pode_vencer_a_escuridão_dentro_de_mim.ogg' },

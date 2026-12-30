@@ -54,7 +54,43 @@
   let invFilter = '';
   let vfxPrev = null; // estado da última pintura, para os efeitos visuais (DND_VFX)
 
+  // ================= desfazer (30/12) =================
+  // cada clique, tecla ou campo é um grupo: o que muda nele volta de uma vez
+  const undo = W.DND_UNDO.criar();
+  let undoGrupo = 0;
+  let undoCampo = null;
+  let undoNome = ''; // nome dado pela própria ação (ex.: Descanso Longo)
+  const undoNovo = (e) => {
+    if (e.type === 'input') {
+      if (undoCampo === e.target) return; // digitar no mesmo campo é uma ação só
+      undoCampo = e.target;
+    } else if (e.type === 'change' && undoCampo === e.target) return;
+    else undoCampo = null;
+    undoGrupo++;
+    undoNome = '';
+  };
+  const undoBotao = () => R.setUndo(undo.nome(), desfazer);
+  function desfazer() {
+    const r = undo.desfazer(c.state.rollLog);
+    if (!r) return toast('Nada para desfazer.');
+    c = CH.normalize(r.ficha);
+    undo.comecar(c);
+    undoCampo = null;
+    vfxPrev = null; // voltar atrás não é cura nem dano: sem efeito
+    if (W.DND_GC_FICHA) W.DND_GC_FICHA.esquecer();
+    R.hideCard(); // os botões do cartão falavam da ficha de antes
+    gravar();
+    render();
+    undoBotao();
+    toast('Desfeito: ' + r.nome + '.', 'ok');
+  }
+
   function persist() {
+    undo.marcar(c, undoGrupo, undoNome);
+    undoBotao();
+    gravar();
+  }
+  function gravar() {
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => W.dndStore.save(c).catch(() => toast('Não foi possível salvar: o espaço do navegador acabou. Exporte e remova personagens antigos ou troque a imagem por uma menor.', 'err')), 300);
   }
@@ -98,6 +134,8 @@
     clearTimeout(saveTimer);
     try {
       await W.dndStore.save(c);
+      undo.marcar(c, undoGrupo, 'imagem do personagem');
+      undoBotao();
       toast(data ? 'Imagem salva.' : 'Imagem removida.', 'ok');
     } catch (_) {
       c.portrait = prev;
@@ -888,6 +926,7 @@
             <button class="btn btn--ghost" type="button" data-act="bx-collapse-all">Recolher todos os quadros</button>
             <button class="btn btn--ghost" type="button" data-act="bx-expand-all">Expandir todos os quadros</button>
             ${W.DND_VFX ? html`<div class="menu__group" role="group" aria-label="Efeitos visuais"><small>Efeitos visuais</small><div class="seg">${W.DND_VFX.LEVELS.slice().reverse().map((m) => html`<button type="button" class="seg__btn ${W.DND_VFX.mode() === m ? 'is-on' : ''}" data-act="vfx" data-level="${m}" aria-pressed="${W.DND_VFX.mode() === m}">${W.DND_VFX.LABEL[m]}</button>`)}</div></div>` : ''}
+            ${W.DND_SOM ? somMenu() : ''}
             ${W.DND_GC_FICHA ? W.DND_GC_FICHA.menu(c) : ''}
           </div></details>
         </div>
@@ -918,12 +957,22 @@
     applyInvFilter();
     if (W.DND_DESPERTAR) W.DND_DESPERTAR.aura(c.state.awake);
     if (W.DND_GC_FICHA) W.DND_GC_FICHA.atualizar(c, d);
+    if (W.DND_ESTADOS) W.DND_ESTADOS.atualizar(c, !vfxPrev);
     if (W.DND_VFX) {
       const now = W.DND_VFX.sheetSnap(c, d);
       W.DND_VFX.sheetDiff(vfxPrev, now, $('#app'));
       vfxPrev = now;
     }
     document.title = (c.name || 'Ficha') + ' · Grimório D&D 5.5';
+  }
+
+  /** Som dos dados no menu Mais: ligado ou mudo, volume e prévia. */
+  function somMenu() {
+    const v = W.DND_SOM.ler();
+    return html`<div class="menu__group" role="group" aria-label="Som dos dados"><small>Som dos dados</small>
+      <div class="seg">${[['ligado', 'Ligado'], ['mudo', 'Mudo']].map(([id, n]) => html`<button type="button" class="seg__btn ${(id === 'mudo') === v.mudo ? 'is-on' : ''}" data-act="som" data-som="${id}" aria-pressed="${(id === 'mudo') === v.mudo}">${n}</button>`)}</div>
+      <input type="range" min="0" max="1" step="0.05" value="${v.volume}" data-som-volume aria-label="Volume dos dados" ${raw(v.mudo ? 'disabled' : '')} />
+      <div class="seg"><button type="button" class="seg__btn" data-som-ouvir ${raw(v.mudo ? 'disabled' : '')}>Ouvir</button></div></div>`;
   }
 
   /** Quadro da ficha do livro: rótulo em versalete no topo, botões à direita. */
@@ -1361,6 +1410,8 @@
     if (p.blades) c.state.blades = { turns: 0, held: 0, total: 0, hit: false };
     if (p.armor) gdState().armor = true;
     persist();
+    // golpe com cena própria: o brilho de gastar Energia não toca junto
+    if (W.DND_GC_FICHA && W.DND_GOLPES && W.DND_GOLPES.tem(a.def.id, p.id)) W.DND_GC_FICHA.esquecer();
     render();
     // cena e fala do Despertar e dos golpes que têm cena própria
     if ((p.awaken || p.awake) && W.DND_DESPERTAR) W.DND_DESPERTAR.cena(a.def.id, { nome: c.name, titulo: p.title, imagem: c.portrait || a.def.image, golpe: p.awaken ? '' : p.id });
@@ -1379,7 +1430,9 @@
     const heal = r.heal ? (total) => [{ label: r.heal === 'all' ? 'Curar a mim (' + total + ')' : 'Curar a mim (metade)', primary: true, run: () => healSelf(CH.derive(c), r.heal === 'all' ? total : Math.floor(total / 2)) }] : null;
     if (r.heal === 'all') notes.push('Você recupera PV iguais a esse dano');
     if (r.heal === 'half') notes.push('Você recupera PV iguais à metade do dano causado (o botão usa metade do rolado; ajuste se o alvo resistiu)');
-    R.damage({ label: r.label || p.title, expr: r.expr, type: r.type, kind: r.kind || 'dano', notes, after: heal });
+    // golpe com cena própria da arma (30/12); sem cena, vale o efeito do tipo de dano
+    const golpe = !p.awaken && (r.kind || 'dano') === 'dano' && !!W.DND_GOLPES && W.DND_GOLPES.arma(a.def.id, p.id);
+    R.damage({ label: r.label || p.title, expr: r.expr, type: r.type, kind: r.kind || 'dano', notes, after: heal, golpe });
   }
 
   // ================= Forma Selvagem e companheiros =================
@@ -2566,6 +2619,7 @@
       return render();
     }
     if (ds.gdUse) return gdUse(d, ds.gdUse);
+    if (ds.somOuvir !== undefined) return void W.DND_SOM.rolar();
 
     if (ds.wildGo) {
       const ws = d.wildShape;
@@ -2677,6 +2731,7 @@
         if (st.deathSaves.ok >= 3) msg += ' Você está estável.';
         if (st.deathSaves.fail >= 3) msg += ' O personagem morreu.';
         R.info('Salvaguarda contra Morte: ' + r.kept, html`<p>${msg}</p>`);
+        R.som();
         pushLog({ label: 'Salvaguarda contra Morte', total: r.kept, detail: msg, nat20: r.nat20, nat1: r.nat1, at: Date.now() });
         break;
       }
@@ -2684,6 +2739,7 @@
         st.concentration = null;
         break;
       case 'short':
+        undoNome = 'Descanso Curto';
         st.pactUsed = 0;
         for (const r of d.resources) {
           if (r.short === 'all') st.resources[r.id] = 0;
@@ -2699,6 +2755,7 @@
         toast('Descanso Curto: Magia de Pacto e recursos de Descanso Curto restaurados. Use "Gastar e curar" nos Dados de Vida.', 'ok');
         break;
       case 'long':
+        undoNome = 'Descanso Longo';
         st.hp = d.hpMax;
         st.tempHp = 0;
         st.slotsUsed = {};
@@ -2720,6 +2777,7 @@
         if (st.grandark) st.grandark = { stance: '', armor: false };
         for (const f of c.customFeatures) if (f.recharge) f.used = 0;
         for (const x of c.extraSpells) x.used = 0;
+        if (W.DND_ESTADOS) W.DND_ESTADOS.descanso();
         toast('Descanso Longo: PV, Dados de Vida, espaços, recursos e usos restaurados; −1 de Exaustão.', 'ok');
         break;
       case 'levelup':
@@ -2761,6 +2819,10 @@
         W.DND_VFX.set(ds.level);
         toast('Efeitos visuais: ' + W.DND_VFX.LABEL[W.DND_VFX.mode()] + '.', 'ok');
         break;
+      case 'som':
+        W.DND_SOM.gravar({ mudo: ds.som === 'mudo' });
+        toast(ds.som === 'mudo' ? 'Som dos dados: mudo.' : 'Som dos dados: ligado.', 'ok');
+        return render();
       case 'print':
         $$('details').forEach((x) => (x.open = true));
         window.print();
@@ -2803,6 +2865,10 @@
     const t = e.target;
     const ds = t.dataset;
     if (ds.portraitFile !== undefined) return onPortraitFile(t);
+    if (ds.somVolume !== undefined) {
+      W.DND_SOM.gravar({ volume: Number(t.value) });
+      return void W.DND_SOM.rolar();
+    }
     const st = c.state;
     if (ds.state) {
       st[ds.state] = t.type === 'checkbox' ? t.checked : Math.max(0, Number(t.value) || 0);
@@ -2935,6 +3001,16 @@
     app.addEventListener('submit', onSubmit);
     app.addEventListener('keydown', onKeydown);
     render();
+    undo.comecar(c);
+    undoBotao();
+    for (const ev of ['click', 'input', 'change', 'submit']) document.addEventListener(ev, undoNovo, true);
+    document.addEventListener('keydown', (e) => {
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== 'z') return;
+      if (e.target.closest && e.target.closest('input:not([type=checkbox]):not([type=radio]), textarea, select, [contenteditable]')) return; // no texto, Ctrl+Z é do campo
+      if (document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      desfazer();
+    });
   }
 
   document.addEventListener('DOMContentLoaded', init);

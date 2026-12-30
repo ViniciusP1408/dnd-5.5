@@ -491,6 +491,23 @@
     return true;
   }
 
+  /**
+   * Põe um desenho na camada de efeitos, com o mesmo teto de 6 (30/12: tipos de dano e golpes das armas, em golpes.js).
+   * desenhar(ctx, t, dt) roda por `dura` segundos com luz somada; quem trocar o modo de mistura devolve no fim.
+   */
+  function entrar(dura, desenhar) {
+    if (modo() !== 'completo' || document.hidden) return false;
+    const p = abrirPalco();
+    if (p.vivos.length >= 6) return false;
+    p.vivos.push({ t: 0, dura, desenhar });
+    p.canvas.style.display = '';
+    if (!p.id) {
+      p.antes = root.performance.now();
+      p.id = root.requestAnimationFrame(animarPalco);
+    }
+    return true;
+  }
+
   // ---------- cena de Despertar ----------
   const CARGA = 0.6; // igual ao de despertar-canvas.js: o texto e o retrato contam com esse tempo
   /**
@@ -679,5 +696,5 @@
   const canvasDesp = (root.DND_DESPERTAR_CANVAS = root.DND_DESPERTAR_CANVAS || {});
   for (const h of GC.HEROIS) if (!canvasDesp[h.id] && !['sieghart', 'dio', 'jin'].includes(h.id)) canvasDesp[h.id] = (box, quadro, o) => cenaHeroi(h, box, quadro, o);
 
-  root.DND_GCVFX = { ambiente, estouro, abertura: (id) => abertura(GC.heroi(id)), precarregar, modo, pronta: (src) => !!imgs[src], palco: () => palco };
+  root.DND_GCVFX = { entrar, img, bola, centro, ambiente, estouro, abertura: (id) => abertura(GC.heroi(id)), precarregar, modo, pronta: (src) => !!imgs[src], palco: () => palco };
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -983,3 +983,7 @@ body:has(.roll-dock) .site-footer { padding-bottom: 5rem; }
 .def-row select { width: auto; padding: 0.1rem 0.3rem; }
 .def-pick { display: inline-flex; flex-wrap: wrap; gap: 0.3rem; }
 .def-on { margin-left: auto; }
+
+/* Desfazer na barra e som no menu Mais (30/12) */
+.dock__undo:disabled { opacity: 0.45; cursor: default; }
+.menu__group input[type='range'] { width: 100%; margin: 0.35rem 0; accent-color: var(--accent); }
